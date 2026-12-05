@@ -21,7 +21,7 @@ When working with Claude, reference these key directories:
 ### Map Files
 
 All map files use the current district codes (BPS, including the 2022 Papua split) and one English schema:
-`districtID, district, provinceID, province, islandID, island` (+ `longitude, latitude` in the points and Thiessen files). IDs are integers, as in the CSVs. Names are the English names from the CSVs (`district_en`, `province_en`, `island_en`).
+`districtID, district, provinceID, province, islandID, island` (+ `longitude, latitude` in the points and Thiessen files). IDs are integers, as in the CSVs. The name columns are the same English names as in the CSVs.
 
 - `mapIndonesia514.geojson` — District boundaries, 514 polygons (~50 MB). **Use for choropleth maps and spatial joins.**
 - `mapIndonesia514.gpkg` — Same boundaries at full resolution (~3x more vertices than the GeoJSON)
@@ -37,7 +37,9 @@ When merging a map with a CSV, keep only `districtID` and `geometry` from the ma
 
 ## Key Identifiers
 
-**Always use `districtID` as the primary join key** when merging datasets. The geographic hierarchy is:
+**Always use `districtID` as the primary join key** when merging datasets.
+
+Every data CSV starts with the same identifier columns: `districtID, district, provinceID, province, islandID, island, district_bahasa, province_bahasa, island_bahasa, districtID_old, nameID`. `district`, `province` and `island` are English names (identical in the maps); the `_bahasa` columns hold the official Indonesian names. `islandID` codes: 1 Sumatera, 3 Java, 5 Bali-Nusa Tenggara, 6 Kalimantan, 7 Sulawesi, 8 Maluku, 9 Papua. The geographic hierarchy is:
 
 ```
 districtID → district (name)

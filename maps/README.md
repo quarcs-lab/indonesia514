@@ -32,11 +32,11 @@ Every map file has the same columns, in English:
 | `district` | text | District name in English | Nama kabupaten/kota dalam bahasa Inggris |
 | `provinceID` | integer | Province code (BPS). First two digits of `districtID` | Kode provinsi (BPS). Dua digit pertama `districtID` |
 | `province` | text | Province name in English | Nama provinsi dalam bahasa Inggris |
-| `islandID` | integer | Island group code | Kode kelompok pulau |
+| `islandID` | integer | Island group code: 1 Sumatera, 3 Java, 5 Bali-Nusa Tenggara, 6 Kalimantan, 7 Sulawesi, 8 Maluku, 9 Papua | Kode kelompok pulau: 1 Sumatera, 3 Jawa, 5 Bali-Nusa Tenggara, 6 Kalimantan, 7 Sulawesi, 8 Maluku, 9 Papua |
 | `island` | text | Island group name in English | Nama kelompok pulau dalam bahasa Inggris |
 | `longitude`, `latitude` | number | Coordinates of the district point (points and Thiessen files only) | Koordinat titik kabupaten/kota (hanya file titik dan Thiessen) |
 
-The names are the English names used in the CSV files (`district_en`, `province_en`, `island_en`). The official names in Bahasa Indonesia are in the CSV files (`district_bahasa`, `province_bahasa`, `island_bahasa`).
+The names are the same English names as in the `district`, `province` and `island` columns of the CSV files. The official names in Bahasa Indonesia are in the CSV files (`district_bahasa`, `province_bahasa`, `island_bahasa`).
 
 ## Example
 

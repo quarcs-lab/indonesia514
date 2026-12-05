@@ -60,20 +60,19 @@ Older map files with pre-2022 codes were removed. They remain available at the [
 
 ### Data dictionary
 
-Column names are in English in every file. The Indonesian description is given for each column.
+Column names are in English in every file, and the maps and CSVs use the same names (`district`, `province`, `island` hold the English names in both). Every CSV starts with the same identifier columns, in this order: `districtID, district, provinceID, province, islandID, island, district_bahasa, province_bahasa, island_bahasa, districtID_old, nameID`, followed by the indicator columns. The Indonesian description is given for each column.
 
 | Column | Files | Description | Keterangan |
 | --- | --- | --- | --- |
 | `districtID` | Maps & CSVs | District code (BPS, current codes). Integer. Primary join key | Kode kabupaten/kota (BPS, kode terbaru). Angka bulat. Kunci gabung utama |
-| `district` | Maps | District name in English | Nama kabupaten/kota dalam bahasa Inggris |
+| `district` | Maps & CSVs | District name in English | Nama kabupaten/kota dalam bahasa Inggris |
 | `provinceID` | Maps & CSVs | Province code (BPS). Integer. First two digits of `districtID` | Kode provinsi (BPS). Angka bulat. Dua digit pertama `districtID` |
-| `province` | Maps | Province name in English | Nama provinsi dalam bahasa Inggris |
-| `islandID` | Maps & CSVs | Island group code. Integer | Kode kelompok pulau. Angka bulat |
-| `island` | Maps | Island group name in English | Nama kelompok pulau dalam bahasa Inggris |
+| `province` | Maps & CSVs | Province name in English | Nama provinsi dalam bahasa Inggris |
+| `islandID` | Maps & CSVs | Island group code. Integer: 1 Sumatera, 3 Java, 5 Bali-Nusa Tenggara, 6 Kalimantan, 7 Sulawesi, 8 Maluku, 9 Papua | Kode kelompok pulau. Angka bulat: 1 Sumatera, 3 Jawa, 5 Bali-Nusa Tenggara, 6 Kalimantan, 7 Sulawesi, 8 Maluku, 9 Papua |
+| `island` | Maps & CSVs | Island group name in English | Nama kelompok pulau dalam bahasa Inggris |
 | `longitude`, `latitude` | Points & Thiessen maps | Coordinates of the district point (WGS84) | Koordinat titik kabupaten/kota (WGS84) |
 | `districtID_old` | CSVs | District code before the 2022 Papua split | Kode kabupaten/kota sebelum pemekaran Papua 2022 |
-| `district_en`, `province_en`, `island_en` | CSVs | Names in English (same values as `district`, `province`, `island` in the maps) | Nama dalam bahasa Inggris (sama dengan `district`, `province`, `island` di peta) |
-| `district_bahasa`, `province_bahasa`, `island_bahasa` | CSVs | Official names in Bahasa Indonesia (`gs.csv`: `province`, `island`) | Nama resmi dalam Bahasa Indonesia (`gs.csv`: `province`, `island`) |
+| `district_bahasa`, `province_bahasa`, `island_bahasa` | CSVs | Official names in Bahasa Indonesia | Nama resmi dalam Bahasa Indonesia |
 | `nameID` | CSVs | Lower-case name key without spaces | Kunci nama huruf kecil tanpa spasi |
 | `<indicator>_<year>` | CSVs | Indicator value for that year, e.g. `gdp_2022`, `mys_2018` | Nilai indikator pada tahun tersebut, mis. `gdp_2022`, `mys_2018` |
 

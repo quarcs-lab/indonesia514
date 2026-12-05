@@ -5,9 +5,9 @@ Run from the repository root:
     python scripts/validate_repo.py
 
 Checks:
-  1. Data CSVs: 514 unique integer districtIDs, the same IDs in every file,
-     provinceID consistent with districtID, one name per province code,
-     no stray spaces in names.
+  1. Data CSVs: the standard identifier columns first, 514 unique integer
+     districtIDs, the same IDs and names in every file, provinceID consistent
+     with districtID, one name per province and island code, no stray spaces.
   2. Map files: the expected files exist, every file has the standard English
      schema, integer IDs, names that match the CSVs, valid 2D geometries in
      EPSG:4326, and clean Shapefile zips.
@@ -52,8 +52,9 @@ MAP_FILES = {
     "mapIndonesia514_points.geojson": (POINT_SCHEMA, {"Point"}),
     "mapIndonesia514_points.gpkg": (POINT_SCHEMA, {"Point"}),
 }
+CSV_ID_COLUMNS = MAP_SCHEMA + ["district_bahasa", "province_bahasa", "island_bahasa", "districtID_old", "nameID"]
 ID_COLUMNS = ["districtID", "provinceID", "islandID"]
-NAME_COLUMNS = {"district": "district_en", "province": "province_en", "island": "island_en"}
+NAME_COLUMNS = ["district", "province", "island"]
 
 failures = []
 
@@ -75,24 +76,36 @@ def data_csvs():
     )
 
 
+def one_to_one(df, code, name):
+    """Codes whose rows carry several names, and names that appear under several codes."""
+    by_code = df.groupby(code)[name].nunique()
+    by_name = df.groupby(name)[code].nunique()
+    return by_code[by_code > 1].index.tolist() + by_name[by_name > 1].index.tolist()
+
+
 def check_csvs():
     reference = pd.read_csv(os.path.join(ROOT, "gdp", "gdp.csv"))
     ref_ids = set(reference["districtID"])
+    ref_idx = reference.set_index("districtID")
     for path in data_csvs():
         name = os.path.relpath(path, ROOT)
         df = pd.read_csv(path)
-        missing = [c for c in ID_COLUMNS + list(NAME_COLUMNS.values()) if c not in df]
-        if not check(not missing, f"{name}: missing columns {missing}"):
+        head = list(df.columns[:len(CSV_ID_COLUMNS)])
+        if not check(head == CSV_ID_COLUMNS, f"{name}: identifier columns {head}, expected {CSV_ID_COLUMNS}"):
             continue
         check(len(df) == N_DISTRICTS, f"{name}: {len(df)} rows, expected {N_DISTRICTS}")
         check(df["districtID"].is_unique, f"{name}: duplicate districtID")
         for col in ID_COLUMNS:
             check(pd.api.types.is_integer_dtype(df[col]), f"{name}: {col} is not integer")
-        check(set(df["districtID"]) == ref_ids, f"{name}: districtIDs differ from gdp/gdp.csv")
+        if check(set(df["districtID"]) == ref_ids, f"{name}: districtIDs differ from gdp/gdp.csv"):
+            same = ref_idx.loc[df["districtID"], CSV_ID_COLUMNS[1:]].reset_index(drop=True)
+            differs = [c for c in CSV_ID_COLUMNS[1:] if not same[c].equals(df[c].reset_index(drop=True))]
+            check(not differs, f"{name}: identifier columns differ from gdp/gdp.csv: {differs}")
         bad = df.loc[df["provinceID"] != df["districtID"] // 100, "districtID"].tolist()
         check(not bad, f"{name}: provinceID does not match districtID prefix for {bad}")
-        multi = df.groupby("provinceID")["province_en"].nunique()
-        check((multi == 1).all(), f"{name}: provinceIDs with several names: {multi[multi > 1].index.tolist()}")
+        for code, label in (("provinceID", "province"), ("islandID", "island")):
+            bad = one_to_one(df, code, label)
+            check(not bad, f"{name}: {code} and {label} are not one-to-one: {bad}")
         for col in df.select_dtypes(include="object"):
             vals = df[col].dropna().astype(str)
             stray = vals[vals != vals.str.strip()].unique().tolist()
@@ -136,8 +149,8 @@ def check_maps():
         ref = names.loc[gdf["districtID"]]
         for col in ("provinceID", "islandID"):
             check((gdf[col].values == ref[col].values).all(), f"{label}: {col} differs from gdp/gdp.csv")
-        for col, csv_col in NAME_COLUMNS.items():
-            check((gdf[col].values == ref[csv_col].values).all(), f"{label}: {col} differs from {csv_col} in gdp/gdp.csv")
+        for col in NAME_COLUMNS:
+            check((gdf[col].values == ref[col].values).all(), f"{label}: {col} differs from gdp/gdp.csv")
         check(gdf.crs is not None and gdf.crs.to_epsg() == 4326, f"{label}: CRS is not EPSG:4326")
         geoms = gdf.geometry.values
         check(not (gdf.geometry.isna() | gdf.is_empty).any(), f"{label}: null or empty geometries")
