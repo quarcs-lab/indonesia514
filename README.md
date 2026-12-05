@@ -45,7 +45,13 @@ All datasets use `districtID` as the primary join key.
 | `gdp/gdp.csv` | District GDP time series (2010–2022) | `districtID` |
 | `gfcf/gfcf.csv` | Gross Fixed Capital Formation (2010–2022) | `districtID` |
 | `gs/gs.csv` | Government Spending (2010–2022) | `districtID` |
-| `maps/mapIdonesia514tp.geojson` | District boundaries (514 polygons) | `districtID` |
+| `maps/mapIndonesia514_new.geojson` | District boundaries (514 polygons, valid geometries). Also as `.gpkg` and Shapefile (`mapIndonesia514_new.zip`) | `districtID` |
+| `maps/mapIndonesia514_new_tp.geojson` | Thiessen (Voronoi) polygons for spatial weights, not for mapping. Shapefile: `mapIndonesia514_new_tp_shp.zip` | `districtID` |
+| `maps/mapIndonesia514_new_points.geojson` | District points (514) | `districtID` |
+
+All data and map files listed above use the current district codes, including the 2022 Papua province split (BPS codes). The CSV files also keep `districtID_old` as a crosswalk to the previous codes.
+
+Older map files with pre-2022 codes were removed. They remain available at the [`legacy-maps-2026`](https://github.com/quarcs-lab/indonesia514/tree/legacy-maps-2026/maps) tag.
 
 ## Quick Start
 

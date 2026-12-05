@@ -13,18 +13,24 @@ When working with Claude, reference these key directories:
 - **`/gdp/`** — District GDP time series (2010–2022)
 - **`/gfcf/`** — Gross Fixed Capital Formation time series (2010–2022)
 - **`/gs/`** — Government Spending time series (2010–2022)
-- **`/maps/`** — GeoJSON and GeoPackage boundary files for 514 districts
+- **`/maps/`** — GeoJSON, GeoPackage and Shapefile boundary files for 514 districts
 - **`/images/`** — Cover image and visual assets
 - **`/index.html`** — The complete website (React SPA, ~2000 lines)
 
 ### Map Files
 
-- `mapIdonesia514.geojson` — Full-resolution boundaries (49 MB)
-- `mapIdonesia514tp.geojson` — Topology-preserving simplified (290 KB, use for web/Colab)
-- `mapIdonesia514-opt.geojson` — Optimized version (6.1 MB)
-- `mapIdonesia514.gpkg` / `mapIdonesia514tp.gpkg` — GeoPackage formats
+Use the `_new` files. They have valid geometries and district codes that match `gdp.csv`, `gfcf.csv` and `gs.csv` (including the 2022 Papua province split).
 
-**Note:** The filename uses "Idonesia" (typo preserved intentionally). Do not rename these files.
+- `mapIndonesia514_new.geojson` — District boundaries, 514 polygons (~51 MB). **Use for choropleth maps and spatial joins.**
+- `mapIndonesia514_new.gpkg` / `mapIndonesia514_new.zip` (Shapefile) — Same boundaries in other formats
+- `mapIndonesia514_new_tp.geojson` / `.gpkg` / `mapIndonesia514_new_tp_shp.zip` — **Thiessen (Voronoi) polygons**, one convex cell per district that also covers the sea. Use only to build spatial weights (e.g. `Queen.from_dataframe`) so island districts get neighbours. Do not use for mapping.
+- `mapIndonesia514_new_points.geojson` / `.gpkg` — One point per district
+
+**Removed legacy files:** the older map files with pre-2022 Papua codes (`mapIndonesia514.geojson`/`.gpkg`/`.zip`, `mapIndonesia514tp.*`, `mapIndonesia514-opt.geojson`, `mapIndonesia514points.gpkg`) were removed from `main`. They remain available at the git tag `legacy-maps-2026`. Do not reintroduce them.
+
+`Indonesia514mys.gpkg` (mean years of schooling 2010–2018) still uses pre-2022 Papua codes; recode it with the `districtID_old` → `districtID` crosswalk in `gdp/gdp.csv` before joining.
+
+**Shapefile note:** the 10-character field limit shortens `district_en` to `distr_t_en` in the Shapefiles.
 
 ## Key Identifiers
 
@@ -76,7 +82,7 @@ of GDP vs investment for 2022, colored by island."
 
 ### Spatial Analysis
 ```
-"Create a choropleth map of district GDP in 2022 using the simplified GeoJSON
+"Create a choropleth map of district GDP in 2022 using the mapIndonesia514_new.geojson
 boundaries. Highlight the top 20 districts."
 ```
 
@@ -106,7 +112,7 @@ of government spending to GDP for each district in 2022."
 
 **Prompt Template:**
 ```
-"Create a choropleth map of [variable] using mapIdonesia514tp.geojson.
+"Create a choropleth map of [variable] using mapIndonesia514_new.geojson.
 Use a [color scheme] colormap and add district boundaries."
 ```
 
@@ -161,7 +167,7 @@ into between-island and within-island components."
 
 ### Be Specific About Data Sources
 ```
-✅ "Use the GDP data at /gdp/gdp.csv and the simplified map at /maps/mapIdonesia514tp.geojson"
+✅ "Use the GDP data at /gdp/gdp.csv and the district map at /maps/mapIndonesia514_new.geojson"
 ❌ "Use the data"
 ```
 
