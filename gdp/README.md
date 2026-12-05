@@ -15,6 +15,7 @@ This folder contains district-level data for **Gross Regional Domestic Product (
 * **Years 2016–2024:** Data compiled from official BPS (Statistics Indonesia) publications.
 * **Year 2024:** Preliminary estimate (*Angka sementara*) where applicable according to BPS publications.
 * Administrative boundary harmonization follows the district/city classification used in the dataset.
+* **Number format:** values in `gdp_pc.csv` are plain numbers in million IDR with three decimals (e.g. `18.061` = IDR 18,061,000 per person). Earlier versions stored them as text with a comma (`"18,061"`).
 
 ## File
 

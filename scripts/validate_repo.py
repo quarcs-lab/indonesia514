@@ -7,7 +7,8 @@ Run from the repository root:
 Checks:
   1. Data CSVs: the standard identifier columns first, 514 unique integer
      districtIDs, the same IDs and names in every file, provinceID consistent
-     with districtID, one name per province and island code, no stray spaces.
+     with districtID, one name per province and island code, numeric
+     indicator columns, no stray spaces.
   2. Map files: the expected files exist, every file has the standard English
      schema, integer IDs, names that match the CSVs, valid 2D geometries in
      EPSG:4326, and clean Shapefile zips.
@@ -94,6 +95,8 @@ def check_csvs():
         if not check(head == CSV_ID_COLUMNS, f"{name}: identifier columns {head}, expected {CSV_ID_COLUMNS}"):
             continue
         check(len(df) == N_DISTRICTS, f"{name}: {len(df)} rows, expected {N_DISTRICTS}")
+        text_values = [c for c in df.columns[len(CSV_ID_COLUMNS):] if not pd.api.types.is_numeric_dtype(df[c])]
+        check(not text_values, f"{name}: indicator columns stored as text (not numbers): {text_values[:5]}")
         check(df["districtID"].is_unique, f"{name}: duplicate districtID")
         for col in ID_COLUMNS:
             check(pd.api.types.is_integer_dtype(df[col]), f"{name}: {col} is not integer")
