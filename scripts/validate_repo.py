@@ -1,0 +1,217 @@
+"""Validate the Indonesia514 data, maps and website.
+
+Run from the repository root:
+
+    python scripts/validate_repo.py
+
+Checks:
+  1. Data CSVs: 514 unique integer districtIDs, the same IDs in every file,
+     provinceID consistent with districtID, one name per province code,
+     no stray spaces in names.
+  2. Map files: the expected files exist, every file has the standard English
+     schema, integer IDs, names that match the CSVs, valid 2D geometries in
+     EPSG:4326, and clean Shapefile zips.
+  3. Website (index.html): every repository link and REPO_URL path points to
+     an existing file, every translation key exists in English and Indonesian,
+     and every Python code example runs against the local files.
+  4. Notebooks: every REPO_URL path points to an existing file.
+
+Exits with status 1 if any check fails.
+"""
+
+import glob
+import json
+import os
+import re
+import sys
+import traceback
+import warnings
+import zipfile
+
+import geopandas as gpd
+import pandas as pd
+import pyogrio
+import shapely
+
+warnings.filterwarnings("ignore")
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/main"
+N_DISTRICTS = 514
+
+MAP_SCHEMA = ["districtID", "district", "provinceID", "province", "islandID", "island"]
+POINT_SCHEMA = MAP_SCHEMA + ["longitude", "latitude"]
+MAP_FILES = {
+    # file (or zip/member) -> (columns, allowed geometry types)
+    "mapIndonesia514.geojson": (MAP_SCHEMA, {"MultiPolygon"}),
+    "mapIndonesia514.gpkg": (MAP_SCHEMA, {"MultiPolygon"}),
+    "mapIndonesia514_shp.zip/mapIndonesia514_shp/mapIndonesia514.shp": (MAP_SCHEMA, {"Polygon", "MultiPolygon"}),
+    "mapIndonesia514_thiessen.geojson": (POINT_SCHEMA, {"Polygon"}),
+    "mapIndonesia514_thiessen.gpkg": (POINT_SCHEMA, {"Polygon"}),
+    "mapIndonesia514_thiessen_shp.zip/mapIndonesia514_thiessen_shp/mapIndonesia514_thiessen.shp": (POINT_SCHEMA, {"Polygon"}),
+    "mapIndonesia514_points.geojson": (POINT_SCHEMA, {"Point"}),
+    "mapIndonesia514_points.gpkg": (POINT_SCHEMA, {"Point"}),
+}
+ID_COLUMNS = ["districtID", "provinceID", "islandID"]
+NAME_COLUMNS = {"district": "district_en", "province": "province_en", "island": "island_en"}
+
+failures = []
+
+
+def check(ok, message):
+    """Record a failed check; return ok so callers can stop early."""
+    if not ok:
+        failures.append(message)
+    return ok
+
+
+# 1. Data CSVs -----------------------------------------------------------------
+
+def data_csvs():
+    skip = {"maps", "images", "notebooks", "scripts", ".github"}
+    return sorted(
+        p for p in glob.glob(os.path.join(ROOT, "*", "*.csv"))
+        if os.path.relpath(p, ROOT).split(os.sep)[0] not in skip
+    )
+
+
+def check_csvs():
+    reference = pd.read_csv(os.path.join(ROOT, "gdp", "gdp.csv"))
+    ref_ids = set(reference["districtID"])
+    for path in data_csvs():
+        name = os.path.relpath(path, ROOT)
+        df = pd.read_csv(path)
+        missing = [c for c in ID_COLUMNS + list(NAME_COLUMNS.values()) if c not in df]
+        if not check(not missing, f"{name}: missing columns {missing}"):
+            continue
+        check(len(df) == N_DISTRICTS, f"{name}: {len(df)} rows, expected {N_DISTRICTS}")
+        check(df["districtID"].is_unique, f"{name}: duplicate districtID")
+        for col in ID_COLUMNS:
+            check(pd.api.types.is_integer_dtype(df[col]), f"{name}: {col} is not integer")
+        check(set(df["districtID"]) == ref_ids, f"{name}: districtIDs differ from gdp/gdp.csv")
+        bad = df.loc[df["provinceID"] != df["districtID"] // 100, "districtID"].tolist()
+        check(not bad, f"{name}: provinceID does not match districtID prefix for {bad}")
+        multi = df.groupby("provinceID")["province_en"].nunique()
+        check((multi == 1).all(), f"{name}: provinceIDs with several names: {multi[multi > 1].index.tolist()}")
+        for col in df.select_dtypes(include="object"):
+            vals = df[col].dropna().astype(str)
+            stray = vals[vals != vals.str.strip()].unique().tolist()
+            check(not stray, f"{name}: stray spaces in {col}: {stray[:3]}")
+
+
+# 2. Map files -----------------------------------------------------------------
+
+def check_maps():
+    maps_dir = os.path.join(ROOT, "maps")
+    names = pd.read_csv(os.path.join(ROOT, "gdp", "gdp.csv")).set_index("districtID")
+    expected = {f.split("/")[0] for f in MAP_FILES}
+    present = {f for f in os.listdir(maps_dir) if not f.startswith(".") and f != "README.md"}
+    check(not expected - present, f"maps/: missing files {sorted(expected - present)}")
+    check(not present - expected, f"maps/: unexpected files {sorted(present - expected)} (add them to MAP_FILES)")
+
+    for member, (columns, geom_types) in MAP_FILES.items():
+        top = member.split("/")[0]
+        if top not in present:
+            continue
+        path = os.path.join(maps_dir, top)
+        if top.endswith(".zip"):
+            with zipfile.ZipFile(path) as z:
+                entries = z.namelist()
+            inner = member.split("/", 1)[1]          # path of the .shp inside the zip
+            stem = inner[:-len(".shp")]
+            for ext in (".shp", ".shx", ".dbf", ".prj", ".cpg"):
+                check(stem + ext in entries, f"maps/{top}: missing {stem + ext}")
+            check(not any("__MACOSX" in e for e in entries), f"maps/{top}: contains __MACOSX entries")
+            path = f"/vsizip/{path}/{inner}"
+        label = f"maps/{member}"
+        gdf = gpd.read_file(path)
+        if not check(list(gdf.columns) == columns + ["geometry"],
+                     f"{label}: columns {list(gdf.columns)}, expected {columns + ['geometry']}"):
+            continue
+        for col in ID_COLUMNS:
+            check(pd.api.types.is_integer_dtype(gdf[col]), f"{label}: {col} is not integer")
+        check(len(gdf) == N_DISTRICTS and gdf["districtID"].is_unique, f"{label}: expected {N_DISTRICTS} unique districtIDs")
+        if not check(set(gdf["districtID"]) == set(names.index), f"{label}: districtIDs differ from gdp/gdp.csv"):
+            continue
+        ref = names.loc[gdf["districtID"]]
+        for col in ("provinceID", "islandID"):
+            check((gdf[col].values == ref[col].values).all(), f"{label}: {col} differs from gdp/gdp.csv")
+        for col, csv_col in NAME_COLUMNS.items():
+            check((gdf[col].values == ref[csv_col].values).all(), f"{label}: {col} differs from {csv_col} in gdp/gdp.csv")
+        check(gdf.crs is not None and gdf.crs.to_epsg() == 4326, f"{label}: CRS is not EPSG:4326")
+        geoms = gdf.geometry.values
+        check(not (gdf.geometry.isna() | gdf.is_empty).any(), f"{label}: null or empty geometries")
+        invalid = gdf.loc[~gdf.is_valid, "districtID"].tolist()
+        check(not invalid, f"{label}: invalid geometries for {invalid[:10]}")
+        check(not shapely.has_z(geoms).any(), f"{label}: geometries have Z coordinates")
+        types = set(gdf.geom_type)
+        check(types <= geom_types, f"{label}: geometry types {types}, expected {geom_types}")
+
+
+# 3. Website -------------------------------------------------------------------
+
+def check_website():
+    html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+
+    links = re.findall(r"github\.com/quarcs-lab/indonesia514/(?:blob|tree)/main/([^\"'`)\s]+)", html)
+    raw = re.findall(r'REPO_URL \+ "/?([^"]+)"', html) + re.findall(r'\{REPO_URL\}/([^"\']+)', html)
+    for rel in sorted(set(links + raw)):
+        check(os.path.exists(os.path.join(ROOT, rel)), f"index.html: link to missing file {rel}")
+
+    def keys(block):
+        return set(re.findall(r'^\s*"([\w.]+)":', block, re.M))
+    en_block = html[html.index("en: {"):html.index("id: {")]
+    id_block = html[html.index("id: {"):]
+    id_block = id_block[:id_block.index("\n          },")]
+    en_keys, id_keys = keys(en_block), keys(id_block)
+    used = set(re.findall(r"t\(lang, '([\w.]+)'\)", html))
+    used |= set(re.findall(r'(?:label_key|desc): "([\w.]+)"', html))
+    for key in sorted(used):
+        check(key in en_keys, f"index.html: translation key '{key}' missing in English")
+        check(key in id_keys, f"index.html: translation key '{key}' missing in Indonesian")
+
+    examples = re.findall(r'title="([^"]+\.py)"\s*code=\{`([\s\S]*?)`\}', html)
+    check(examples, "index.html: no Python code examples found")
+    import matplotlib
+    matplotlib.use("Agg")
+    import plotly.io as pio
+    pio.renderers.default = "json"
+    for title, code in examples:
+        code = code.replace(f'"{REPO_URL}"', repr(ROOT))
+        code = code.replace("fig.show()", "pass").replace("plt.show()", "pass")
+        namespace = {"display": lambda *args, **kwargs: None}
+        try:
+            exec(compile(code, title, "exec"), namespace)
+        except Exception:
+            failures.append(f"index.html: example {title} failed:\n{traceback.format_exc(limit=2)}")
+
+
+# 4. Notebooks -----------------------------------------------------------------
+
+def check_notebooks():
+    for path in sorted(glob.glob(os.path.join(ROOT, "notebooks", "*.ipynb"))):
+        nb = json.load(open(path, encoding="utf-8"))
+        source = "\n".join("".join(c["source"]) for c in nb["cells"])
+        for rel in sorted(set(re.findall(r"\{REPO_URL\}/([^\"'\s]+)", source))):
+            check(os.path.exists(os.path.join(ROOT, rel)),
+                  f"{os.path.relpath(path, ROOT)}: reference to missing file {rel}")
+
+
+def main():
+    for name, fn in [("data CSVs", check_csvs), ("map files", check_maps),
+                     ("website", check_website), ("notebooks", check_notebooks)]:
+        before = len(failures)
+        fn()
+        status = "OK" if len(failures) == before else f"{len(failures) - before} problem(s)"
+        print(f"[{status}] {name}")
+    if failures:
+        print("\nProblems found:")
+        for f in failures:
+            print(f"- {f}")
+        sys.exit(1)
+    print("\nAll checks passed.")
+
+
+if __name__ == "__main__":
+    os.chdir(ROOT)
+    main()

@@ -1,0 +1,35 @@
+name: Validate data, maps and website
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: pip install pandas geopandas pyogrio shapely matplotlib plotly statsmodels
+
+      - name: Check data, maps, website links and code examples
+        run: python scripts/validate_repo.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check website JSX compiles
+        run: |
+          npm install --no-save --no-audit --no-fund @babel/standalone@7
+          node scripts/check_jsx.js index.html
