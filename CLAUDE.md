@@ -13,6 +13,7 @@ When working with Claude, reference these key directories:
 - **`/gdp/`** — District GDP time series (2010–2022)
 - **`/gfcf/`** — Gross Fixed Capital Formation time series (2010–2022)
 - **`/gs/`** — Government Spending time series (2010–2022)
+- **`/mys/`** — Mean years of schooling time series (2010–2018)
 - **`/maps/`** — GeoJSON, GeoPackage and Shapefile boundary files for 514 districts
 - **`/images/`** — Cover image and visual assets
 - **`/index.html`** — The complete website (React SPA, ~2000 lines)
@@ -26,9 +27,9 @@ Use the `_new` files. They have valid geometries and district codes that match `
 - `mapIndonesia514_new_tp.geojson` / `.gpkg` / `mapIndonesia514_new_tp_shp.zip` — **Thiessen (Voronoi) polygons**, one convex cell per district that also covers the sea. Use only to build spatial weights (e.g. `Queen.from_dataframe`) so island districts get neighbours. Do not use for mapping.
 - `mapIndonesia514_new_points.geojson` / `.gpkg` — One point per district
 
-**Removed legacy files:** the older map files with pre-2022 Papua codes (`mapIndonesia514.geojson`/`.gpkg`/`.zip`, `mapIndonesia514tp.*`, `mapIndonesia514-opt.geojson`, `mapIndonesia514points.gpkg`) were removed from `main`. They remain available at the git tag `legacy-maps-2026`. Do not reintroduce them.
+**Removed legacy files:** the older map files with pre-2022 Papua codes (`mapIndonesia514.geojson`/`.gpkg`/`.zip`, `mapIndonesia514tp.*`, `mapIndonesia514-opt.geojson`, `mapIndonesia514points.gpkg`, `Indonesia514mys.gpkg`) were removed from `main`. They remain available at the git tag `legacy-maps-2026`. Do not reintroduce them.
 
-`Indonesia514mys.gpkg` (mean years of schooling 2010–2018) still uses pre-2022 Papua codes; recode it with the `districtID_old` → `districtID` crosswalk in `gdp/gdp.csv` before joining.
+`Indonesia514mys.gpkg` was also removed; its mean-years-of-schooling data now lives in `mys/mys.csv` with current district codes.
 
 **Shapefile note:** the 10-character field limit shortens `district_en` to `distr_t_en` in the Shapefiles.
 

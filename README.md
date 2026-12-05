@@ -45,6 +45,7 @@ All datasets use `districtID` as the primary join key.
 | `gdp/gdp.csv` | District GDP time series (2010–2022) | `districtID` |
 | `gfcf/gfcf.csv` | Gross Fixed Capital Formation (2010–2022) | `districtID` |
 | `gs/gs.csv` | Government Spending (2010–2022) | `districtID` |
+| `mys/mys.csv` | Mean years of schooling (2010–2018) | `districtID` |
 | `maps/mapIndonesia514_new.geojson` | District boundaries (514 polygons, valid geometries). Also as `.gpkg` and Shapefile (`mapIndonesia514_new.zip`) | `districtID` |
 | `maps/mapIndonesia514_new_tp.geojson` | Thiessen (Voronoi) polygons for spatial weights, not for mapping. Shapefile: `mapIndonesia514_new_tp_shp.zip` | `districtID` |
 | `maps/mapIndonesia514_new_points.geojson` | District points (514) | `districtID` |

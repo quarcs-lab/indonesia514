@@ -522,6 +522,8 @@
             "table.desc.gdp": "District GDP time series (2010\u20132022)",
             "table.desc.gfcf": "Gross Fixed Capital Formation (2010\u20132022)",
             "table.desc.gs": "Government spending time series (2010\u20132022)",
+            "table.cat.mys": "Mean Years of Schooling",
+            "table.desc.mys": "Mean years of schooling time series (2010\u20132018)",
             "table.desc.boundaries": "Official district polygons (514 districts, valid geometries)",
             "table.note": "The primary key is",
             "table.importantNote": "Important Note:",
@@ -654,6 +656,8 @@
             "table.desc.gdp": "PDB kabupaten/kota time series (2010\u20132022)",
             "table.desc.gfcf": "Pembentukan Modal Tetap Bruto (2010\u20132022)",
             "table.desc.gs": "Belanja pemerintah time series (2010\u20132022)",
+            "table.cat.mys": "Rata-rata Lama Sekolah",
+            "table.desc.mys": "Rata-rata lama sekolah time series (2010\u20132018)",
             "table.desc.boundaries": "Poligon resmi kabupaten/kota (514 wilayah, geometri valid)",
             "table.note": "Kunci utama adalah",
             "table.importantNote": "Catatan Penting:",
@@ -812,6 +816,24 @@
             ],
             rows: 514,
             columns: 12,
+          },
+          {
+            id: "mys-data",
+            type: "dataset",
+            title: "District Mean Years of Schooling (2010\u20132018)",
+            title_id: "Rata-rata Lama Sekolah Kabupaten/Kota (2010\u20132018)",
+            description: "Mean years of schooling (years) for 514 Indonesian districts, 2010\u20132018, using current district codes.",
+            description_id: "Rata-rata lama sekolah (tahun) untuk 514 kabupaten/kota Indonesia, 2010\u20132018, dengan kode wilayah terbaru.",
+            tags: ["education", "human-capital", "time-series"],
+            color: "violet",
+            icon: "Database",
+            date: "2026-12-05",
+            pinned: false,
+            links: [
+              { label_key: "link.viewCsv", url: "https://github.com/quarcs-lab/indonesia514/blob/main/mys/mys.csv", type: "github" },
+            ],
+            rows: 514,
+            columns: 21,
           },
           {
             id: "geojson-boundaries",
@@ -1804,6 +1826,17 @@
                               <td className="px-3 py-3 md:px-6 md:py-4"><code className="font-mono text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded text-xs font-bold">districtID</code></td>
                             </tr>
                             <tr className="hover:bg-cyan-500/[0.04] transition-colors bg-white/[0.015]">
+                              <td className="px-3 py-3 md:px-6 md:py-4 font-medium text-white">
+                                <span className="inline-flex items-center gap-2">
+                                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                  {t(lang, 'table.cat.mys')}
+                                </span>
+                              </td>
+                              <td className="px-3 py-3 md:px-6 md:py-4 font-mono text-xs"><a href="https://github.com/quarcs-lab/indonesia514/blob/main/mys/mys.csv" target="_blank" rel="noreferrer" className="text-cyan-400 hover:text-cyan-300 hover:underline transition-colors">/mys/mys.csv</a></td>
+                              <td className="px-3 py-3 md:px-6 md:py-4 text-slate-400">{t(lang, 'table.desc.mys')}</td>
+                              <td className="px-3 py-3 md:px-6 md:py-4"><code className="font-mono text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded text-xs font-bold">districtID</code></td>
+                            </tr>
+                            <tr className="hover:bg-cyan-500/[0.04] transition-colors">
                               <td className="px-3 py-3 md:px-6 md:py-4 font-medium text-white">
                                 <span className="inline-flex items-center gap-2">
                                   <span className="w-2 h-2 rounded-full bg-sky-400"></span>
