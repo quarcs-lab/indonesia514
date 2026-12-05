@@ -469,7 +469,7 @@
             "mission.card2.title": "Investment Analysis",
             "mission.card2.desc": "Examining Gross Fixed Capital Formation patterns to understand investment dynamics across Indonesian districts.",
             "mission.card3.title": "Government Spending",
-            "mission.card3.desc": "Analyzing fiscal policy and public expenditure distribution across 514 districts and 8 major islands.",
+            "mission.card3.desc": "Analyzing fiscal policy and public expenditure distribution across 514 districts and 7 island groups.",
             // Apps
             "dash.eyebrow": "Interactive Apps",
             "dash.heading": "Explore Land Cover Dynamics",
@@ -525,6 +525,31 @@
             "table.cat.mys": "Mean Years of Schooling",
             "table.desc.mys": "Mean years of schooling time series (2010\u20132018)",
             "table.desc.boundaries": "Official district polygons (514 districts, valid geometries)",
+            "table.cat.thiessen": "Thiessen Polygons",
+            "table.desc.thiessen": "For spatial weights only (e.g. Queen contiguity), not for mapping",
+            "table.cat.points": "District Points",
+            "table.desc.points": "One point per district (longitude, latitude)",
+            "dict.title": "Data Dictionary",
+            "dict.subtitle": "Column names are in English in every file. Use this table to read them in your language.",
+            "dict.col.column": "Column",
+            "dict.col.files": "Files",
+            "dict.col.description": "Description",
+            "dict.files.all": "Maps & CSVs",
+            "dict.files.maps": "Maps",
+            "dict.files.mapsPoints": "Points & Thiessen maps",
+            "dict.files.csv": "CSVs",
+            "dict.districtID": "District code (BPS), using current codes including the 2022 Papua split. Integer. Primary join key.",
+            "dict.district": "District name in English",
+            "dict.provinceID": "Province code (BPS). Integer. Equals the first two digits of districtID.",
+            "dict.province": "Province name in English",
+            "dict.islandID": "Island group code. Integer.",
+            "dict.island": "Island group name in English",
+            "dict.lonlat": "Coordinates of the district point (WGS84)",
+            "dict.districtID_old": "District code before the 2022 Papua split (crosswalk to older data)",
+            "dict.names_en": "Names in English. Same values as district, province and island in the maps.",
+            "dict.names_bahasa": "Official names in Bahasa Indonesia (in gs.csv: province and island)",
+            "dict.nameID": "Lower-case name key without spaces",
+            "dict.value": "Indicator value for that year, e.g. gdp_2022 or mys_2018",
             "table.note": "The primary key is",
             "table.importantNote": "Important Note:",
             "table.note.detail": "All datasets use districtID as the primary join key. Each district belongs to a province and an island, enabling multi-level aggregation. Always ensure districtID is treated as an int consistently before merging.",
@@ -603,7 +628,7 @@
             "mission.card2.title": "Analisis Investasi",
             "mission.card2.desc": "Mengkaji pola Pembentukan Modal Tetap Bruto untuk memahami dinamika investasi di seluruh kabupaten/kota Indonesia.",
             "mission.card3.title": "Belanja Pemerintah",
-            "mission.card3.desc": "Menganalisis kebijakan fiskal dan distribusi belanja publik di 514 kabupaten/kota dan 8 pulau utama.",
+            "mission.card3.desc": "Menganalisis kebijakan fiskal dan distribusi belanja publik di 514 kabupaten/kota dan 7 kelompok pulau.",
             // Apps
             "dash.eyebrow": "Interactive Apps",
             "dash.heading": "Explore Land Cover Dynamics",
@@ -659,6 +684,31 @@
             "table.cat.mys": "Rata-rata Lama Sekolah",
             "table.desc.mys": "Rata-rata lama sekolah time series (2010\u20132018)",
             "table.desc.boundaries": "Poligon resmi kabupaten/kota (514 wilayah, geometri valid)",
+            "table.cat.thiessen": "Poligon Thiessen",
+            "table.desc.thiessen": "Khusus untuk bobot spasial (mis. Queen contiguity), bukan untuk peta",
+            "table.cat.points": "Titik Kabupaten/Kota",
+            "table.desc.points": "Satu titik per kabupaten/kota (longitude, latitude)",
+            "dict.title": "Kamus Data",
+            "dict.subtitle": "Nama kolom di semua file memakai bahasa Inggris. Gunakan tabel ini untuk membacanya dalam bahasa Anda.",
+            "dict.col.column": "Kolom",
+            "dict.col.files": "File",
+            "dict.col.description": "Keterangan",
+            "dict.files.all": "Peta & CSV",
+            "dict.files.maps": "Peta",
+            "dict.files.mapsPoints": "Peta titik & Thiessen",
+            "dict.files.csv": "CSV",
+            "dict.districtID": "Kode kabupaten/kota (BPS), memakai kode terbaru termasuk pemekaran Papua 2022. Angka bulat. Kunci gabung utama.",
+            "dict.district": "Nama kabupaten/kota dalam bahasa Inggris",
+            "dict.provinceID": "Kode provinsi (BPS). Angka bulat. Sama dengan dua digit pertama districtID.",
+            "dict.province": "Nama provinsi dalam bahasa Inggris",
+            "dict.islandID": "Kode kelompok pulau. Angka bulat.",
+            "dict.island": "Nama kelompok pulau dalam bahasa Inggris",
+            "dict.lonlat": "Koordinat titik kabupaten/kota (WGS84)",
+            "dict.districtID_old": "Kode kabupaten/kota sebelum pemekaran Papua 2022 (padanan ke data lama)",
+            "dict.names_en": "Nama dalam bahasa Inggris. Isinya sama dengan district, province, dan island di peta.",
+            "dict.names_bahasa": "Nama resmi dalam Bahasa Indonesia (di gs.csv: province dan island)",
+            "dict.nameID": "Kunci nama huruf kecil tanpa spasi",
+            "dict.value": "Nilai indikator pada tahun tersebut, mis. gdp_2022 atau mys_2018",
             "table.note": "Kunci utama adalah",
             "table.importantNote": "Catatan Penting:",
             "table.note.detail": "Semua dataset menggunakan districtID sebagai kunci gabung utama. Setiap kabupaten/kota termasuk dalam provinsi dan pulau, memungkinkan agregasi multi-level. Pastikan districtID diperlakukan sebagai int secara konsisten sebelum menggabungkan.",
@@ -840,18 +890,33 @@
             type: "dataset",
             title: "District Boundaries (GeoJSON)",
             title_id: "Batas Wilayah Kabupaten/Kota (GeoJSON)",
-            description: "District polygons for 514 districts (valid geometries, district codes matching the GDP, GFCF and GS data). Use for choropleth maps and spatial joins. Also available as GeoPackage and Shapefile; Thiessen polygons for spatial weights are in mapIndonesia514_new_tp.geojson.",
-            description_id: "Poligon 514 kabupaten/kota (geometri valid, kode wilayah sesuai data PDRB, PMTB, dan belanja pemerintah). Gunakan untuk peta koroplet dan gabungan spasial. Tersedia juga dalam format GeoPackage dan Shapefile; poligon Thiessen untuk bobot spasial ada di mapIndonesia514_new_tp.geojson.",
+            description: "District polygons for 514 districts (valid geometries, district codes matching the GDP, GFCF and GS data). Use for choropleth maps and spatial joins. Also available as GeoPackage and Shapefile; Thiessen polygons for spatial weights are in mapIndonesia514_thiessen.geojson. All map files share one English schema: districtID, district, provinceID, province, islandID, island.",
+            description_id: "Poligon 514 kabupaten/kota (geometri valid, kode wilayah sesuai data PDRB, PMTB, dan belanja pemerintah). Gunakan untuk peta koroplet dan gabungan spasial. Tersedia juga dalam format GeoPackage dan Shapefile; poligon Thiessen untuk bobot spasial ada di mapIndonesia514_thiessen.geojson. Semua file peta memakai satu skema kolom berbahasa Inggris: districtID, district, provinceID, province, islandID, island.",
             tags: ["spatial", "geojson", "boundaries"],
             color: "violet",
             icon: "MapIcon",
             date: "2026-04-13",
             pinned: false,
             links: [
-              { label_key: "link.viewGeojson", url: "https://github.com/quarcs-lab/indonesia514/blob/main/maps/mapIndonesia514_new.geojson", type: "github" },
+              { label_key: "link.viewGeojson", url: "https://github.com/quarcs-lab/indonesia514/blob/main/maps/mapIndonesia514.geojson", type: "github" },
             ],
             rows: 514,
           },
+        ];
+
+        const DATA_DICTIONARY = [
+          { column: "districtID", files: "all", desc: "dict.districtID" },
+          { column: "district", files: "maps", desc: "dict.district" },
+          { column: "provinceID", files: "all", desc: "dict.provinceID" },
+          { column: "province", files: "maps", desc: "dict.province" },
+          { column: "islandID", files: "all", desc: "dict.islandID" },
+          { column: "island", files: "maps", desc: "dict.island" },
+          { column: "longitude, latitude", files: "mapsPoints", desc: "dict.lonlat" },
+          { column: "districtID_old", files: "csv", desc: "dict.districtID_old" },
+          { column: "district_en, province_en, island_en", files: "csv", desc: "dict.names_en" },
+          { column: "district_bahasa, province_bahasa, island_bahasa", files: "csv", desc: "dict.names_bahasa" },
+          { column: "nameID", files: "csv", desc: "dict.nameID" },
+          { column: "<indicator>_<year>", files: "csv", desc: "dict.value" },
         ];
 
         const COLOR_CONFIG = {
@@ -1843,8 +1908,30 @@
                                   {t(lang, 'table.cat.boundaries')}
                                 </span>
                               </td>
-                              <td className="px-3 py-3 md:px-6 md:py-4 font-mono text-xs"><a href="https://github.com/quarcs-lab/indonesia514/blob/main/maps/mapIndonesia514_new.geojson" target="_blank" rel="noreferrer" className="text-cyan-400 hover:text-cyan-300 hover:underline transition-colors">/maps/mapIndonesia514_new.geojson</a></td>
+                              <td className="px-3 py-3 md:px-6 md:py-4 font-mono text-xs"><a href="https://github.com/quarcs-lab/indonesia514/blob/main/maps/mapIndonesia514.geojson" target="_blank" rel="noreferrer" className="text-cyan-400 hover:text-cyan-300 hover:underline transition-colors">/maps/mapIndonesia514.geojson</a></td>
                               <td className="px-3 py-3 md:px-6 md:py-4 text-slate-400">{t(lang, 'table.desc.boundaries')}</td>
+                              <td className="px-3 py-3 md:px-6 md:py-4"><code className="font-mono text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded text-xs font-bold">districtID</code></td>
+                            </tr>
+                            <tr className="hover:bg-cyan-500/[0.04] transition-colors bg-white/[0.015]">
+                              <td className="px-3 py-3 md:px-6 md:py-4 font-medium text-white">
+                                <span className="inline-flex items-center gap-2">
+                                  <span className="w-2 h-2 rounded-full bg-fuchsia-400"></span>
+                                  {t(lang, 'table.cat.thiessen')}
+                                </span>
+                              </td>
+                              <td className="px-3 py-3 md:px-6 md:py-4 font-mono text-xs"><a href="https://github.com/quarcs-lab/indonesia514/blob/main/maps/mapIndonesia514_thiessen.geojson" target="_blank" rel="noreferrer" className="text-cyan-400 hover:text-cyan-300 hover:underline transition-colors">/maps/mapIndonesia514_thiessen.geojson</a></td>
+                              <td className="px-3 py-3 md:px-6 md:py-4 text-slate-400">{t(lang, 'table.desc.thiessen')}</td>
+                              <td className="px-3 py-3 md:px-6 md:py-4"><code className="font-mono text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded text-xs font-bold">districtID</code></td>
+                            </tr>
+                            <tr className="hover:bg-cyan-500/[0.04] transition-colors">
+                              <td className="px-3 py-3 md:px-6 md:py-4 font-medium text-white">
+                                <span className="inline-flex items-center gap-2">
+                                  <span className="w-2 h-2 rounded-full bg-rose-400"></span>
+                                  {t(lang, 'table.cat.points')}
+                                </span>
+                              </td>
+                              <td className="px-3 py-3 md:px-6 md:py-4 font-mono text-xs"><a href="https://github.com/quarcs-lab/indonesia514/blob/main/maps/mapIndonesia514_points.geojson" target="_blank" rel="noreferrer" className="text-cyan-400 hover:text-cyan-300 hover:underline transition-colors">/maps/mapIndonesia514_points.geojson</a></td>
+                              <td className="px-3 py-3 md:px-6 md:py-4 text-slate-400">{t(lang, 'table.desc.points')}</td>
                               <td className="px-3 py-3 md:px-6 md:py-4"><code className="font-mono text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded text-xs font-bold">districtID</code></td>
                             </tr>
                           </tbody>
@@ -1859,7 +1946,33 @@
                         </p>
                       </div>
                     </div>
-                  </AnimateIn>
+                    <div className="mt-8 bg-white/[0.03] backdrop-blur-md rounded-2xl shadow-lg border border-white/10 overflow-hidden">
+                      <div className="px-6 py-5 border-b border-white/10 bg-gradient-to-r from-indigo-500/10 via-cyan-500/5 to-transparent">
+                        <h4 className="text-base font-bold text-white">{t(lang, 'dict.title')}</h4>
+                        <p className="text-sm text-slate-400 mt-0.5">{t(lang, 'dict.subtitle')}</p>
+                      </div>
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-sm text-left">
+                          <thead>
+                            <tr className="bg-gradient-to-r from-slate-800/80 to-slate-800/40 text-slate-300 font-semibold uppercase text-xs tracking-wider">
+                              <th className="px-3 py-3 md:px-6 md:py-4">{t(lang, 'dict.col.column')}</th>
+                              <th className="px-3 py-3 md:px-6 md:py-4">{t(lang, 'dict.col.files')}</th>
+                              <th className="px-3 py-3 md:px-6 md:py-4">{t(lang, 'dict.col.description')}</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-700/50">
+                            {DATA_DICTIONARY.map((row, idx) => (
+                              <tr key={row.column} className={`hover:bg-cyan-500/[0.04] transition-colors ${idx % 2 ? 'bg-white/[0.015]' : ''}`}>
+                                <td className="px-3 py-3 md:px-6 md:py-4"><code className="font-mono text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded text-xs">{row.column}</code></td>
+                                <td className="px-3 py-3 md:px-6 md:py-4 text-slate-300 whitespace-nowrap">{t(lang, 'dict.files.' + row.files)}</td>
+                                <td className="px-3 py-3 md:px-6 md:py-4 text-slate-400">{t(lang, row.desc)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                </AnimateIn>
 
                   {/* Part 2: Construct Your Own Dataset */}
                   <AnimateIn>
@@ -1950,7 +2063,7 @@ import matplotlib.pyplot as plt
 REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/main"
 
 # 2. LOAD SPATIAL DATA
-geojson_url = REPO_URL + "/maps/mapIndonesia514_new.geojson"
+geojson_url = REPO_URL + "/maps/mapIndonesia514.geojson"
 print("Loading GeoJSON map...")
 gdf_boundaries = gpd.read_file(geojson_url)
 
