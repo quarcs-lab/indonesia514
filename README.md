@@ -46,13 +46,42 @@ All datasets use `districtID` as the primary join key.
 | `gfcf/gfcf.csv` | Gross Fixed Capital Formation (2010–2022) | `districtID` |
 | `gs/gs.csv` | Government Spending (2010–2022) | `districtID` |
 | `mys/mys.csv` | Mean years of schooling (2010–2018) | `districtID` |
-| `maps/mapIndonesia514_new.geojson` | District boundaries (514 polygons, valid geometries). Also as `.gpkg` and Shapefile (`mapIndonesia514_new.zip`) | `districtID` |
-| `maps/mapIndonesia514_new_tp.geojson` | Thiessen (Voronoi) polygons for spatial weights, not for mapping. Shapefile: `mapIndonesia514_new_tp_shp.zip` | `districtID` |
-| `maps/mapIndonesia514_new_points.geojson` | District points (514) | `districtID` |
+| `maps/mapIndonesia514.geojson` | District boundaries (514 polygons). Also `.gpkg` and `mapIndonesia514_shp.zip` (Shapefile) | `districtID` |
+| `maps/mapIndonesia514_thiessen.geojson` | Thiessen (Voronoi) polygons, **for spatial weights only, not for mapping**. Also `.gpkg` and `_shp.zip` | `districtID` |
+| `maps/mapIndonesia514_points.geojson` | One point per district. Also `.gpkg` | `districtID` |
 
-All data and map files listed above use the current district codes, including the 2022 Papua province split (BPS codes). The CSV files also keep `districtID_old` as a crosswalk to the previous codes.
+### District codes
 
-Older map files with pre-2022 codes were removed. They remain available at the [`legacy-maps-2026`](https://github.com/quarcs-lab/indonesia514/tree/legacy-maps-2026/maps) tag.
+**All data and map files use the current district codes (`districtID`)** from BPS (Statistics Indonesia), including the 2022 split of Papua into six provinces: 514 districts in 38 provinces. The CSV files also keep `districtID_old`, the code before the split, so you can join older data.
+
+The Papua province codes follow BPS: Papua Barat 91, Papua Barat Daya 92, Papua 94, Papua Selatan 95, Papua Tengah 96, Papua Pegunungan 97. The Ministry of Home Affairs (Kemendagri) uses different numbers for the new provinces, so check the code system before joining outside data.
+
+Older map files with pre-2022 codes were removed. They remain available at the [`legacy-maps-2026`](https://github.com/quarcs-lab/indonesia514/tree/legacy-maps-2026/maps) tag. See [`maps/README.md`](maps/README.md) for details on the map files.
+
+### Data dictionary
+
+Column names are in English in every file. The Indonesian description is given for each column.
+
+| Column | Files | Description | Keterangan |
+| --- | --- | --- | --- |
+| `districtID` | Maps & CSVs | District code (BPS, current codes). Integer. Primary join key | Kode kabupaten/kota (BPS, kode terbaru). Angka bulat. Kunci gabung utama |
+| `district` | Maps | District name in English | Nama kabupaten/kota dalam bahasa Inggris |
+| `provinceID` | Maps & CSVs | Province code (BPS). Integer. First two digits of `districtID` | Kode provinsi (BPS). Angka bulat. Dua digit pertama `districtID` |
+| `province` | Maps | Province name in English | Nama provinsi dalam bahasa Inggris |
+| `islandID` | Maps & CSVs | Island group code. Integer | Kode kelompok pulau. Angka bulat |
+| `island` | Maps | Island group name in English | Nama kelompok pulau dalam bahasa Inggris |
+| `longitude`, `latitude` | Points & Thiessen maps | Coordinates of the district point (WGS84) | Koordinat titik kabupaten/kota (WGS84) |
+| `districtID_old` | CSVs | District code before the 2022 Papua split | Kode kabupaten/kota sebelum pemekaran Papua 2022 |
+| `district_en`, `province_en`, `island_en` | CSVs | Names in English (same values as `district`, `province`, `island` in the maps) | Nama dalam bahasa Inggris (sama dengan `district`, `province`, `island` di peta) |
+| `district_bahasa`, `province_bahasa`, `island_bahasa` | CSVs | Official names in Bahasa Indonesia (`gs.csv`: `province`, `island`) | Nama resmi dalam Bahasa Indonesia (`gs.csv`: `province`, `island`) |
+| `nameID` | CSVs | Lower-case name key without spaces | Kunci nama huruf kecil tanpa spasi |
+| `<indicator>_<year>` | CSVs | Indicator value for that year, e.g. `gdp_2022`, `mys_2018` | Nilai indikator pada tahun tersebut, mis. `gdp_2022`, `mys_2018` |
+
+When you merge a map with a CSV, keep only `districtID` and `geometry` from the map to avoid duplicate columns:
+
+```python
+gdf = gdf_map[["districtID", "geometry"]].merge(df, on="districtID", how="inner")
+```
 
 ## Quick Start
 

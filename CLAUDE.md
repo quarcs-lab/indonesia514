@@ -14,24 +14,26 @@ When working with Claude, reference these key directories:
 - **`/gfcf/`** — Gross Fixed Capital Formation time series (2010–2022)
 - **`/gs/`** — Government Spending time series (2010–2022)
 - **`/mys/`** — Mean years of schooling time series (2010–2018)
-- **`/maps/`** — GeoJSON, GeoPackage and Shapefile boundary files for 514 districts
+- **`/maps/`** — GeoJSON, GeoPackage and Shapefile map files for 514 districts (see `maps/README.md`)
 - **`/images/`** — Cover image and visual assets
 - **`/index.html`** — The complete website (React SPA, ~2000 lines)
 
 ### Map Files
 
-Use the `_new` files. They have valid geometries and district codes that match `gdp.csv`, `gfcf.csv` and `gs.csv` (including the 2022 Papua province split).
+All map files use the current district codes (BPS, including the 2022 Papua split) and one English schema:
+`districtID, district, provinceID, province, islandID, island` (+ `longitude, latitude` in the points and Thiessen files). IDs are integers, as in the CSVs. Names are the English names from the CSVs (`district_en`, `province_en`, `island_en`).
 
-- `mapIndonesia514_new.geojson` — District boundaries, 514 polygons (~51 MB). **Use for choropleth maps and spatial joins.**
-- `mapIndonesia514_new.gpkg` / `mapIndonesia514_new.zip` (Shapefile) — Same boundaries in other formats
-- `mapIndonesia514_new_tp.geojson` / `.gpkg` / `mapIndonesia514_new_tp_shp.zip` — **Thiessen (Voronoi) polygons**, one convex cell per district that also covers the sea. Use only to build spatial weights (e.g. `Queen.from_dataframe`) so island districts get neighbours. Do not use for mapping.
-- `mapIndonesia514_new_points.geojson` / `.gpkg` — One point per district
+- `mapIndonesia514.geojson` — District boundaries, 514 polygons (~50 MB). **Use for choropleth maps and spatial joins.**
+- `mapIndonesia514.gpkg` — Same boundaries at full resolution (~3x more vertices than the GeoJSON)
+- `mapIndonesia514_shp.zip` — Same boundaries as Shapefile (same geometry as the GeoJSON)
+- `mapIndonesia514_thiessen.geojson` / `.gpkg` / `_shp.zip` — **Thiessen (Voronoi) polygons**, one convex cell per district that also covers the sea. Use only to build spatial weights (e.g. `Queen.from_dataframe`) so island districts get neighbours. Do not use for mapping.
+- `mapIndonesia514_points.geojson` / `.gpkg` — One point per district
 
-**Removed legacy files:** the older map files with pre-2022 Papua codes (`mapIndonesia514.geojson`/`.gpkg`/`.zip`, `mapIndonesia514tp.*`, `mapIndonesia514-opt.geojson`, `mapIndonesia514points.gpkg`, `Indonesia514mys.gpkg`) were removed from `main`. They remain available at the git tag `legacy-maps-2026`. Do not reintroduce them.
+When merging a map with a CSV, keep only `districtID` and `geometry` from the map; otherwise shared columns get `_x`/`_y` suffixes.
 
-`Indonesia514mys.gpkg` was also removed; its mean-years-of-schooling data now lives in `mys/mys.csv` with current district codes.
+**Removed legacy files:** older map files with pre-2022 Papua codes, the `_new`/`_tp` names and `Indonesia514mys.gpkg` were removed from `main`. Pre-2022 files remain at the git tag `legacy-maps-2026`. Do not reintroduce them. The mean-years-of-schooling data from `Indonesia514mys.gpkg` now lives in `mys/mys.csv`.
 
-**Shapefile note:** the 10-character field limit shortens `district_en` to `distr_t_en` in the Shapefiles.
+`.github/workflows/validate.yml` runs `scripts/validate_repo.py` on every pull request. Run it locally before committing data or map changes.
 
 ## Key Identifiers
 
@@ -40,7 +42,7 @@ Use the `_new` files. They have valid geometries and district codes that match `
 ```
 districtID → district (name)
 provinceID → province (name)
-islandID   → Island (name)
+islandID   → island (name)
 ```
 
 ```python
@@ -51,7 +53,7 @@ df_merged = pd.merge(df_gdp, df_gfcf, on='districtID', how='inner')
 gdf['districtID'] = gdf['districtID'].astype(int)
 ```
 
-The 514 districts are organized across 34 provinces and 8 major islands: Sumatra, Java, Bali, Nusa Tenggara, Kalimantan, Sulawesi, Maluku, and Papua.
+The 514 districts are organized across 38 provinces (BPS codes, after the 2022 Papua split) and 7 island groups: Sumatera, Java, Bali-Nusa Tenggara, Kalimantan, Sulawesi, Maluku, and Papua.
 
 ## Website Architecture
 
@@ -83,14 +85,14 @@ of GDP vs investment for 2022, colored by island."
 
 ### Spatial Analysis
 ```
-"Create a choropleth map of district GDP in 2022 using the mapIndonesia514_new.geojson
+"Create a choropleth map of district GDP in 2022 using the mapIndonesia514.geojson
 boundaries. Highlight the top 20 districts."
 ```
 
 ### Cross-Island Comparison
 ```
 "Aggregate GDP, GFCF, and government spending by island for 2022. Create a
-grouped bar chart comparing the three indicators across 8 islands."
+grouped bar chart comparing the three indicators across the 7 island groups."
 ```
 
 ## Common Tasks
@@ -113,7 +115,7 @@ of government spending to GDP for each district in 2022."
 
 **Prompt Template:**
 ```
-"Create a choropleth map of [variable] using mapIndonesia514_new.geojson.
+"Create a choropleth map of [variable] using mapIndonesia514.geojson.
 Use a [color scheme] colormap and add district boundaries."
 ```
 
@@ -168,7 +170,7 @@ into between-island and within-island components."
 
 ### Be Specific About Data Sources
 ```
-✅ "Use the GDP data at /gdp/gdp.csv and the district map at /maps/mapIndonesia514_new.geojson"
+✅ "Use the GDP data at /gdp/gdp.csv and the district map at /maps/mapIndonesia514.geojson"
 ❌ "Use the data"
 ```
 
