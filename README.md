@@ -46,6 +46,7 @@ All datasets use `districtID` as the primary join key.
 | `gfcf/gfcf.csv` | Gross Fixed Capital Formation (2010–2022) | `districtID` |
 | `gs/gs.csv` | Government Spending (2010–2022) | `districtID` |
 | `mys/mys.csv` | Mean years of schooling (2010–2018) | `districtID` |
+| `ntl/` | Nighttime lights, panel data: annual (1992–2022) and monthly (1992–2024, `.csv.gz`). See [`ntl/README.md`](ntl/README.md) | `districtID` + `year` / `month_year` |
 | `maps/mapIndonesia514.geojson` | District boundaries (514 polygons). Also `.gpkg` and `mapIndonesia514_shp.zip` (Shapefile) | `districtID` |
 | `maps/mapIndonesia514_thiessen.geojson` | Thiessen (Voronoi) polygons, **for spatial weights only, not for mapping**. Also `.gpkg` and `_shp.zip` | `districtID` |
 | `maps/mapIndonesia514_points.geojson` | One point per district. Also `.gpkg` | `districtID` |
@@ -60,7 +61,7 @@ Older map files with pre-2022 codes were removed. They remain available at the [
 
 ### Data dictionary
 
-Column names are in English in every file, and the maps and CSVs use the same names (`district`, `province`, `island` hold the English names in both). Every CSV starts with the same identifier columns, in this order: `districtID, district, provinceID, province, islandID, island, district_bahasa, province_bahasa, island_bahasa, districtID_old, nameID`, followed by the indicator columns. The Indonesian description is given for each column.
+Column names are in English in every file, and the maps and CSVs use the same names (`district`, `province`, `island` hold the English names in both). Every CSV starts with the same identifier columns, in this order: `districtID, district, provinceID, province, islandID, island, district_bahasa, province_bahasa, island_bahasa, districtID_old, nameID`, followed by the indicator columns. Most CSVs are wide (one row per district, one column per year); panel files such as the NTL data are long (one row per district and `year` or `month_year`). The Indonesian description is given for each column.
 
 | Column | Files | Description | Keterangan |
 | --- | --- | --- | --- |
@@ -75,6 +76,7 @@ Column names are in English in every file, and the maps and CSVs use the same na
 | `district_bahasa`, `province_bahasa`, `island_bahasa` | CSVs | Official names in Bahasa Indonesia | Nama resmi dalam Bahasa Indonesia |
 | `nameID` | CSVs | Lower-case name key without spaces | Kunci nama huruf kecil tanpa spasi |
 | `<indicator>_<year>` | CSVs | Indicator value for that year, e.g. `gdp_2022`, `mys_2018` | Nilai indikator pada tahun tersebut, mis. `gdp_2022`, `mys_2018` |
+| `year`, `month_year` | Panel CSVs (e.g. NTL) | Period of the row: one row per district and year or month | Periode baris: satu baris per kabupaten/kota per tahun atau bulan |
 
 When you merge a map with a CSV, keep only `districtID` and `geometry` from the map to avoid duplicate columns:
 

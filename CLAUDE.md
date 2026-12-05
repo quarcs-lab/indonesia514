@@ -14,6 +14,7 @@ When working with Claude, reference these key directories:
 - **`/gfcf/`** — Gross Fixed Capital Formation time series (2010–2022)
 - **`/gs/`** — Government Spending time series (2010–2022)
 - **`/mys/`** — Mean years of schooling time series (2010–2018)
+- **`/ntl/`** — Nighttime lights panel data: annual (1992–2022) and monthly (1992–2024, gzip-compressed `.csv.gz`)
 - **`/maps/`** — GeoJSON, GeoPackage and Shapefile map files for 514 districts (see `maps/README.md`)
 - **`/images/`** — Cover image and visual assets
 - **`/index.html`** — The complete website (React SPA, ~2000 lines)
@@ -39,7 +40,9 @@ When merging a map with a CSV, keep only `districtID` and `geometry` from the ma
 
 **Always use `districtID` as the primary join key** when merging datasets.
 
-Every data CSV starts with the same identifier columns: `districtID, district, provinceID, province, islandID, island, district_bahasa, province_bahasa, island_bahasa, districtID_old, nameID`. `district`, `province` and `island` are English names (identical in the maps); the `_bahasa` columns hold the official Indonesian names. `islandID` codes: 1 Sumatera, 3 Java, 5 Bali-Nusa Tenggara, 6 Kalimantan, 7 Sulawesi, 8 Maluku, 9 Papua. The geographic hierarchy is:
+Every data CSV starts with the same identifier columns: `districtID, district, provinceID, province, islandID, island, district_bahasa, province_bahasa, island_bahasa, districtID_old, nameID`. `district`, `province` and `island` are English names (identical in the maps); the `_bahasa` columns hold the official Indonesian names. `islandID` codes: 1 Sumatera, 3 Java, 5 Bali-Nusa Tenggara, 6 Kalimantan, 7 Sulawesi, 8 Maluku, 9 Papua.
+
+Most CSVs are **wide** (514 rows, one `<indicator>_<year>` column per year). **Panel** CSVs (e.g. `/ntl/`) are long: the identifier columns, then a `year` or `month_year` column, one row per district and period; the validator requires each (`districtID`, period) pair to be unique. Large files may be stored as `.csv.gz`, which `pd.read_csv` reads directly. The geographic hierarchy is:
 
 ```
 districtID → district (name)

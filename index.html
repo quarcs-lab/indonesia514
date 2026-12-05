@@ -506,6 +506,7 @@
             "link.launchDashboard": "Launch App",
             "link.sourceCode": "Source Code",
             "link.viewCsv": "View CSV",
+            "link.viewFolder": "View Folder",
             "link.viewGeojson": "View GeoJSON",
             "link.launchApp": "Launch App ↗",
             // Dataset table
@@ -524,6 +525,8 @@
             "table.desc.gs": "Government spending time series (2010\u20132022)",
             "table.cat.mys": "Mean Years of Schooling",
             "table.desc.mys": "Mean years of schooling time series (2010\u20132018)",
+            "table.cat.ntl": "Nighttime Lights",
+            "table.desc.ntl": "Nighttime lights panel: annual (1992\u20132022) and monthly (1992\u20132024)",
             "table.desc.boundaries": "Official district polygons (514 districts, valid geometries)",
             "table.cat.thiessen": "Thiessen Polygons",
             "table.desc.thiessen": "For spatial weights only (e.g. Queen contiguity), not for mapping",
@@ -537,6 +540,7 @@
             "dict.files.all": "Maps & CSVs",
             "dict.files.mapsPoints": "Points & Thiessen maps",
             "dict.files.csv": "CSVs",
+            "dict.files.panel": "Panel CSVs (e.g. NTL)",
             "dict.districtID": "District code (BPS), using current codes including the 2022 Papua split. Integer. Primary join key.",
             "dict.district": "District name in English (same in maps and CSVs)",
             "dict.provinceID": "Province code (BPS). Integer. Equals the first two digits of districtID.",
@@ -548,6 +552,7 @@
             "dict.names_bahasa": "Official names in Bahasa Indonesia",
             "dict.nameID": "Lower-case name key without spaces",
             "dict.value": "Indicator value for that year, e.g. gdp_2022 or mys_2018",
+            "dict.period": "Period of the row in panel (long) files: one row per district and year or month",
             "table.note": "The primary key is",
             "table.importantNote": "Important Note:",
             "table.note.detail": "All datasets use districtID as the primary join key. Each district belongs to a province and an island, enabling multi-level aggregation. Always ensure districtID is treated as an int consistently before merging.",
@@ -663,6 +668,7 @@
             "link.launchDashboard": "Buka Aplikasi",
             "link.sourceCode": "Kode Sumber",
             "link.viewCsv": "Lihat CSV",
+            "link.viewFolder": "Lihat Folder",
             "link.viewGeojson": "Lihat GeoJSON",
             "link.launchApp": "Launch App ↗",
             // Dataset table
@@ -681,6 +687,8 @@
             "table.desc.gs": "Belanja pemerintah time series (2010\u20132022)",
             "table.cat.mys": "Rata-rata Lama Sekolah",
             "table.desc.mys": "Rata-rata lama sekolah time series (2010\u20132018)",
+            "table.cat.ntl": "Cahaya Malam (NTL)",
+            "table.desc.ntl": "Panel cahaya malam: tahunan (1992\u20132022) dan bulanan (1992\u20132024)",
             "table.desc.boundaries": "Poligon resmi kabupaten/kota (514 wilayah, geometri valid)",
             "table.cat.thiessen": "Poligon Thiessen",
             "table.desc.thiessen": "Khusus untuk bobot spasial (mis. Queen contiguity), bukan untuk peta",
@@ -694,6 +702,7 @@
             "dict.files.all": "Peta & CSV",
             "dict.files.mapsPoints": "Peta titik & Thiessen",
             "dict.files.csv": "CSV",
+            "dict.files.panel": "CSV panel (mis. NTL)",
             "dict.districtID": "Kode kabupaten/kota (BPS), memakai kode terbaru termasuk pemekaran Papua 2022. Angka bulat. Kunci gabung utama.",
             "dict.district": "Nama kabupaten/kota dalam bahasa Inggris (sama di peta dan CSV)",
             "dict.provinceID": "Kode provinsi (BPS). Angka bulat. Sama dengan dua digit pertama districtID.",
@@ -705,6 +714,7 @@
             "dict.names_bahasa": "Nama resmi dalam Bahasa Indonesia",
             "dict.nameID": "Kunci nama huruf kecil tanpa spasi",
             "dict.value": "Nilai indikator pada tahun tersebut, mis. gdp_2022 atau mys_2018",
+            "dict.period": "Periode baris pada file panel (format panjang): satu baris per kabupaten/kota per tahun atau bulan",
             "table.note": "Kunci utama adalah",
             "table.importantNote": "Catatan Penting:",
             "table.note.detail": "Semua dataset menggunakan districtID sebagai kunci gabung utama. Setiap kabupaten/kota termasuk dalam provinsi dan pulau, memungkinkan agregasi multi-level. Pastikan districtID diperlakukan sebagai int secara konsisten sebelum menggabungkan.",
@@ -882,6 +892,25 @@
             columns: 21,
           },
           {
+            id: "ntl-data",
+            type: "dataset",
+            title: "District Nighttime Lights (1992\u20132024)",
+            title_id: "Cahaya Malam Kabupaten/Kota (1992\u20132024)",
+            description: "Nighttime lights (NTL) for 514 Indonesian districts as panel data: annual LACC-based NTL (1992\u20132022) and a monthly VIIRS-like panel (1992\u20132024) with seasonal adjustment and smoothed trends. One row per district and period; join on districtID.",
+            description_id: "Cahaya malam (NTL) untuk 514 kabupaten/kota Indonesia dalam bentuk data panel: NTL tahunan berbasis LACC (1992\u20132022) dan panel bulanan VIIRS-like (1992\u20132024) dengan penyesuaian musiman dan tren yang dihaluskan. Satu baris per kabupaten/kota per periode; gabungkan dengan districtID.",
+            tags: ["nighttime-lights", "remote-sensing", "panel"],
+            color: "violet",
+            icon: "Database",
+            date: "2026-12-06",
+            pinned: false,
+            links: [
+              { label_key: "link.viewCsv", url: "https://github.com/quarcs-lab/indonesia514/blob/main/ntl/global_nighttime_light_dataset_district_1992_2022.csv", type: "github" },
+              { label_key: "link.viewFolder", url: "https://github.com/quarcs-lab/indonesia514/tree/main/ntl", type: "github" },
+            ],
+            rows: 15934,
+            columns: 24,
+          },
+          {
             id: "geojson-boundaries",
             type: "dataset",
             title: "District Boundaries (GeoJSON)",
@@ -912,6 +941,7 @@
           { column: "district_bahasa, province_bahasa, island_bahasa", files: "csv", desc: "dict.names_bahasa" },
           { column: "nameID", files: "csv", desc: "dict.nameID" },
           { column: "<indicator>_<year>", files: "csv", desc: "dict.value" },
+          { column: "year, month_year", files: "panel", desc: "dict.period" },
         ];
 
         const COLOR_CONFIG = {
@@ -1899,6 +1929,17 @@
                             <tr className="hover:bg-cyan-500/[0.04] transition-colors">
                               <td className="px-3 py-3 md:px-6 md:py-4 font-medium text-white">
                                 <span className="inline-flex items-center gap-2">
+                                  <span className="w-2 h-2 rounded-full bg-yellow-300"></span>
+                                  {t(lang, 'table.cat.ntl')}
+                                </span>
+                              </td>
+                              <td className="px-3 py-3 md:px-6 md:py-4 font-mono text-xs"><a href="https://github.com/quarcs-lab/indonesia514/tree/main/ntl" target="_blank" rel="noreferrer" className="text-cyan-400 hover:text-cyan-300 hover:underline transition-colors">/ntl/</a></td>
+                              <td className="px-3 py-3 md:px-6 md:py-4 text-slate-400">{t(lang, 'table.desc.ntl')}</td>
+                              <td className="px-3 py-3 md:px-6 md:py-4"><code className="font-mono text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded text-xs font-bold">districtID</code></td>
+                            </tr>
+                            <tr className="hover:bg-cyan-500/[0.04] transition-colors bg-white/[0.015]">
+                              <td className="px-3 py-3 md:px-6 md:py-4 font-medium text-white">
+                                <span className="inline-flex items-center gap-2">
                                   <span className="w-2 h-2 rounded-full bg-sky-400"></span>
                                   {t(lang, 'table.cat.boundaries')}
                                 </span>
@@ -1907,7 +1948,7 @@
                               <td className="px-3 py-3 md:px-6 md:py-4 text-slate-400">{t(lang, 'table.desc.boundaries')}</td>
                               <td className="px-3 py-3 md:px-6 md:py-4"><code className="font-mono text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded text-xs font-bold">districtID</code></td>
                             </tr>
-                            <tr className="hover:bg-cyan-500/[0.04] transition-colors bg-white/[0.015]">
+                            <tr className="hover:bg-cyan-500/[0.04] transition-colors">
                               <td className="px-3 py-3 md:px-6 md:py-4 font-medium text-white">
                                 <span className="inline-flex items-center gap-2">
                                   <span className="w-2 h-2 rounded-full bg-fuchsia-400"></span>
@@ -1918,7 +1959,7 @@
                               <td className="px-3 py-3 md:px-6 md:py-4 text-slate-400">{t(lang, 'table.desc.thiessen')}</td>
                               <td className="px-3 py-3 md:px-6 md:py-4"><code className="font-mono text-cyan-400 bg-cyan-400/10 px-2 py-0.5 rounded text-xs font-bold">districtID</code></td>
                             </tr>
-                            <tr className="hover:bg-cyan-500/[0.04] transition-colors">
+                            <tr className="hover:bg-cyan-500/[0.04] transition-colors bg-white/[0.015]">
                               <td className="px-3 py-3 md:px-6 md:py-4 font-medium text-white">
                                 <span className="inline-flex items-center gap-2">
                                   <span className="w-2 h-2 rounded-full bg-rose-400"></span>

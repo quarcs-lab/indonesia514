@@ -5,10 +5,12 @@ Run from the repository root:
     python scripts/validate_repo.py
 
 Checks:
-  1. Data CSVs: the standard identifier columns first, 514 unique integer
-     districtIDs, the same IDs and names in every file, provinceID consistent
-     with districtID, one name per province and island code, numeric
-     indicator columns, no stray spaces.
+  1. Data CSVs (.csv or .csv.gz): the standard identifier columns first,
+     integer IDs, the same 514 districtIDs and names in every file, provinceID
+     consistent with districtID, one name per province and island code, no
+     numbers stored as text, no stray spaces. Wide files have one row per
+     district and numeric indicator columns; panel files (with a year or
+     month_year column) have one row per district and period.
   2. Map files: the expected files exist, every file has the standard English
      schema, integer IDs, names that match the CSVs, valid 2D geometries in
      EPSG:4326, and clean Shapefile zips.
@@ -55,6 +57,7 @@ MAP_FILES = {
 }
 CSV_ID_COLUMNS = MAP_SCHEMA + ["district_bahasa", "province_bahasa", "island_bahasa", "districtID_old", "nameID"]
 ID_COLUMNS = ["districtID", "provinceID", "islandID"]
+PANEL_TIME_COLUMNS = ["year", "month_year"]   # a CSV with one of these is a panel (long) file
 NAME_COLUMNS = ["district", "province", "island"]
 
 failures = []
@@ -71,10 +74,13 @@ def check(ok, message):
 
 def data_csvs():
     skip = {"maps", "images", "notebooks", "scripts", ".github"}
-    return sorted(
-        p for p in glob.glob(os.path.join(ROOT, "*", "*.csv"))
-        if os.path.relpath(p, ROOT).split(os.sep)[0] not in skip
-    )
+    paths = glob.glob(os.path.join(ROOT, "*", "*.csv")) + glob.glob(os.path.join(ROOT, "*", "*.csv.gz"))
+    return sorted(p for p in paths if os.path.relpath(p, ROOT).split(os.sep)[0] not in skip)
+
+
+def is_text(series):
+    """True for text columns, whether pandas reads them as object or as the str dtype."""
+    return series.dtype == object or pd.api.types.is_string_dtype(series)
 
 
 def one_to_one(df, code, name):
@@ -90,14 +96,23 @@ def check_csvs():
     ref_idx = reference.set_index("districtID")
     for path in data_csvs():
         name = os.path.relpath(path, ROOT)
-        df = pd.read_csv(path)
+        df = pd.read_csv(path, low_memory=False)
         head = list(df.columns[:len(CSV_ID_COLUMNS)])
         if not check(head == CSV_ID_COLUMNS, f"{name}: identifier columns {head}, expected {CSV_ID_COLUMNS}"):
             continue
-        check(len(df) == N_DISTRICTS, f"{name}: {len(df)} rows, expected {N_DISTRICTS}")
-        text_values = [c for c in df.columns[len(CSV_ID_COLUMNS):] if not pd.api.types.is_numeric_dtype(df[c])]
-        check(not text_values, f"{name}: indicator columns stored as text (not numbers): {text_values[:5]}")
-        check(df["districtID"].is_unique, f"{name}: duplicate districtID")
+        values = df.columns[len(CSV_ID_COLUMNS):]
+        time = [c for c in PANEL_TIME_COLUMNS if c in values]
+        if time:
+            dup = df.duplicated(["districtID", time[0]]).sum()
+            check(not dup, f"{name}: {dup} duplicate (districtID, {time[0]}) rows")
+            text = [c for c in values if is_text(df[c]) and c != time[0]
+                    and df[c].dropna().astype(str).str.fullmatch(r"-?[\d.,]+(?:[eE][-+]?\d+)?").all()]
+            check(not text, f"{name}: numbers stored as text: {text[:5]}")
+        else:
+            check(len(df) == N_DISTRICTS, f"{name}: {len(df)} rows, expected {N_DISTRICTS}")
+            check(df["districtID"].is_unique, f"{name}: duplicate districtID")
+            text = [c for c in values if not pd.api.types.is_numeric_dtype(df[c])]
+            check(not text, f"{name}: indicator columns stored as text (not numbers): {text[:5]}")
         for col in ID_COLUMNS:
             check(pd.api.types.is_integer_dtype(df[col]), f"{name}: {col} is not integer")
         if check(set(df["districtID"]) == ref_ids, f"{name}: districtIDs differ from gdp/gdp.csv"):
@@ -109,7 +124,7 @@ def check_csvs():
         for code, label in (("provinceID", "province"), ("islandID", "island")):
             bad = one_to_one(df, code, label)
             check(not bad, f"{name}: {code} and {label} are not one-to-one: {bad}")
-        for col in df.select_dtypes(include="object"):
+        for col in [c for c in df.columns if is_text(df[c])]:
             vals = df[col].dropna().astype(str)
             stray = vals[vals != vals.str.strip()].unique().tolist()
             check(not stray, f"{name}: stray spaces in {col}: {stray[:3]}")
