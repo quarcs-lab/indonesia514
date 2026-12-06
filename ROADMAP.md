@@ -250,17 +250,17 @@ The website already has a placeholder card, "GeoExplorer — Indonesia (Coming S
 
 ## 10. Task division
 
-Leads are **proposals** based on current roles in the project, to be confirmed by the team. Every task in the tracker has one lead; others can support.
+Favio Leva (air pollution, emissions, land cover) and Rusli Abdulah (repository, SDGs) are assigned. The other leads are **proposals** based on current roles in the project, to be confirmed by the team in Phase 0. Every task in the tracker has one lead; others can support. The tracker's *Phases* sheet shows the progress of each workstream in each phase.
 
 ### 10.1 Roles
 
-| Role | Responsibilities | Lead (proposed) |
+| Role | Responsibilities | Lead |
 | --- | --- | --- |
 | Coordinator | Priorities, releases, licence and Zenodo decisions, final review, data paper | Carlos Mendez |
 | Repository and data maintainer | Data standards, validator and CI, reviews of data pull requests, `CHANGELOG.md` | Rusli Abdulah |
 | Stream lead: nighttime lights | NTL products, processing scripts, documentation | Bimo Arvianto |
-| Stream lead: air pollution, emissions, land cover | Product choice, Earth Engine scripts, documentation | TBD |
-| Stream lead: SDGs | Indicator inventory, BPS downloads, `sdgs/indicators.csv` | TBD |
+| Stream lead: air pollution, emissions, land cover | Product choice, Earth Engine scripts, documentation | Favio Leva |
+| Stream lead: SDGs | Indicator inventory, BPS downloads, `sdgs/indicators.csv` | Rusli Abdulah |
 | Explorer and website | Explorer data pipeline, `explorer.html`, dataset cards | TBD (a second person next to the repository maintainer is recommended) |
 | Reports | Dataset notebooks, monthly progress summary | TBD |
 | Reviewers | Check each pull request; the reviewer is never the author | All members, in turn |
