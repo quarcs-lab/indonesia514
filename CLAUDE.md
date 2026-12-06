@@ -10,9 +10,9 @@ Indonesia514 is a data science repository for studying regional development acro
 
 When working with Claude, reference these key directories:
 
-- **`/gdp/`** — District GDP time series (2010–2022)
-- **`/gfcf/`** — Gross Fixed Capital Formation time series (2010–2022)
-- **`/gs/`** — Government Spending time series (2010–2022)
+- **`/gdp/`** — District GDP time series (2010–2025)
+- **`/gfcf/`** — Gross Fixed Capital Formation time series (2010–2025)
+- **`/gs/`** — Government Spending time series (2010–2025)
 - **`/mys/`** — Mean years of schooling time series (2010–2018)
 - **`/ntl/`** — Nighttime lights panel data: annual (1992–2022) and monthly (1992–2024, gzip-compressed `.csv.gz`)
 - **`/maps/`** — GeoJSON, GeoPackage and Shapefile map files for 514 districts (see `maps/README.md`)

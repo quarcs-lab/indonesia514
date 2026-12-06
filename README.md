@@ -42,9 +42,9 @@ All datasets use `districtID` as the primary join key.
 
 | Dataset | Description | Join Key |
 | --- | --- | --- |
-| `gdp/gdp.csv` | District GDP time series (2010–2022) | `districtID` |
-| `gfcf/gfcf.csv` | Gross Fixed Capital Formation (2010–2022) | `districtID` |
-| `gs/gs.csv` | Government Spending (2010–2022) | `districtID` |
+| `gdp/gdp.csv` | District GDP time series (2010–2025) | `districtID` |
+| `gfcf/gfcf.csv` | Gross Fixed Capital Formation (2010–2025) | `districtID` |
+| `gs/gs.csv` | Government Spending (2010–2025) | `districtID` |
 | `mys/mys.csv` | Mean years of schooling (2010–2018) | `districtID` |
 | `ntl/` | Nighttime lights, panel data: annual (1992–2022) and monthly (1992–2024, `.csv.gz`). See [`ntl/README.md`](ntl/README.md) | `districtID` + `year` / `month_year` |
 | `maps/mapIndonesia514.geojson` | District boundaries (514 polygons). Also `.gpkg` and `mapIndonesia514_shp.zip` (Shapefile) | `districtID` |
@@ -113,6 +113,10 @@ Mendez, C., Abdulah, R., Arvianto, B., & Leiva, F. (2026). Indonesia514: A Data 
   howpublished = {\url{https://github.com/quarcs-lab/indonesia514}}
 }
 ```
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version, including how to update code written for earlier files.
 
 ## License
 

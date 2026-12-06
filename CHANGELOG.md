@@ -1,0 +1,94 @@
+# Changelog
+
+All notable changes to the Indonesia514 data, maps and website. Versions are named by year and month (`vYYYY.MM`) and published as [GitHub releases](https://github.com/quarcs-lab/indonesia514/releases).
+
+To keep using the files of one version after `main` changes, load them from its tag instead of `main`:
+
+```python
+REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/v2026.12"
+```
+
+## [Unreleased]
+
+Nothing yet.
+
+## [v2026.12] - 2026-12-06
+
+This version renames map files and columns. Code written for the earlier files needs the changes listed in [Migrating from earlier files](#migrating-from-earlier-files).
+
+### Added
+
+- **Nighttime lights (`ntl/`)**, prepared by Bimo ([@Arvibim](https://github.com/Arvibim)): annual LACC-based NTL (1992–2022) and a monthly VIIRS-like panel (1992–2024, `.csv.gz`) for all 514 districts. Both are panel data: one row per district and period.
+- **Mean years of schooling (`mys/mys.csv`)**, 2010–2018, recoded to current district codes. The data was previously in `maps/Indonesia514mys.gpkg`.
+- **Data dictionary** in English and Bahasa Indonesia, on the website and in the README.
+- **`maps/README.md`**, describing every map file and when to use it.
+- **EDA summary and figures** in `gdp/README.md` (2015 vs 2025).
+- **Automatic checks.** `scripts/validate_repo.py` runs on every pull request (GitHub Actions). It checks IDs, names and values in the CSVs; schema, IDs and geometry in the maps; and links, translations and code examples on the website.
+
+### Changed
+
+- **Current district codes in every file.** All data and maps use BPS codes after the 2022 Papua split: 514 districts in 38 provinces. `districtID_old` in the CSVs keeps the code before the split for joining older data.
+- **One English schema for maps and CSVs.** `district`, `province` and `island` hold English names in every file. The official Indonesian names are in `district_bahasa`, `province_bahasa` and `island_bahasa` (CSVs). `districtID`, `provinceID` and `islandID` are integers.
+- **Every CSV starts with the same identifier columns:** `districtID, district, provinceID, province, islandID, island, district_bahasa, province_bahasa, island_bahasa, districtID_old, nameID`.
+- **Map files renamed** (see the table below).
+- **`gdp/gdp_pc.csv` stores numbers.** Values were text with a comma (`"18,061"`); they are now numbers in million IDR (`18.061`).
+- **Riau Islands** (province 21, 7 districts): `islandID` changed from 2 to 1, matching its island group, Sumatera.
+- **Website:** dataset cards show the full coverage (GDP, GFCF and government spending 2010–2025) and describe the actual data instead of "sample data".
+
+### Fixed
+
+- `provinceID` of districts 9111 and 9112 (now 91, Papua Barat) and 9202 and 9203 (now 92, Papua Barat Daya) in the data CSVs.
+- 45 invalid polygons in the Shapefiles. All map geometries are now valid, 2D and in EPSG:4326.
+- Website code examples: example 1 failed in Google Colab because of an old column name, and example 2 merged only 488 of the 514 districts.
+
+### Removed
+
+- Map files with pre-2022 codes or duplicate formats: the previous `mapIndonesia514.geojson`, `.gpkg` and `.zip`, `mapIndonesia514-opt.geojson`, `mapIndonesia514points.gpkg`, `mapIndonesia514tp.*` and `Indonesia514mys.gpkg`. They remain available at the tag [`legacy-maps-2026`](https://github.com/quarcs-lab/indonesia514/tree/legacy-maps-2026/maps).
+- The `fid` row-number column in CSVs and maps.
+
+### Migrating from earlier files
+
+**Map files**
+
+| Before | Now |
+| --- | --- |
+| `maps/mapIndonesia514_new.geojson`, `.gpkg` | `maps/mapIndonesia514.geojson`, `.gpkg` |
+| `maps/mapIndonesia514_new.zip` | `maps/mapIndonesia514_shp.zip` |
+| `maps/mapIndonesia514_new_tp.*`, `maps/mapIndonesia514tp.*` | `maps/mapIndonesia514_thiessen.geojson`, `.gpkg`, `_thiessen_shp.zip` |
+| `maps/mapIndonesia514_new_points.*`, `maps/mapIndonesia514points.gpkg` | `maps/mapIndonesia514_points.geojson`, `.gpkg` |
+| `maps/Indonesia514mys.gpkg` | `mys/mys.csv` (join it to a map on `districtID`) |
+
+Note that `maps/mapIndonesia514.geojson` existed before with **pre-2022 codes**. The same name now holds the boundaries with current codes.
+
+**Columns**
+
+| Before | Now |
+| --- | --- |
+| `district_en`, `province_en`, `island_en` (CSVs) | `district`, `province`, `island` |
+| `district`, `province`, `island` in the maps (Indonesian names) | the same columns, now with English names |
+| `district_en`, `distr_t_en` (maps) | removed; use `district` |
+| `province`, `island` in `gs/gs.csv` (Indonesian names) | `province_bahasa`, `island_bahasa` |
+| `fid` | removed |
+| IDs stored as text in the maps (`"1101"`) | integers (`1101`) |
+
+**Merging a map with a CSV:** keep only `districtID` and `geometry` from the map, so the name columns are not duplicated:
+
+```python
+import geopandas as gpd
+import pandas as pd
+
+REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/main"
+gdf = gpd.read_file(f"{REPO_URL}/maps/mapIndonesia514.geojson")
+gdp = pd.read_csv(f"{REPO_URL}/gdp/gdp.csv")
+gdf = gdf[["districtID", "geometry"]].merge(gdp, on="districtID")
+```
+
+## Before v2026.12
+
+The repository was developed without releases from April to October 2026:
+
+- **April 2026:** website, GDP, GFCF and government spending data, and the first district maps.
+- **June 2026:** GDP, GFCF and government spending extended to 2010–2025 with updated district IDs, GFCF and government spending shares of GDP, GDP per capita, Thiessen and point maps, and the EDA and ESDA notebooks.
+
+[Unreleased]: https://github.com/quarcs-lab/indonesia514/compare/v2026.12...HEAD
+[v2026.12]: https://github.com/quarcs-lab/indonesia514/releases/tag/v2026.12
