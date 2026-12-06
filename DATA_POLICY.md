@@ -36,7 +36,7 @@ Add a row whenever a new source is used. "Verified" means someone read the licen
 | Dataset in this repository | Source | Licence | Status |
 | --- | --- | --- | --- |
 | `ntl/viirs-like_monthly_district_panel_1992_2024.csv.gz` | Cheng, H., Zhou, Y., Geng, M., Li, X. (2026). *The World's First Long-Term Global 500 m-Resolution Monthly VIIRS Nighttime Lights Dataset (1992–Present)*. HKU DataHub. https://doi.org/10.25442/hku.31321315 | CC BY 4.0 | Verified on the HKU DataHub record (version 4, 2026-06-23) |
-| `ntl/global_nighttime_light_dataset_district_1992_2022.csv` | Tang, H., Zhong, Y., Deng, J., Xia, H., & Wei, J. (2025). *Global nighttime light dataset from 1992 to 2022 with focus on low-light areas*. Scientific Data, 12, 982. https://doi.org/10.1038/s41597-025-05246-8 | Not verified | Check the data record named in the article's Data Records section |
+| `ntl/global_nighttime_light_dataset_district_1992_2022.csv` | Tang, H., Zhong, Y., Deng, J., Xia, H., & Wei, J. (2025). *Global nighttime light dataset from 1992 to 2022 with focus on low-light areas*. Scientific Data, 12, 982. https://doi.org/10.1038/s41597-025-05246-8 | Article: CC BY-NC-ND 4.0 (no derivatives). Data record: not verified | **At risk.** If the data record also forbids derivatives, our district aggregates may not be shared. Check the data record named in the article's Data Records section |
 | `gdp/`, `gfcf/`, `gs/`, `mys/` | BPS Statistics Indonesia and the sources listed in each folder README | BPS terms of use | Cite as listed in each README |
 
 ## What every dataset must document
@@ -70,5 +70,5 @@ Each data folder has a `README.md` with these sections. The NTL and GDP folders 
 ## Not yet following this policy
 
 - `ntl/viirs-like_monthly_district_panel_1992_2024.csv.gz` is 27 MB with all 65 columns. Plan: keep the 22 core columns on GitHub (about 8 MB), move the full file to Zenodo, and add a column that marks values before April 2012 as modelled.
-- The licence of the annual NTL source (Tang et al., 2025) still has to be verified.
+- The annual NTL source (Tang et al., 2025): the article is CC BY-NC-ND 4.0, which forbids sharing adapted material. The licence of the data record decides whether `ntl/global_nighttime_light_dataset_district_1992_2022.csv` may stay public. Verify it, and if it also forbids derivatives, remove the file or ask the authors for permission.
 - `ntl/README.md` still needs the source version used, the boundary file behind `polygon_id`, and a link to the processing script.
