@@ -10,7 +10,9 @@ REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/v2026.12"
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **`DATA_POLICY.md`**: where data is stored (GitHub for files up to 25 MB, Zenodo for large or complete files), what may be published, a licence table per source, and what every dataset README must document.
 
 ## [v2026.12] - 2026-12-06
 

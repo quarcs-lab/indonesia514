@@ -114,6 +114,10 @@ Mendez, C., Abdulah, R., Arvianto, B., & Leiva, F. (2026). Indonesia514: A Data 
 }
 ```
 
+## Data policy
+
+See [DATA_POLICY.md](DATA_POLICY.md) for where data is stored (GitHub or Zenodo), what may be published, the licence of each source, and what every dataset must document.
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version, including how to update code written for earlier files.

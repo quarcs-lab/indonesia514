@@ -171,6 +171,8 @@ into between-island and within-island components."
 6. Update README.md"
 ```
 
+Follow `DATA_POLICY.md`: check the licence on the data record, keep files on GitHub at most 25 MB (larger or complete files go to Zenodo), document the source version and processing in the folder README, add the source to the licence table, and describe the change in `CHANGELOG.md`.
+
 ## Best Practices for Prompts
 
 ### Be Specific About Data Sources
