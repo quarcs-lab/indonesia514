@@ -1,12 +1,15 @@
-# Indonesia514 Data Roadmap 2027
+# Indonesia514 Roadmap 2027: Data, Explorer and Reports
 
 **Status:** draft for discussion, December 2026. Dates, leads and indicator lists are proposals to be confirmed by the team.
 
-This roadmap describes what data Indonesia514 plans to collect in 2027, in which order, and how. It covers three streams:
+This roadmap describes what Indonesia514 plans to build in 2027, in which order, how, and who does what. It covers four streams:
 
 1. **Nighttime lights (NTL):** complete and document the existing series and add official products.
 2. **Other satellite data:** air pollution, emissions and land cover, aggregated to the 514 districts.
 3. **SDGs indicators:** district-level indicators for the 17 Sustainable Development Goals, mainly from BPS (Statistics Indonesia).
+4. **GeoExplorer and reports:** an interactive explorer of regional development on the website, plus notebooks, release notes and a data paper that report on the data.
+
+Progress is tracked in the shared tracker (Google Sheet), which lists every task with its lead, dates and status.
 
 Every dataset follows [`DATA_POLICY.md`](DATA_POLICY.md) for storage, licences and documentation. Changes are recorded in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -16,17 +19,17 @@ Every dataset follows [`DATA_POLICY.md`](DATA_POLICY.md) for storage, licences a
 
 - Build a **district panel** (514 districts, current BPS codes) that links economic data (GDP, investment, government spending) with environmental, satellite and SDGs data.
 - Keep every file **open, documented and reproducible**: source, licence, version and processing script for each dataset.
-- Make the data **easy to use**: analysis-ready CSVs that load in Google Colab, and maps, Moran's I and LISA maps on the website.
+- Make the data **easy to use**: analysis-ready CSVs that load in Google Colab, and a **GeoExplorer** on the website where anyone can map, compare and download indicators without coding.
 
 ## 2. Timeline
 
 | Phase | Period (proposed) | Main outputs |
 | --- | --- | --- |
-| **0. Foundation** | Dec 2026 – Jan 2027 | Shared workflow and templates; indicator inventory; tools ready (see section 6) |
-| **1. NTL and SDGs pilot** | Feb – Mar 2027 | NTL complete and documented; SDGs pilot for Goals 1, 4 and 8 |
-| **2. Air pollution, emissions, SDGs expansion** | Apr – Jun 2027 | PM2.5, NO₂, SO₂ and emissions panels; SDGs Goals 3, 6, 7, 10 and 11 |
-| **3. Land cover and remaining SDGs** | Jul – Sep 2027 | Land cover shares and forest change; remaining SDGs goals with district data |
-| **4. Integration and publication** | Oct – Dec 2027 | Website maps, Moran and LISA; SDGs coverage matrix; release `v2027.12` with Zenodo DOIs; data paper draft |
+| **0. Foundation** | Dec 2026 – Jan 2027 | Shared workflow and templates; indicator inventory; tools ready; explorer design agreed (see section 8) |
+| **1. NTL, SDGs pilot, explorer data pipeline** | Feb – Mar 2027 | NTL complete and documented; SDGs pilot for Goals 1, 4 and 8; explorer data files built automatically from the repository |
+| **2. Air pollution, emissions, SDGs expansion, explorer MVP** | Apr – Jun 2027 | PM2.5, NO₂, SO₂ and emissions panels; SDGs Goals 3, 6, 7, 10 and 11; GeoExplorer first version (economy and NTL) replaces the "Coming Soon" card |
+| **3. Land cover, remaining SDGs, spatial analysis** | Jul – Sep 2027 | Land cover shares and forest change; remaining SDGs goals; LISA and Moran views and the SDGs tab in the explorer |
+| **4. Integration and publication** | Oct – Dec 2027 | Environment tab in the explorer; SDGs coverage matrix; release `v2027.12` with Zenodo DOIs; data paper draft |
 
 Each phase ends with a GitHub release (`vYYYY.MM`) and a short announcement.
 
@@ -60,7 +63,7 @@ Each phase ends with a GitHub release (`vYYYY.MM`) and a short announcement.
 
 ## 4. Stream 2: Air pollution, emissions and land cover
 
-All products are aggregated to the 514 district polygons with the same method (section 6). Candidate products below; licence, resolution and period must be verified on each data record before use.
+All products are aggregated to the 514 district polygons with the same method (section 7). Candidate products below; licence, resolution and period must be verified on each data record before use.
 
 ### 4.1 Air pollution
 
@@ -143,7 +146,57 @@ sdgs/
 
 **District codes over time.** Data published before the 2022 Papua split uses older codes. Match them with `districtID_old` and record how split districts were handled.
 
-## 6. Common methods
+## 6. Stream 4: GeoExplorer and reports
+
+### 6.1 GeoExplorer
+
+The website already has a placeholder card, "GeoExplorer — Indonesia (Coming Soon)". The explorer fills it with an interactive view of regional development across the 514 districts: economy, SDGs and environment in one place.
+
+**Layout (first version)**
+
+```
++-----------------------------------------------------------------+
+| GeoExplorer Indonesia514        [Economy | SDGs | Environment]  |
++--------------+--------------------------------------------------+
+| Indicator  v |                                                  |
+| Year  o----o |          Map of the 514 districts                |
+| View:        |          (choropleth; hover shows the value)     |
+| (x) Values   |                                                  |
+| ( ) LISA     +---------------------------+----------------------+
+| [CSV]        | District profile: trend,  | Ranking table:       |
+|              | rank, vs province         | top and bottom 10    |
++--------------+---------------------------+----------------------+
+```
+
+**Features by version**
+
+| Version | Phase | Features | Data |
+| --- | --- | --- | --- |
+| Data pipeline | 1 | Simplified boundaries, one small file per indicator, `manifest.json`, rebuilt by GitHub Actions when data changes | Existing CSVs |
+| MVP | 2 | Choropleth map with indicator and year selector; hover values; district profile (trend, rank in province and nation, comparison with the province average); ranking table; CSV download; English and Indonesian | GDP, GDP per capita, GFCF, government spending, mean years of schooling, annual NTL |
+| Spatial analysis | 3 | LISA cluster maps (HH, LL, HL, LH) and Moran's I per indicator and year; scatter plot of two indicators (for example NTL and GDP) | Same as MVP |
+| SDGs | 3 | Goal tiles, district SDGs profile, coverage matrix of available indicators | SDGs pilot and expansion |
+| Environment and sharing | 4 | PM2.5, emissions and land cover layers; links that reopen the same indicator, year and district | Streams 1 and 2 |
+
+**Technical principles**
+
+- **Static, no server.** A separate page, `explorer.html`, served by GitHub Pages like the rest of the site (React and Leaflet from a CDN, no build step). The "Coming Soon" card links to it.
+- **Light map.** A simplified TopoJSON of the 514 districts (about 1–3 MB), generated from `maps/mapIndonesia514.gpkg`. The 50 MB GeoJSON is too large for a browser.
+- **Driven by a manifest.** A script turns the repository CSVs into one small file per indicator and a `manifest.json` (names in English and Indonesian, unit, source, licence, years, category, direction). Adding a dataset to the explorer means adding a manifest entry, not changing code.
+- **Spatial statistics precomputed in Python.** LISA and Moran's I are computed with PySAL, using Queen weights from the Thiessen polygons, and stored as small files. Results are reproducible and the page stays fast.
+- **Annual data only.** Monthly panels (such as the 200,000-row NTL panel) stay in the repository and on Zenodo, not in the explorer.
+- **Sources always visible.** Every map shows its source and licence, and flags such as modelled NTL values before 2012.
+
+### 6.2 Reports
+
+| Output | Content | When |
+| --- | --- | --- |
+| Dataset notebooks | One Colab notebook per new dataset (EDA and ESDA, like the existing GDP notebooks), linked from the website | With each dataset |
+| Release notes and announcements | GitHub release, `CHANGELOG.md` entry and a Discord post at the end of each phase | Every phase |
+| Progress summary | Status of the tracker (done, in progress, overdue) shared with the team | Monthly |
+| Data paper | Description of the Indonesia514 district panel: sources, methods, validation, coverage | Draft in Phase 4 |
+
+## 7. Common methods
 
 **Boundaries.** Every satellite product is aggregated with the repository's own polygons (`maps/mapIndonesia514.gpkg`), uploaded once as a shared Google Earth Engine asset. Using one boundary file avoids coding errors like the Mempawah case in the first NTL submission.
 
@@ -162,7 +215,7 @@ sdgs/
 
 **Output.** Panel CSVs with the standard identifier columns, then `year` or `month_year`, then the indicator columns (see `DATA_POLICY.md`).
 
-## 7. Phase 0 tasks
+## 8. Phase 0 tasks
 
 | Task | Output |
 | --- | --- |
@@ -174,8 +227,10 @@ sdgs/
 | BPS Web API access | Key stored as an environment variable on each machine that runs downloads |
 | Simplified boundaries for the website | TopoJSON of about 1–3 MB for interactive maps |
 | Templates | Dataset README template, data collection sheet, pull request checklist |
+| Explorer design | Agreed layout, first indicator list, map library, separate `explorer.html` page |
+| Shared tracker | Tracker on Google Sheets with a lead for every task |
 
-## 8. How to contribute a dataset
+## 9. How to contribute a dataset
 
 1. Pick a dataset from this roadmap and tell the team in Discord, so work is not duplicated.
 2. Fork the repository, create a branch, and add the files in a topic folder (`ntl/`, `airquality/`, `emissions/`, `landcover/`, `sdgs/`).
@@ -193,18 +248,36 @@ sdgs/
 - Dataset card on the website (English and Indonesian)
 - Entry in `CHANGELOG.md`
 
-## 9. Roles
+## 10. Task division
 
-| Role | Responsibility | Person |
+Leads are **proposals** based on current roles in the project, to be confirmed by the team. Every task in the tracker has one lead; others can support.
+
+### 10.1 Roles
+
+| Role | Responsibilities | Lead (proposed) |
 | --- | --- | --- |
-| Coordinator | Priorities, releases, final review | TBD |
-| Stream lead: NTL | Products, processing, documentation | TBD |
-| Stream lead: air pollution, emissions, land cover | Products, Earth Engine scripts | TBD |
-| Stream lead: SDGs | Inventory, BPS downloads, indicator metadata | TBD |
-| Website | Maps, Moran and LISA views, dataset cards | TBD |
-| Reviewers | Check pull requests (data and documentation) | TBD |
+| Coordinator | Priorities, releases, licence and Zenodo decisions, final review, data paper | Carlos Mendez |
+| Repository and data maintainer | Data standards, validator and CI, reviews of data pull requests, `CHANGELOG.md` | Rusli Abdulah |
+| Stream lead: nighttime lights | NTL products, processing scripts, documentation | Bimo Arvianto |
+| Stream lead: air pollution, emissions, land cover | Product choice, Earth Engine scripts, documentation | TBD |
+| Stream lead: SDGs | Indicator inventory, BPS downloads, `sdgs/indicators.csv` | TBD |
+| Explorer and website | Explorer data pipeline, `explorer.html`, dataset cards | TBD (a second person next to the repository maintainer is recommended) |
+| Reports | Dataset notebooks, monthly progress summary | TBD |
+| Reviewers | Check each pull request; the reviewer is never the author | All members, in turn |
 
-## 10. Risks
+### 10.2 Work by phase
+
+| Workstream | Phase 0 | Phase 1 | Phase 2 | Phase 3 | Phase 4 |
+| --- | --- | --- | --- | --- | --- |
+| Coordination | Confirm leads, Zenodo owner, licence holder | Release `v2027.03` | Release `v2027.06` | Release `v2027.09` | Release `v2027.12`; data paper |
+| Repository and data | Templates, validator for long SDGs files | Reviews | Reviews | Reviews | Final checks |
+| Nighttime lights | Licence and provenance questions | Documentation, modelled flag, Zenodo split, annual product | Support for explorer layers | – | – |
+| Air pollution, emissions, land cover | Licence checks, boundary asset in Earth Engine | Population grid | PM2.5, TROPOMI gases, emissions | Land cover, forest change | Explorer environment tab data |
+| SDGs | Indicator inventory | Pilot: Goals 1, 4, 8 | Goals 2, 3, 6, 7, 10, 11 | Goals 5, 9, 12–17 | Coverage matrix |
+| Explorer and website | Design, simplified boundaries | Data pipeline and manifest | MVP (economy and NTL) | LISA, Moran, scatter, SDGs tab | Environment tab, shareable links |
+| Reports | – | NTL notebook | Air pollution notebook; progress summaries | SDGs notebook | Data paper draft |
+
+## 11. Risks
 
 | Risk | Mitigation |
 | --- | --- |
@@ -214,3 +287,6 @@ sdgs/
 | Repository grows too large | 25 MB rule; full files on Zenodo |
 | Modelled values mistaken for observations | Flag columns and known-issue notes in each README |
 | Limited team time | One dataset per pull request; pilot before scaling up |
+| Explorer slow in the browser | Simplified boundaries, annual data only, precomputed LISA and Moran |
+| Explorer out of date with the data | Explorer files generated by GitHub Actions from the repository CSVs |
+| Work depends on one person | A second person for the explorer and for reviews; tasks documented in the tracker |
