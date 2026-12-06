@@ -25,13 +25,14 @@ Every dataset follows [`DATA_POLICY.md`](DATA_POLICY.md) for storage, licences a
 
 | Phase | Period (proposed) | Main outputs |
 | --- | --- | --- |
-| **0. Foundation** | Dec 2026 – Jan 2027 | Shared workflow and templates; indicator inventory; tools ready; explorer design agreed (see section 8) |
-| **1. NTL, SDGs pilot, explorer data pipeline** | Feb – Mar 2027 | NTL complete and documented; SDGs pilot for Goals 1, 4 and 8; explorer data files built automatically from the repository |
-| **2. Air pollution, emissions, SDGs expansion, explorer MVP** | Apr – Jun 2027 | PM2.5, NO₂, SO₂ and emissions panels; SDGs Goals 3, 6, 7, 10 and 11; GeoExplorer first version (economy and NTL) replaces the "Coming Soon" card |
-| **3. Land cover, remaining SDGs, spatial analysis** | Jul – Sep 2027 | Land cover shares and forest change; remaining SDGs goals; LISA and Moran views and the SDGs tab in the explorer |
-| **4. Integration and publication** | Oct – Dec 2027 | Environment tab in the explorer; SDGs coverage matrix; release `v2027.12` with Zenodo DOIs; data paper draft |
+| **0. Foundation** | Dec 2026 – mid-Jan 2027 | Templates and validator; SDGs indicator inventory; licence checks; boundary asset in Earth Engine; explorer design agreed (see section 8) |
+| **1. Data collection, all streams in parallel** | Jan – Mar 2027 | NTL complete and documented; PM2.5, NO₂, SO₂ and emissions panels; land cover and forest change; SDGs for every goal with district data (Goals 1, 4 and 8 first). The explorer is built at the same time. **Data freeze: 15 March 2027.** Release `v2027.03` |
+| **2. GeoExplorer release** | Apr 2027 | GeoExplorer v1 goes live and replaces the "Coming Soon" card, with all data merged by the data freeze. Release `v2027.04` and announcement |
+| **3. Updates, reports and publication** | May – Dec 2027 | Data that missed the freeze, optional products, user feedback, dataset notebooks; release `v2027.12` with Zenodo DOIs; data paper draft |
 
-Each phase ends with a GitHub release (`vYYYY.MM`) and a short announcement.
+**Why in parallel.** Each data stream has its own lead and its own sources (NTL: Bimo Arvianto; air pollution, emissions and land cover: Favio Leva; SDGs: Rusli Abdulah), so the streams do not wait for each other. Two things are shared and must be ready first: the templates and validator, and the district boundary asset in Earth Engine. Each stream starts as soon as its own Phase 0 tasks are done. Data merged after the **data freeze (15 March 2027)** goes into a later release; the GeoExplorer launch does not wait for it.
+
+Phases 1, 2 and 3 each end with a GitHub release (`vYYYY.MM`) and a short announcement.
 
 ## 3. Stream 1: Nighttime lights
 
@@ -110,9 +111,9 @@ Forest share feeds SDG indicator 15.1.1. Shares are computed in an equal-area pr
 
 **Phase 0 inventory.** For each of the 17 goals, list the national SDGs (TPB) indicators that are available **at district level**, with the source table, years and unit. Use the official indicator codes from the Indonesian SDGs metadata (Bappenas). Many indicators exist only at national or provincial level; the inventory records this instead of filling gaps.
 
-**First guess of candidate district indicators** (codes are global SDG codes; availability to be confirmed in Phase 0):
+**First guess of candidate district indicators** (codes are global SDG codes; availability to be confirmed in Phase 0). All goals are collected in Phase 1 (January to March 2027); priority 1 goals come first. Indicators not ready by the data freeze move to Phase 3:
 
-| Goal | Candidate district indicators | Likely source | Phase |
+| Goal | Candidate district indicators | Likely source | Priority |
 | --- | --- | --- | --- |
 | 1 No poverty | Poverty rate (1.2.1), poverty depth and severity | BPS (Susenas) | 1 |
 | 2 Zero hunger | Stunting prevalence (2.2.1); food security index | Ministry of Health (SSGI); Bapanas (IKP) | 2 |
@@ -172,11 +173,11 @@ The website already has a placeholder card, "GeoExplorer — Indonesia (Coming S
 
 | Version | Phase | Features | Data |
 | --- | --- | --- | --- |
-| Data pipeline | 1 | Simplified boundaries, one small file per indicator, `manifest.json`, rebuilt by GitHub Actions when data changes | Existing CSVs |
-| MVP | 2 | Choropleth map with indicator and year selector; hover values; district profile (trend, rank in province and nation, comparison with the province average); ranking table; CSV download; English and Indonesian | GDP, GDP per capita, GFCF, government spending, mean years of schooling, annual NTL |
-| Spatial analysis | 3 | LISA cluster maps (HH, LL, HL, LH) and Moran's I per indicator and year; scatter plot of two indicators (for example NTL and GDP) | Same as MVP |
-| SDGs | 3 | Goal tiles, district SDGs profile, coverage matrix of available indicators | SDGs pilot and expansion |
-| Environment and sharing | 4 | PM2.5, emissions and land cover layers; links that reopen the same indicator, year and district | Streams 1 and 2 |
+| Data pipeline | 1 (Jan) | Simplified boundaries, one small file per indicator, `manifest.json`, rebuilt by GitHub Actions when data changes | Existing CSVs |
+| Map and profile | 1 (Feb) | Choropleth map with indicator and year selector; hover values; district profile (trend, rank in province and nation, comparison with the province average); ranking table; CSV download; English and Indonesian | GDP, GDP per capita, GFCF, government spending, mean years of schooling, annual NTL |
+| Spatial analysis, SDGs and environment | 1 (Mar) | LISA cluster maps (HH, LL, HL, LH) and Moran's I per indicator and year; SDGs tab (goal tiles, district SDGs profile, coverage matrix); environment tab (PM2.5, emissions, land cover) | Everything merged by the data freeze |
+| **GeoExplorer v1 (public release)** | 2 (Apr) | Testing, then launch on the website in place of the "Coming Soon" card | Same as above |
+| v1.1 | 3 | Scatter plot of two indicators; links that reopen the same indicator, year and district; data that missed the freeze | New data |
 
 **Technical principles**
 
@@ -194,7 +195,8 @@ The website already has a placeholder card, "GeoExplorer — Indonesia (Coming S
 | Dataset notebooks | One Colab notebook per new dataset (EDA and ESDA, like the existing GDP notebooks), linked from the website | With each dataset |
 | Release notes and announcements | GitHub release, `CHANGELOG.md` entry and a Discord post at the end of each phase | Every phase |
 | Progress summary | Status of the tracker (done, in progress, overdue) shared with the team | Monthly |
-| Data paper | Description of the Indonesia514 district panel: sources, methods, validation, coverage | Draft in Phase 4 |
+| GeoExplorer user guide | How to use the explorer, with examples; launch announcement | Phase 2 (April 2027) |
+| Data paper | Description of the Indonesia514 district panel: sources, methods, validation, coverage | Draft in Phase 3 |
 
 ## 7. Common methods
 
@@ -267,15 +269,15 @@ Favio Leva (air pollution, emissions, land cover) and Rusli Abdulah (repository,
 
 ### 10.2 Work by phase
 
-| Workstream | Phase 0 | Phase 1 | Phase 2 | Phase 3 | Phase 4 |
-| --- | --- | --- | --- | --- | --- |
-| Coordination | Confirm leads, Zenodo owner, licence holder | Release `v2027.03` | Release `v2027.06` | Release `v2027.09` | Release `v2027.12`; data paper |
-| Repository and data | Templates, validator for long SDGs files | Reviews | Reviews | Reviews | Final checks |
-| Nighttime lights | Licence and provenance questions | Documentation, modelled flag, Zenodo split, annual product | Support for explorer layers | – | – |
-| Air pollution, emissions, land cover | Licence checks, boundary asset in Earth Engine | Population grid | PM2.5, TROPOMI gases, emissions | Land cover, forest change | Explorer environment tab data |
-| SDGs | Indicator inventory | Pilot: Goals 1, 4, 8 | Goals 2, 3, 6, 7, 10, 11 | Goals 5, 9, 12–17 | Coverage matrix |
-| Explorer and website | Design, simplified boundaries | Data pipeline and manifest | MVP (economy and NTL) | LISA, Moran, scatter, SDGs tab | Environment tab, shareable links |
-| Reports | – | NTL notebook | Air pollution notebook; progress summaries | SDGs notebook | Data paper draft |
+| Workstream | Phase 0 (Dec – mid-Jan) | Phase 1 (Jan – Mar) | Phase 2 (Apr) | Phase 3 (May – Dec) |
+| --- | --- | --- | --- | --- |
+| Coordination | Confirm leads, Zenodo owner, licence holder | Monthly check-ins; data freeze 15 March; release `v2027.03` | Release `v2027.04` and GeoExplorer announcement | Release `v2027.12` with Zenodo DOIs; data paper |
+| Repository and data | Templates, validator for long SDGs files | Reviews as pull requests arrive (expect a peak in March) | Final checks of the explorer data | Reviews; final checks |
+| Nighttime lights | Licence and provenance questions | Documentation, modelled flag, Zenodo split, annual product | Check NTL layers in the explorer | Updates (new years) |
+| Air pollution, emissions, land cover | Licence checks, boundary asset in Earth Engine | Population grid; PM2.5, TROPOMI gases; EDGAR emissions; land cover, forest change | Check layers in the explorer | Optional products (OMI, AOD, ODIAC, GFED); updates |
+| SDGs | Indicator inventory | `indicators.csv`; all goals with district data (Goals 1, 4, 8 first); coverage matrix | Check the SDGs tab | Indicators that missed the freeze |
+| Explorer and website | Design, simplified boundaries | Data pipeline (Jan); map and profile (Feb); LISA, Moran, SDGs and environment tabs (Mar) | Testing and launch of GeoExplorer v1 | v1.1: scatter, shareable links |
+| Reports | – | NTL notebook; monthly progress summaries | User guide and launch announcement | Air pollution and SDGs notebooks; data paper draft |
 
 ## 11. Risks
 
@@ -289,4 +291,6 @@ Favio Leva (air pollution, emissions, land cover) and Rusli Abdulah (repository,
 | Limited team time | One dataset per pull request; pilot before scaling up |
 | Explorer slow in the browser | Simplified boundaries, annual data only, precomputed LISA and Moran |
 | Explorer out of date with the data | Explorer files generated by GitHub Actions from the repository CSVs |
-| Work depends on one person | A second person for the explorer and for reviews; tasks documented in the tracker |
+| Work depends on one person | A second person for the explorer and for reviews (the SDGs lead is also the repository maintainer); tasks documented in the tracker |
+| Three months of parallel collection is a heavy load, and reviews pile up in March | One dataset per pull request; review pull requests as they arrive, not at the end; data that misses the freeze goes into a later release |
+| No explorer lead by January | Name the explorer lead in Phase 0. Without one, launch v1 with economy and NTL only and add the other tabs in Phase 3 |
