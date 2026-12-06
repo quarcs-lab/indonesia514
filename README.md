@@ -114,6 +114,10 @@ Mendez, C., Abdulah, R., Arvianto, B., & Leiva, F. (2026). Indonesia514: A Data 
 }
 ```
 
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) for the data the team plans to collect in 2027: nighttime lights, air pollution, emissions, land cover and SDGs indicators, with the timeline and methods.
+
 ## Data policy
 
 See [DATA_POLICY.md](DATA_POLICY.md) for where data is stored (GitHub or Zenodo), what may be published, the licence of each source, and what every dataset must document.
