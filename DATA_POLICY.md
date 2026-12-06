@@ -70,4 +70,4 @@ Each data folder has a `README.md` with these sections. The NTL and GDP folders 
 ## Not yet following this policy
 
 - `ntl/viirs-like_monthly_district_panel_1992_2024.csv.gz` is 27 MB with all 65 columns. Plan: keep the 22 core columns on GitHub (about 8 MB), move the full file to Zenodo, and add a column that marks values before April 2012 as modelled.
-- `ntl/README.md` still needs the source version used, the boundary file behind `polygon_id`, and a link to the processing script.
+- `ntl/README.md` still needs the version of the monthly source that was used, the boundary file behind `polygon_id`, and a link to the processing script.
