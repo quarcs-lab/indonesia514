@@ -2,57 +2,45 @@
 
 *Luas Area Terbakar Bulanan MODIS MCD64A1 v061 (V2 Tervalidasi) untuk Indonesia514*
 
-## Scientific Summary (English)
+## Files in This Folder
 
-This dataset provides harmonized district-level monthly and annual observations for **514 Indonesian districts (kabupaten/kota)** derived from **MODIS/Terra+Aqua Burned Area Monthly L3 Global 500m SIN Grid V061 (MODIS/061/MCD64A1, V2 Extractor)** (NASA Land Processes Distributed Active Archive Center (LP DAAC)). Coverage spans **2000-11** to **2026-09** (311 months; 159,854 monthly rows; 13,878 annual rows). Validation status: **`PASS_WITH_DOCUMENTED_LIMITATIONS`**. Redistribution status: **`PUBLICATION_APPROVED`**.
+| File | Rows | Columns | Size (MB) |
+|---|---:|---:|---:|
+| `fire_annual.csv.gz` | 13,878 | 21 | 0.43 |
+| `fire_monthly.csv.gz` | 159,854 | 38 | 5.76 |
+| `metadata/data_dictionary.csv` | — | 22 | — |
+| `LICENSE.md`, `CITATION.bib`, `README.md` | — | — | — |
 
-## Ringkasan Ilmiah (Bahasa Indonesia)
+## Source & Download Provenance
 
-Dataset ini menyajikan observasi bulanan dan tahunan terharmonisasi untuk **514 kabupaten/kota di Indonesia** yang diturunkan dari **MODIS/Terra+Aqua Burned Area Monthly L3 Global 500m SIN Grid V061 (MODIS/061/MCD64A1, V2 Extractor)** (NASA Land Processes Distributed Active Archive Center (LP DAAC)). Cakupan waktu meliputi **2000-11** hingga **2026-09** (311 bulan; 159,854 baris bulanan; 13,878 baris tahunan). Status validasi: **`PASS_WITH_DOCUMENTED_LIMITATIONS`**. Status redistribusi: **`PUBLICATION_APPROVED`**.
+- **Source Download / Extraction Date:** `2026-12-07`
+- **Processing Script / Notebook:** [`scripts/satellite/burn_v2.py`](../scripts/satellite/burn_v2.py) and [`scripts/satellite/consolidate_panels.py`](../scripts/satellite/consolidate_panels.py)
+- **Boundary File Used:** `maps/mapIndonesia514.gpkg` (514 districts, 38 provinces, post-2022 BPS codes, commit `e885acc`).
+- **Variable Dictionary:** [`metadata/data_dictionary.csv`](metadata/data_dictionary.csv) (bilingual English & Bahasa Indonesia).
+- **Licence:** See [`LICENSE.md`](LICENSE.md) and root [`DATA_POLICY.md`](../DATA_POLICY.md).
 
-## Dataset Specification
+## Methodology
 
-| Attribute | Value |
-|---|---|
-| **Dataset Title** | MODIS MCD64A1 v061 Monthly Burned Area (Validated V2) for Indonesia514 |
-| **Original Data Provider** | NASA Land Processes Distributed Active Archive Center (LP DAAC) |
-| **Original Product & Version** | MODIS/Terra+Aqua Burned Area Monthly L3 Global 500m SIN Grid V061 (MODIS/061/MCD64A1, V2 Extractor) |
-| **Official Source URL** | https://lpdaac.usgs.gov/products/mcd64a1v061/ |
-| **DOI / Citation Reference** | https://doi.org/10.5067/MODIS/MCD64A1.061 |
-| **Territorial Extraction & Consolidation** | Favio Sergio Leiva Cárdenas (Indonesia514 Research Team: Carlos Mendez, Rusli Abdulah, Bimo Arvianto, Favio Leiva) |
-| **Native Spatial Resolution** | 500 m native MODIS Sinusoidal grid |
-| **Native Temporal Resolution** | Monthly (native monthly burned area product) |
-| **Geographic Architecture** | `maps/mapIndonesia514.gpkg` (`quarcs-lab/indonesia514`, commit `e885acc2efa26e641d07a4b1b2c892e6eb797e47`, 514 districts, 38 provinces, post-2022 BPS codes) |
-| **Temporal Coverage** | `2000-11` to `2026-09` (311 months; incomplete boundary years: [2000, 2026]) |
-| **Administrative Units** | 514 canonical districts |
-| **Observations** | 159,854 monthly rows; 13,878 annual rows |
-| **Scientific Variables** | 26 monthly numeric/scientific columns (48 total documented columns) |
-| **Applicable Source Licence** | NASA ESDS Open Data Policy (CC0 1.0 / Public Domain) (https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance) |
-| **Redistribution Status** | `PUBLICATION_APPROVED` |
-| **Validation Status** | `PASS_WITH_DOCUMENTED_LIMITATIONS` |
+- **Spatial Aggregation:** Native MODIS MCD64A1 v061 (500 m Sinusoidal) V2 algorithm restoring valid unburned land (`BurnDate == 0`) on QA-valid land pixels (bits 0 & 1 set), distinguishing valid zeros from missing observations.
+- **Temporal & Annual Aggregation:** Native monthly burned area (`km2`, `ha`, `m2`); annual panel sums monthly burned area (distinct from unique annual burned surface if pixels burn in multiple months) with `complete_year` flag.
+- **Missing Values & Zeros:** Missing observations are left empty (`NaN`) and never replaced with `0`.
 
-## Methodology, QA, Missing Values, Zeros, and Limitations
+## Flags and Known Issues
 
-- **Spatial & Temporal Aggregation:** sum of monthly burned area (distinct from unique annual burned surface if pixels burn in multiple months)
-- **Annual Aggregation Rule:** sum of monthly burned area (distinct from unique annual burned surface if pixels burn in multiple months)
-- **Missing Values & Zeros:** Missing observations are preserved as empty/NaN and never replaced with zero. Primary indicator (`burned_area_km2`): 251 missing, 145,574 valid zeros.
-- **Known Limitations:**
-  - 251 district-months have NaN burned_area_km2 where zero QA-valid land pixels were observed; valid unburned observations are explicitly 0.0 (V2 algorithm).
+- **V2 algorithm:** Strictly uses the corrected V2 extractor restoring valid zero burned area on QA-valid unburned land; `NaN` occurs only when zero QA-valid land pixels were observed.
+- **Aug–Sep 2026 burned area (~12,596 km²):** Confirmed from standard MODIS Collection 6.1 (`MODIS/061/MCD64A1`: `4,783.45 km²` in Aug 2026 + `7,812.60 km²` in Sep 2026, led by Merauke `1,536 km²`, Ketapang `926 km²`, and Pulang Pisau `894 km²`). Although `MODIS/061/MCD64A1` is the standard science collection (not NRT), recent 2026 months may still be subject to routine NASA Collection 6.1 updates.
 
-## Files and Variable Dictionary
+## How to Use (Python)
 
-- `data/fire_monthly.parquet` & `data/fire_monthly.csv.gz`
-- `data/fire_annual.parquet` & `data/fire_annual.csv.gz`
-- `metadata/data_dictionary.csv` & `metadata/data_dictionary.md` (EN/ID, zero undocumented columns)
-- `metadata/provenance.json`, `metadata/temporal_coverage.csv`, `metadata/spatial_coverage.csv`, `metadata/checksums.sha256`
-- `validation/validation_report.md`, `validation/validation_results.json`, `validation/missing_values.csv`, `validation/zero_values.csv`
-- `code/` — original extraction script/notebook and reproducible `consolidate.py`
-- `LICENSE.md` & `CITATION.bib`
+```python
+import pandas as pd
 
-## Reproducibility
-
-```bash
-python code/consolidate.py
+REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/main"
+annual = pd.read_csv(f"{REPO_URL}/fire/fire_annual.csv.gz")
+monthly = pd.read_csv(f"{REPO_URL}/fire/fire_monthly.csv.gz")
+gdp = pd.read_csv(f"{REPO_URL}/gdp/gdp.csv")[["districtID", "gdp_2022"]]
+df_2022 = annual[annual["year"] == 2022].merge(gdp, on="districtID")
+print(len(df_2022))  # 514
 ```
 
 ## Attribution & Citation

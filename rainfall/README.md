@@ -2,58 +2,45 @@
 
 *Curah Hujan Akumulasi Bulanan NASA GPM IMERG V07 untuk Indonesia514*
 
-## Scientific Summary (English)
+## Files in This Folder
 
-This dataset provides harmonized district-level monthly and annual observations for **514 Indonesian districts (kabupaten/kota)** derived from **NASA GPM IMERG V07 (NASA/GPM_L3/IMERG_V07)** (NASA Goddard Earth Sciences Data and Information Services Center (GES DISC) / PPS). Coverage spans **1998-01** to **2026-11** (347 months; 178,358 monthly rows; 14,906 annual rows). Validation status: **`PASS_WITH_DOCUMENTED_LIMITATIONS`**. Redistribution status: **`PUBLICATION_APPROVED`**.
+| File | Rows | Columns | Size (MB) |
+|---|---:|---:|---:|
+| `rainfall_annual.csv.gz` | 14,906 | 21 | 0.52 |
+| `rainfall_monthly.csv.gz` | 177,844 | 33 | 11.83 |
+| `metadata/data_dictionary.csv` | — | 22 | — |
+| `LICENSE.md`, `CITATION.bib`, `README.md` | — | — | — |
 
-## Ringkasan Ilmiah (Bahasa Indonesia)
+## Source & Download Provenance
 
-Dataset ini menyajikan observasi bulanan dan tahunan terharmonisasi untuk **514 kabupaten/kota di Indonesia** yang diturunkan dari **NASA GPM IMERG V07 (NASA/GPM_L3/IMERG_V07)** (NASA Goddard Earth Sciences Data and Information Services Center (GES DISC) / PPS). Cakupan waktu meliputi **1998-01** hingga **2026-11** (347 bulan; 178,358 baris bulanan; 14,906 baris tahunan). Status validasi: **`PASS_WITH_DOCUMENTED_LIMITATIONS`**. Status redistribusi: **`PUBLICATION_APPROVED`**.
+- **Source Download / Extraction Date:** `2026-12-07`
+- **Processing Script / Notebook:** [`scripts/satellite/rain.py`](../scripts/satellite/rain.py) and [`scripts/satellite/consolidate_panels.py`](../scripts/satellite/consolidate_panels.py)
+- **Boundary File Used:** `maps/mapIndonesia514.gpkg` (514 districts, 38 provinces, post-2022 BPS codes, commit `e885acc`).
+- **Variable Dictionary:** [`metadata/data_dictionary.csv`](metadata/data_dictionary.csv) (bilingual English & Bahasa Indonesia).
+- **Licence:** See [`LICENSE.md`](LICENSE.md) and root [`DATA_POLICY.md`](../DATA_POLICY.md).
 
-## Dataset Specification
+## Methodology
 
-| Attribute | Value |
-|---|---|
-| **Dataset Title** | NASA GPM IMERG V07 Monthly Accumulated Precipitation for Indonesia514 |
-| **Original Data Provider** | NASA Goddard Earth Sciences Data and Information Services Center (GES DISC) / PPS |
-| **Original Product & Version** | NASA GPM IMERG V07 (NASA/GPM_L3/IMERG_V07) |
-| **Official Source URL** | https://gpm.nasa.gov/data/imerg |
-| **DOI / Citation Reference** | https://doi.org/10.5067/GPM/IMERG/3B-HH/07 |
-| **Territorial Extraction & Consolidation** | Favio Sergio Leiva Cárdenas (Indonesia514 Research Team: Carlos Mendez, Rusli Abdulah, Bimo Arvianto, Favio Leiva) |
-| **Native Spatial Resolution** | 0.1 deg (~11.1 km native IMERG grid) |
-| **Native Temporal Resolution** | 30-minute native granules aggregated to monthly sums |
-| **Geographic Architecture** | `maps/mapIndonesia514.gpkg` (`quarcs-lab/indonesia514`, commit `e885acc2efa26e641d07a4b1b2c892e6eb797e47`, 514 districts, 38 provinces, post-2022 BPS codes) |
-| **Temporal Coverage** | `1998-01` to `2026-11` (347 months; incomplete boundary years: [2026]) |
-| **Administrative Units** | 514 canonical districts |
-| **Observations** | 178,358 monthly rows; 14,906 annual rows |
-| **Scientific Variables** | 21 monthly numeric/scientific columns (43 total documented columns) |
-| **Applicable Source Licence** | NASA ESDS Open Data Policy (CC0 1.0 / Public Domain) (https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance) |
-| **Redistribution Status** | `PUBLICATION_APPROVED` |
-| **Validation Status** | `PASS_WITH_DOCUMENTED_LIMITATIONS` |
+- **Spatial Aggregation:** Native GPM IMERG V07 (0.1 deg, 30-min) half-hourly rates multiplied by 0.5 h and summed over complete calendar months, then aggregated to 514 district polygons.
+- **Temporal & Annual Aggregation:** Monthly accumulated precipitation (`mm/month`, `1998-01`–`2026-10`); annual panel sums monthly `precip_mean` (`mm/year`) with explicit `complete_year` flag (`2026` has 10 months).
+- **Missing Values & Zeros:** Missing observations are left empty (`NaN`) and never replaced with `0`.
 
-## Methodology, QA, Missing Values, Zeros, and Limitations
+## Flags and Known Issues
 
-- **Spatial & Temporal Aggregation:** sum of monthly precip_mean (mm/year) with complete_year flag requiring 12 complete months
-- **Annual Aggregation Rule:** sum of monthly precip_mean (mm/year) with complete_year flag requiring 12 complete months
-- **Missing Values & Zeros:** Missing observations are preserved as empty/NaN and never replaced with zero. Primary indicator (`precip_mean`): 515 missing, 44 valid zeros.
-- **Known Limitations:**
-  - 7,196 district-months include provisional GPM IMERG V07 half-hourly granules (flagged in n_provisional_images).
-  - 514 district-months have incomplete_month=False and are masked as NaN rather than extrapolated.
+- **End period (`2026-10`):** `2026-11` was excluded because all 514 districts had incomplete half-hourly GPM coverage (`complete_month = False`, `NaN`).
+- **Provisional granules:** Recent GPM IMERG V07 months include provisional half-hourly granules, explicitly counted in `n_provisional_images`.
 
-## Files and Variable Dictionary
+## How to Use (Python)
 
-- `data/rainfall_monthly.parquet` & `data/rainfall_monthly.csv.gz`
-- `data/rainfall_annual.parquet` & `data/rainfall_annual.csv.gz`
-- `metadata/data_dictionary.csv` & `metadata/data_dictionary.md` (EN/ID, zero undocumented columns)
-- `metadata/provenance.json`, `metadata/temporal_coverage.csv`, `metadata/spatial_coverage.csv`, `metadata/checksums.sha256`
-- `validation/validation_report.md`, `validation/validation_results.json`, `validation/missing_values.csv`, `validation/zero_values.csv`
-- `code/` — original extraction script/notebook and reproducible `consolidate.py`
-- `LICENSE.md` & `CITATION.bib`
+```python
+import pandas as pd
 
-## Reproducibility
-
-```bash
-python code/consolidate.py
+REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/main"
+annual = pd.read_csv(f"{REPO_URL}/rainfall/rainfall_annual.csv.gz")
+monthly = pd.read_csv(f"{REPO_URL}/rainfall/rainfall_monthly.csv.gz")
+gdp = pd.read_csv(f"{REPO_URL}/gdp/gdp.csv")[["districtID", "gdp_2022"]]
+df_2022 = annual[annual["year"] == 2022].merge(gdp, on="districtID")
+print(len(df_2022))  # 514
 ```
 
 ## Attribution & Citation

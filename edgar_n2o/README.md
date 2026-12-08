@@ -2,57 +2,44 @@
 
 *Emisi Dinitrogen Oksida (N2O) Bulanan Kabupaten/Kota EDGAR 2026 GHG untuk Indonesia514*
 
-## Scientific Summary (English)
+## Files in This Folder
 
-This dataset provides harmonized district-level monthly and annual observations for **514 Indonesian districts (kabupaten/kota)** derived from **EDGAR_2026_GHG Community GHG Database — N2O (2000-2025)** (European Commission, Joint Research Centre (JRC)). Coverage spans **2000-01** to **2025-12** (312 months; 160,368 monthly rows; 13,364 annual rows). Validation status: **`PASS_WITH_DOCUMENTED_LIMITATIONS`**. Redistribution status: **`PUBLICATION_APPROVED`**.
+| File | Rows | Columns | Size (MB) |
+|---|---:|---:|---:|
+| `edgar_n2o_annual.csv.gz` | 13,364 | 23 | 1.04 |
+| `edgar_n2o_monthly.csv.gz` | 160,368 | 21 | 9.62 |
+| `metadata/data_dictionary.csv` | — | 22 | — |
+| `LICENSE.md`, `CITATION.bib`, `README.md` | — | — | — |
 
-## Ringkasan Ilmiah (Bahasa Indonesia)
+## Source & Download Provenance
 
-Dataset ini menyajikan observasi bulanan dan tahunan terharmonisasi untuk **514 kabupaten/kota di Indonesia** yang diturunkan dari **EDGAR_2026_GHG Community GHG Database — N2O (2000-2025)** (European Commission, Joint Research Centre (JRC)). Cakupan waktu meliputi **2000-01** hingga **2025-12** (312 bulan; 160,368 baris bulanan; 13,364 baris tahunan). Status validasi: **`PASS_WITH_DOCUMENTED_LIMITATIONS`**. Status redistribusi: **`PUBLICATION_APPROVED`**.
+- **Source Download / Extraction Date:** `2026-12-08`
+- **Processing Script / Notebook:** [`scripts/satellite/Indonesia514_EDGAR_Production_Beautified.ipynb`](../scripts/satellite/Indonesia514_EDGAR_Production_Beautified.ipynb) and [`scripts/satellite/consolidate_panels.py`](../scripts/satellite/consolidate_panels.py)
+- **Boundary File Used:** `maps/mapIndonesia514.gpkg` (514 districts, 38 provinces, post-2022 BPS codes, commit `e885acc`).
+- **Variable Dictionary:** [`metadata/data_dictionary.csv`](metadata/data_dictionary.csv) (bilingual English & Bahasa Indonesia).
+- **Licence:** See [`LICENSE.md`](LICENSE.md) and root [`DATA_POLICY.md`](../DATA_POLICY.md).
 
-## Dataset Specification
+## Methodology
 
-| Attribute | Value |
-|---|---|
-| **Dataset Title** | EDGAR 2026 GHG Monthly District Nitrous Oxide (N2O) Emissions for Indonesia514 |
-| **Original Data Provider** | European Commission, Joint Research Centre (JRC) |
-| **Original Product & Version** | EDGAR_2026_GHG Community GHG Database — N2O (2000-2025) |
-| **Official Source URL** | https://edgar.jrc.ec.europa.eu/dataset_ghg2026 |
-| **DOI / Citation Reference** | https://edgar.jrc.ec.europa.eu/dataset_ghg2026 |
-| **Territorial Extraction & Consolidation** | Favio Sergio Leiva Cárdenas (Indonesia514 Research Team: Carlos Mendez, Rusli Abdulah, Bimo Arvianto, Favio Leiva) |
-| **Native Spatial Resolution** | 0.1 deg (~11.1 km native EDGAR grid; EPSG:6933 equal-area allocation) |
-| **Native Temporal Resolution** | Monthly |
-| **Geographic Architecture** | `maps/mapIndonesia514.gpkg` (`quarcs-lab/indonesia514`, commit `e885acc2efa26e641d07a4b1b2c892e6eb797e47`, 514 districts, 38 provinces, post-2022 BPS codes) |
-| **Temporal Coverage** | `2000-01` to `2025-12` (312 months; incomplete boundary years: []) |
-| **Administrative Units** | 514 canonical districts |
-| **Observations** | 160,368 monthly rows; 13,364 annual rows |
-| **Scientific Variables** | 8 monthly numeric/scientific columns (24 total documented columns) |
-| **Applicable Source Licence** | CC BY 4.0 (European Union / JRC) (https://creativecommons.org/licenses/by/4.0/) |
-| **Redistribution Status** | `PUBLICATION_APPROVED` |
-| **Validation Status** | `PASS_WITH_DOCUMENTED_LIMITATIONS` |
+- **Spatial Aggregation:** Conservative equal-area (EPSG:6933) sparse district–cell intersection allocation (`E(d) = sum_i w(d,i) * E(i)`) from 0.1-degree EDGAR_2026_GHG monthly gridmaps; assumes uniform within-cell emission density.
+- **Temporal & Annual Aggregation:** Native monthly emissions (`tonnes N2O/month`, `2000-01`–`2025-12`); annual panel sums 12 monthly values (`min_count=12`).
+- **Missing Values & Zeros:** Missing observations are left empty (`NaN`) and never replaced with `0`.
 
-## Methodology, QA, Missing Values, Zeros, and Limitations
+## Flags and Known Issues
 
-- **Spatial & Temporal Aggregation:** Conservative equal-area (EPSG:6933) sparse district-cell intersection allocation; assumes uniform within-cell distribution
-- **Annual Aggregation Rule:** Sum of monthly emissions (min_count=12) with complete_year flag.
-- **Missing Values & Zeros:** Missing observations are preserved as empty/NaN and never replaced with zero. Primary indicator (`N2O__AGRICULTURE`): 0 missing, 0 valid zeros.
-- **Known Limitations:**
-  - EDGAR 0.1-degree equal-area (EPSG:6933) conservative intersection allocation assumes uniform within-cell emission density.
+- **Coastal/offshore cell retention (2022):** 231,460 t vs. 248,276 t official EDGAR IDN (93.23%)
 
-## Files and Variable Dictionary
+## How to Use (Python)
 
-- `data/edgar_n2o_monthly.parquet` & `data/edgar_n2o_monthly.csv.gz`
-- `data/edgar_n2o_annual.parquet` & `data/edgar_n2o_annual.csv.gz`
-- `metadata/data_dictionary.csv` & `metadata/data_dictionary.md` (EN/ID, zero undocumented columns)
-- `metadata/provenance.json`, `metadata/temporal_coverage.csv`, `metadata/spatial_coverage.csv`, `metadata/checksums.sha256`
-- `validation/validation_report.md`, `validation/validation_results.json`, `validation/missing_values.csv`, `validation/zero_values.csv`
-- `code/` — original extraction script/notebook and reproducible `consolidate.py`
-- `LICENSE.md` & `CITATION.bib`
+```python
+import pandas as pd
 
-## Reproducibility
-
-```bash
-python code/consolidate.py
+REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/main"
+annual = pd.read_csv(f"{REPO_URL}/edgar_n2o/edgar_n2o_annual.csv.gz")
+monthly = pd.read_csv(f"{REPO_URL}/edgar_n2o/edgar_n2o_monthly.csv.gz")
+gdp = pd.read_csv(f"{REPO_URL}/gdp/gdp.csv")[["districtID", "gdp_2022"]]
+df_2022 = annual[annual["year"] == 2022].merge(gdp, on="districtID")
+print(len(df_2022))  # 514
 ```
 
 ## Attribution & Citation

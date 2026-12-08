@@ -2,57 +2,45 @@
 
 *Konsentrasi PM2.5 Permukaan Bulanan SatPM V6.GL.03 untuk Indonesia514*
 
-## Scientific Summary (English)
+## Files in This Folder
 
-This dataset provides harmonized district-level monthly and annual observations for **514 Indonesian districts (kabupaten/kota)** derived from **SatPM V6.GL.03 (Asia regional monthly NetCDF)** (Atmospheric Composition Analysis Group (ACAG), Washington University in St. Louis). Coverage spans **1998-01** to **2024-12** (324 months; 166,536 monthly rows; 13,878 annual rows). Validation status: **`PASS_WITH_DOCUMENTED_LIMITATIONS`**. Redistribution status: **`PUBLICATION_APPROVED`**.
+| File | Rows | Columns | Size (MB) |
+|---|---:|---:|---:|
+| `pm25_annual.csv.gz` | 13,878 | 19 | 0.59 |
+| `pm25_monthly.csv.gz` | 166,536 | 31 | 18.33 |
+| `metadata/data_dictionary.csv` | — | 22 | — |
+| `LICENSE.md`, `CITATION.bib`, `README.md` | — | — | — |
 
-## Ringkasan Ilmiah (Bahasa Indonesia)
+## Source & Download Provenance
 
-Dataset ini menyajikan observasi bulanan dan tahunan terharmonisasi untuk **514 kabupaten/kota di Indonesia** yang diturunkan dari **SatPM V6.GL.03 (Asia regional monthly NetCDF)** (Atmospheric Composition Analysis Group (ACAG), Washington University in St. Louis). Cakupan waktu meliputi **1998-01** hingga **2024-12** (324 bulan; 166,536 baris bulanan; 13,878 baris tahunan). Status validasi: **`PASS_WITH_DOCUMENTED_LIMITATIONS`**. Status redistribusi: **`PUBLICATION_APPROVED`**.
+- **Source Download / Extraction Date:** `2026-12-07`
+- **Processing Script / Notebook:** [`scripts/satellite/Indonesia514_Monthly_PM25.ipynb`](../scripts/satellite/Indonesia514_Monthly_PM25.ipynb) and [`scripts/satellite/consolidate_panels.py`](../scripts/satellite/consolidate_panels.py)
+- **Boundary File Used:** `maps/mapIndonesia514.gpkg` (514 districts, 38 provinces, post-2022 BPS codes, commit `e885acc`).
+- **Variable Dictionary:** [`metadata/data_dictionary.csv`](metadata/data_dictionary.csv) (bilingual English & Bahasa Indonesia).
+- **Licence:** See [`LICENSE.md`](LICENSE.md) and root [`DATA_POLICY.md`](../DATA_POLICY.md).
 
-## Dataset Specification
+## Methodology
 
-| Attribute | Value |
-|---|---|
-| **Dataset Title** | SatPM V6.GL.03 Monthly Surface PM2.5 Concentrations for Indonesia514 |
-| **Original Data Provider** | Atmospheric Composition Analysis Group (ACAG), Washington University in St. Louis |
-| **Original Product & Version** | SatPM V6.GL.03 (Asia regional monthly NetCDF) |
-| **Official Source URL** | https://sites.wustl.edu/acag/datasets/surface-pm2-5/ |
-| **DOI / Citation Reference** | https://doi.org/10.1021/acsestair.3c00054 |
-| **Territorial Extraction & Consolidation** | Favio Sergio Leiva Cárdenas (Indonesia514 Research Team: Carlos Mendez, Rusli Abdulah, Bimo Arvianto, Favio Leiva) |
-| **Native Spatial Resolution** | 0.01 deg (~1.1 km) |
-| **Native Temporal Resolution** | Monthly |
-| **Geographic Architecture** | `maps/mapIndonesia514.gpkg` (`quarcs-lab/indonesia514`, commit `e885acc2efa26e641d07a4b1b2c892e6eb797e47`, 514 districts, 38 provinces, post-2022 BPS codes) |
-| **Temporal Coverage** | `1998-01` to `2024-12` (324 months; incomplete boundary years: []) |
-| **Administrative Units** | 514 canonical districts |
-| **Observations** | 166,536 monthly rows; 13,878 annual rows |
-| **Scientific Variables** | 21 monthly numeric/scientific columns (42 total documented columns) |
-| **Applicable Source Licence** | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| **Redistribution Status** | `PUBLICATION_APPROVED` |
-| **Validation Status** | `PASS_WITH_DOCUMENTED_LIMITATIONS` |
+- **Spatial Aggregation:** Area-based strict pixel-center zonal statistics of SatPM V6.GL.03 (0.01 deg, ~1.1 km) over all 514 district polygons (NOT population-weighted exposure). Strict pixel-center extraction succeeded for all 514 districts.
+- **Temporal & Annual Aggregation:** Monthly concentrations (`ug/m3`, `1998-01`–`2024-12`); annual panel computes calendar-day-weighted mean of monthly `pm25_mean` with `complete_year` flag.
+- **Missing Values & Zeros:** Missing observations are left empty (`NaN`) and never replaced with `0`.
 
-## Methodology, QA, Missing Values, Zeros, and Limitations
+## Flags and Known Issues
 
-- **Spatial & Temporal Aggregation:** Area-based pixel-center zonal statistics with all-touched fallback flagged by pm25_used_all_touched_fallback; NOT population-weighted exposure
-- **Annual Aggregation Rule:** day-weighted mean of monthly area-based pm25_mean
-- **Missing Values & Zeros:** Missing observations are preserved as empty/NaN and never replaced with zero. Primary indicator (`pm25_mean`): 0 missing, 0 valid zeros.
-- **Known Limitations:**
-  - Area-weighted pixel-center spatial aggregation (NOT population-weighted exposure). 0 district-months (0 small districts: []) used all-touched fallback (flagged).
+- **Area-weighted concentration (not population-weighted):** Represents district area-mean surface PM2.5 (`ug/m3`), not population-weighted exposure. Strict pixel-center extraction succeeded for all 514 districts (including Kepulauan Seribu), so always-empty fallback columns were removed.
+- **Confirmed extreme smoke episodes (Tapin `6305`, South Kalimantan):** Monthly means of `443.0 µg/m³` in `2006-10` (1,751 valid pixels; range `216.6–496.5 µg/m³`) and `401.0 µg/m³` in `2009-09` (1,751 valid pixels; range `244.0–444.9 µg/m³`) are legitimate severe El Niño peatland fire smoke episodes, coinciding with `>5,700 km²` (`2006-10`) and `>6,200 km²` (`2009-09`) burned across South and Central Kalimantan in `fire/`.
 
-## Files and Variable Dictionary
+## How to Use (Python)
 
-- `data/pm25_monthly.parquet` & `data/pm25_monthly.csv.gz`
-- `data/pm25_annual.parquet` & `data/pm25_annual.csv.gz`
-- `metadata/data_dictionary.csv` & `metadata/data_dictionary.md` (EN/ID, zero undocumented columns)
-- `metadata/provenance.json`, `metadata/temporal_coverage.csv`, `metadata/spatial_coverage.csv`, `metadata/checksums.sha256`
-- `validation/validation_report.md`, `validation/validation_results.json`, `validation/missing_values.csv`, `validation/zero_values.csv`
-- `code/` — original extraction script/notebook and reproducible `consolidate.py`
-- `LICENSE.md` & `CITATION.bib`
+```python
+import pandas as pd
 
-## Reproducibility
-
-```bash
-python code/consolidate.py
+REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/main"
+annual = pd.read_csv(f"{REPO_URL}/pm25/pm25_annual.csv.gz")
+monthly = pd.read_csv(f"{REPO_URL}/pm25/pm25_monthly.csv.gz")
+gdp = pd.read_csv(f"{REPO_URL}/gdp/gdp.csv")[["districtID", "gdp_2022"]]
+df_2022 = annual[annual["year"] == 2022].merge(gdp, on="districtID")
+print(len(df_2022))  # 514
 ```
 
 ## Attribution & Citation

@@ -6,7 +6,8 @@
 ## 1. Original Source Data Licence
 - **Provider:** Atmospheric Composition Analysis Group (ACAG), Washington University in St. Louis
 - **Licence:** CC BY 4.0
-- **Official URL:** https://creativecommons.org/licenses/by/4.0/
+- **Official Data Record URL:** https://www.satpm.org/v6-gl-03 (Washington University ACAG portal: https://sites.wustl.edu/acag/datasets/surface-pm2-5/)
+- **Licence Deed:** https://creativecommons.org/licenses/by/4.0/
 - **Mandatory Attribution:** Surface PM2.5 (V6.GL.03) dataset provided by the Atmospheric Composition Analysis Group, Washington University in St. Louis (CC BY 4.0). Cite Shen et al. (2024).
 
 ## 2. Rights Applicable to Derived District-Level Data

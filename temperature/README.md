@@ -2,57 +2,46 @@
 
 *Suhu Udara Dekat Permukaan Bulanan ERA5-Land (2m) untuk Indonesia514*
 
-## Scientific Summary (English)
+## Files in This Folder
 
-This dataset provides harmonized district-level monthly and annual observations for **514 Indonesian districts (kabupaten/kota)** derived from **ECMWF ERA5-Land Monthly Aggregated (ECMWF/ERA5_LAND/MONTHLY_AGGR)** (ECMWF / Copernicus Climate Change Service (C3S)). Coverage spans **1950-02** to **2026-10** (921 months; 473,394 monthly rows; 39,578 annual rows). Validation status: **`PASS_WITH_DOCUMENTED_LIMITATIONS`**. Redistribution status: **`PUBLICATION_APPROVED`**.
+| File | Rows | Columns | Size (MB) |
+|---|---:|---:|---:|
+| `temperature_annual.csv.gz` | 39,578 | 19 | 1.20 |
+| `temperature_monthly_core.csv.gz` | 473,394 | 19 | 21.78 |
+| `metadata/data_dictionary.csv` | — | 22 | — |
+| `LICENSE.md`, `CITATION.bib`, `README.md` | — | — | — |
 
-## Ringkasan Ilmiah (Bahasa Indonesia)
+## Source & Download Provenance
 
-Dataset ini menyajikan observasi bulanan dan tahunan terharmonisasi untuk **514 kabupaten/kota di Indonesia** yang diturunkan dari **ECMWF ERA5-Land Monthly Aggregated (ECMWF/ERA5_LAND/MONTHLY_AGGR)** (ECMWF / Copernicus Climate Change Service (C3S)). Cakupan waktu meliputi **1950-02** hingga **2026-10** (921 bulan; 473,394 baris bulanan; 39,578 baris tahunan). Status validasi: **`PASS_WITH_DOCUMENTED_LIMITATIONS`**. Status redistribusi: **`PUBLICATION_APPROVED`**.
+- **Source Download / Extraction Date:** `2026-12-07`
+- **Processing Script / Notebook:** [`scripts/satellite/temperature.py`](../scripts/satellite/temperature.py) and [`scripts/satellite/consolidate_panels.py`](../scripts/satellite/consolidate_panels.py)
+- **Boundary File Used:** `maps/mapIndonesia514.gpkg` (514 districts, 38 provinces, post-2022 BPS codes, commit `e885acc`).
+- **Variable Dictionary:** [`metadata/data_dictionary.csv`](metadata/data_dictionary.csv) (bilingual English & Bahasa Indonesia).
+- **Licence:** See [`LICENSE.md`](LICENSE.md) and root [`DATA_POLICY.md`](../DATA_POLICY.md).
 
-## Dataset Specification
+## Methodology
 
-| Attribute | Value |
-|---|---|
-| **Dataset Title** | ERA5-Land Monthly Near-Surface Air Temperature (2m) for Indonesia514 |
-| **Original Data Provider** | ECMWF / Copernicus Climate Change Service (C3S) |
-| **Original Product & Version** | ECMWF ERA5-Land Monthly Aggregated (ECMWF/ERA5_LAND/MONTHLY_AGGR) |
-| **Official Source URL** | https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-monthly-means |
-| **DOI / Citation Reference** | https://doi.org/10.24381/cds.68d2bb30 |
-| **Territorial Extraction & Consolidation** | Favio Sergio Leiva Cárdenas (Indonesia514 Research Team: Carlos Mendez, Rusli Abdulah, Bimo Arvianto, Favio Leiva) |
-| **Native Spatial Resolution** | ~0.1 deg (~9-11 km, native ERA5-Land grid, 11,132 m nominal) |
-| **Native Temporal Resolution** | Monthly (native monthly mean of hourly reanalysis) |
-| **Geographic Architecture** | `maps/mapIndonesia514.gpkg` (`quarcs-lab/indonesia514`, commit `e885acc2efa26e641d07a4b1b2c892e6eb797e47`, 514 districts, 38 provinces, post-2022 BPS codes) |
-| **Temporal Coverage** | `1950-02` to `2026-10` (921 months; incomplete boundary years: [1950, 2026]) |
-| **Administrative Units** | 514 canonical districts |
-| **Observations** | 473,394 monthly rows; 39,578 annual rows |
-| **Scientific Variables** | 15 monthly numeric/scientific columns (32 total documented columns) |
-| **Applicable Source Licence** | Copernicus C3S License (free, open, attribution required) (https://cds.climate.copernicus.eu/licences/licence-to-use-copernicus-products) |
-| **Redistribution Status** | `PUBLICATION_APPROVED` |
-| **Validation Status** | `PASS_WITH_DOCUMENTED_LIMITATIONS` |
+- **Spatial Aggregation:** Native ERA5-Land (~0.1 deg, 11,132 m) zonal statistics over canonical 514 district polygons (`maps/mapIndonesia514.gpkg`), converting `temperature_2m` from Kelvin to Celsius (`K - 273.15`).
+- **Temporal & Annual Aggregation:** Monthly native means; annual panel computes calendar-day-weighted mean of monthly `temperature_mean` with explicit `complete_year` flag (`1950` has 11 months because GEE `ECMWF/ERA5_LAND/MONTHLY_AGGR` begins `1950-02`; `2026` has 10 months).
+- **Missing Values & Zeros:** Missing observations are left empty (`NaN`) and never replaced with `0`.
 
-## Methodology, QA, Missing Values, Zeros, and Limitations
+## Flags and Known Issues
 
-- **Spatial & Temporal Aggregation:** day-weighted mean of monthly temperature_mean; min of monthly min; max of monthly max; complete_year flags 12-month years
-- **Annual Aggregation Rule:** day-weighted mean of monthly temperature_mean; min of monthly min; max of monthly max; complete_year flags 12-month years
-- **Missing Values & Zeros:** Missing observations are preserved as empty/NaN and never replaced with zero. Primary indicator (`temperature_mean`): 921 missing, 0 valid zeros.
-- **Known Limitations:**
-  - 921 district-months have NaN temperature_mean due to ERA5-Land (~11 km) land-sea mask on small/coastal island districts (e.g. Kepulauan Seribu); preserved as missing, not interpolated.
+- **Absence of January 1950 (`1950-01`):** GEE `ECMWF/ERA5_LAND/MONTHLY_AGGR` begins in `1950-02` because ERA5-Land hourly reanalysis begins at `1950-01-01T01:00:00Z` (omitting `00:00 UTC`). Year `1950` has 11 months (`complete_year = False`).
+- **Small coastal islands:** Kepulauan Seribu (`3101`) is `NaN` across all 921 months under ERA5-Land's ~11 km land-sea mask; preserved as empty, never interpolated.
+- **Extended archive (planned):** To comply with `DATA_POLICY.md` (<= 25 MB on GitHub), `temperature_monthly_core.csv.gz` omits 8 secondary quantile/area columns (`temperature_p10`, `temperature_p25`, `temperature_p75`, `temperature_p90`, `temperature_iqr`, `temperature_valid_area_m2`, `grid_area_m2`, `district_area_m2`). Archiving the full 27-column monthly panel on Zenodo with a DOI is planned for a future release.
 
-## Files and Variable Dictionary
+## How to Use (Python)
 
-- `data/temperature_monthly.parquet` & `data/temperature_monthly.csv.gz`
-- `data/temperature_annual.parquet` & `data/temperature_annual.csv.gz`
-- `metadata/data_dictionary.csv` & `metadata/data_dictionary.md` (EN/ID, zero undocumented columns)
-- `metadata/provenance.json`, `metadata/temporal_coverage.csv`, `metadata/spatial_coverage.csv`, `metadata/checksums.sha256`
-- `validation/validation_report.md`, `validation/validation_results.json`, `validation/missing_values.csv`, `validation/zero_values.csv`
-- `code/` — original extraction script/notebook and reproducible `consolidate.py`
-- `LICENSE.md` & `CITATION.bib`
+```python
+import pandas as pd
 
-## Reproducibility
-
-```bash
-python code/consolidate.py
+REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/main"
+annual = pd.read_csv(f"{REPO_URL}/temperature/temperature_annual.csv.gz")
+monthly = pd.read_csv(f"{REPO_URL}/temperature/temperature_monthly_core.csv.gz")
+gdp = pd.read_csv(f"{REPO_URL}/gdp/gdp.csv")[["districtID", "gdp_2022"]]
+df_2022 = annual[annual["year"] == 2022].merge(gdp, on="districtID")
+print(len(df_2022))  # 514
 ```
 
 ## Attribution & Citation

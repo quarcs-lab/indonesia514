@@ -14,7 +14,7 @@ REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/v2026.12"
 
 - **`DATA_POLICY.md`**: where data is stored (GitHub for files up to 25 MB, Zenodo for large or complete files), what may be published, a licence table per source, and what every dataset README must document.
 - **`ROADMAP.md`**: plan for 2027: data collection (nighttime lights, air pollution, emissions, land cover, SDGs indicators), the GeoExplorer and reports, with timeline, methods and task division.
-- **Satellite Climate, Vegetation, Fire, Air Quality, and Licensed Atmospheric Emissions Panels** (`temperature/`, `rainfall/`, `ndvievi/`, `fire/`, `pm25/`, `edgar_ap/`, `edgar_ch4/`, `edgar_n2o/`, `edgar_co2bio/`), prepared by Favio Sergio Leiva Cárdenas: harmonized 514-district monthly and annual panels (`.csv.gz`, all <= 25 MB), bilingual (EN/ID) variable dictionaries, per-product `README.md`, `LICENSE.md`, and `CITATION.bib`. IEA-EDGAR fossil CO2 and GWP100 remain excluded from public distribution pending IEA CC BY-NC-ND 4.0 clearance.
+- **Satellite Climate, Vegetation, Fire, Air Quality, and Licensed Atmospheric Emissions Panels** (`temperature/`, `rainfall/`, `ndvievi/`, `fire/`, `pm25/`, `edgar_ap/`, `edgar_ch4/`, `edgar_n2o/`, `edgar_co2bio/`), prepared by Favio Sergio Leiva Cárdenas: harmonized 514-district monthly and annual panels (`.csv.gz`, all <= 25 MB), processing scripts in `scripts/satellite/`, bilingual (EN/ID) variable dictionaries, per-product `README.md`, `LICENSE.md`, and `CITATION.bib`. IEA-EDGAR fossil CO2 and GWP100 remain excluded from public distribution pending IEA CC BY-NC-ND 4.0 clearance.
 
 ## [v2026.12] - 2026-12-06
 
