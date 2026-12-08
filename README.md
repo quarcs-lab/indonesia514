@@ -47,6 +47,15 @@ All datasets use `districtID` as the primary join key.
 | `gs/gs.csv` | Government Spending (2010–2025) | `districtID` |
 | `mys/mys.csv` | Mean years of schooling (2010–2018) | `districtID` |
 | `ntl/` | Nighttime lights, panel data: annual (1992–2022) and monthly (1992–2024, `.csv.gz`). See [`ntl/README.md`](ntl/README.md) | `districtID` + `year` / `month_year` |
+| `temperature/` | ERA5-Land 2m air temperature panel: monthly core (1950–2026) and annual (`.csv.gz`). Copernicus C3S | `districtID` + `month_year` / `year` |
+| `rainfall/` | NASA GPM IMERG V07 precipitation panel: monthly & annual (1998–2026, `.csv.gz`). NASA Open Data (CC0) | `districtID` + `month_year` / `year` |
+| `ndvievi/` | MODIS MOD13Q1 v061 vegetation indices (NDVI/EVI): monthly core & annual (2000–2026, `.csv.gz`). NASA Open Data (CC0) | `districtID` + `month_year` / `year` |
+| `fire/` | MODIS MCD64A1 v061 validated V2 burned area: monthly & annual (2000–2026, `.csv.gz`). NASA Open Data (CC0) | `districtID` + `month_year` / `year` |
+| `pm25/` | SatPM V6.GL.03 area-based surface PM2.5: monthly & annual (1998–2024, `.csv.gz`). CC BY 4.0 | `districtID` + `month_year` / `year` |
+| `edgar_ap/` | EDGAR v8.1 sectoral air pollutants (9 substances, 71 series): monthly by substance & annual (2000–2022, `.csv.gz`). CC BY 4.0 | `districtID` + `month_year` / `year` |
+| `edgar_ch4/` | EDGAR 2026 GHG sectoral methane (CH4): monthly & annual (2000–2025, `.csv.gz`). CC BY 4.0 | `districtID` + `month_year` / `year` |
+| `edgar_n2o/` | EDGAR 2026 GHG sectoral nitrous oxide (N2O): monthly & annual (2000–2025, `.csv.gz`). CC BY 4.0 | `districtID` + `month_year` / `year` |
+| `edgar_co2bio/` | EDGAR 2026 GHG sectoral biogenic CO2 (CO2BIO): monthly & annual (2000–2025, `.csv.gz`). CC BY 4.0 | `districtID` + `month_year` / `year` |
 | `maps/mapIndonesia514.geojson` | District boundaries (514 polygons). Also `.gpkg` and `mapIndonesia514_shp.zip` (Shapefile) | `districtID` |
 | `maps/mapIndonesia514_thiessen.geojson` | Thiessen (Voronoi) polygons, **for spatial weights only, not for mapping**. Also `.gpkg` and `_shp.zip` | `districtID` |
 | `maps/mapIndonesia514_points.geojson` | One point per district. Also `.gpkg` | `districtID` |

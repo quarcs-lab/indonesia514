@@ -38,6 +38,13 @@ Add a row whenever a new source is used. "Verified" means someone read the licen
 | `ntl/viirs-like_monthly_district_panel_1992_2024.csv.gz` | Cheng, H., Zhou, Y., Geng, M., Li, X. (2026). *The World's First Long-Term Global 500 m-Resolution Monthly VIIRS Nighttime Lights Dataset (1992–Present)*. HKU DataHub. https://doi.org/10.25442/hku.31321315 | CC BY 4.0 | Verified on the HKU DataHub record (version 4, 2026-06-23) |
 | `ntl/global_nighttime_light_dataset_district_1992_2022.csv` | Data: Tang, H., Zhong, Y., Xia, H. *Global nighttime light dataset from 1992 to 2022 with focus on low-light areas (updated)*. Harvard Dataverse. https://doi.org/10.7910/DVN/15IKI5. Article: Tang et al. (2025), Scientific Data, 12, 982. https://doi.org/10.1038/s41597-025-05246-8 | CC0 1.0 (data). The article text is CC BY-NC-ND 4.0, which covers the article only | Verified on the Harvard Dataverse record (version 2, 2025-04-25) |
 | `gdp/`, `gfcf/`, `gs/`, `mys/` | BPS Statistics Indonesia and the sources listed in each folder README | BPS terms of use | Cite as listed in each README |
+| `temperature/` | ECMWF ERA5-Land Monthly Aggregated (Muñoz Sabater, 2019). https://doi.org/10.24381/cds.68d2bb30 | Copernicus C3S Licence (attribution required) | Verified 2026-12-08 |
+| `rainfall/` | NASA GPM IMERG V07 (Huffman et al., 2023). https://doi.org/10.5067/GPM/IMERG/3B-HH/07 | NASA ESDS Open Data (CC0 1.0) | Verified 2026-12-08 |
+| `ndvievi/` | NASA MODIS MOD13Q1 v061 (Didan, 2021). https://doi.org/10.5067/MODIS/MOD13Q1.061 | NASA ESDS Open Data (CC0 1.0) | Verified 2026-12-08 |
+| `fire/` | NASA MODIS MCD64A1 v061 (Giglio et al., 2021). https://doi.org/10.5067/MODIS/MCD64A1.061 | NASA ESDS Open Data (CC0 1.0) | Verified 2026-12-08 |
+| `pm25/` | ACAG WashU SatPM V6.GL.03 (Shen et al., 2024). https://doi.org/10.1021/acsestair.3c00054 | CC BY 4.0 | Verified 2026-12-08 |
+| `edgar_ap/` | European Commission JRC EDGAR v8.1 Air Pollutants (2000–2022). https://edgar.jrc.ec.europa.eu/dataset_ap81 | CC BY 4.0 (attribution required) | Verified 2026-12-08 |
+| `edgar_ch4/`, `edgar_n2o/`, `edgar_co2bio/` | European Commission JRC EDGAR_2026_GHG (2000–2025). https://edgar.jrc.ec.europa.eu/dataset_ghg2026 | CC BY 4.0 (EU-owned components; IEA-EDGAR fossil CO2 & GWP100 excluded due to CC BY-NC-ND 4.0) | Verified 2026-12-08 |
 
 ## What every dataset must document
 
