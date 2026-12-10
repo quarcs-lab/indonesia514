@@ -11,7 +11,8 @@ Checks:
      code and no name shared by two districts, no
      numbers stored as text, no stray spaces. Wide files have one row per
      district and numeric indicator columns; panel files (with a year or
-     month_year column) have one row per district and period.
+     month_year column) have one row per district and period. Each file is
+     at most 25 MB (DATA_POLICY.md); larger files belong on Zenodo.
   2. Map files: the expected files exist, every file has the standard English
      schema, integer IDs, names that match the CSVs, valid 2D geometries in
      EPSG:4326, and clean Shapefile zips.
@@ -42,6 +43,7 @@ warnings.filterwarnings("ignore")
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/main"
 N_DISTRICTS = 514
+MAX_DATA_FILE_MB = 25          # DATA_POLICY.md: data files on GitHub are at most 25 MB
 
 MAP_SCHEMA = ["districtID", "district", "provinceID", "province", "islandID", "island"]
 POINT_SCHEMA = MAP_SCHEMA + ["longitude", "latitude"]
@@ -97,6 +99,9 @@ def check_csvs():
     ref_idx = reference.set_index("districtID")
     for path in data_csvs():
         name = os.path.relpath(path, ROOT)
+        size_mb = os.path.getsize(path) / 1024 ** 2
+        check(size_mb <= MAX_DATA_FILE_MB,
+              f"{name}: {size_mb:.1f} MB, above the {MAX_DATA_FILE_MB} MB limit (put the full file on Zenodo)")
         df = pd.read_csv(path, low_memory=False)
         head = list(df.columns[:len(CSV_ID_COLUMNS)])
         if not check(head == CSV_ID_COLUMNS, f"{name}: identifier columns {head}, expected {CSV_ID_COLUMNS}"):
