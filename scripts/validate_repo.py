@@ -7,7 +7,8 @@ Run from the repository root:
 Checks:
   1. Data CSVs (.csv or .csv.gz): the standard identifier columns first,
      integer IDs, the same 514 districtIDs and names in every file, provinceID
-     consistent with districtID, one name per province and island code, no
+     consistent with districtID, one name per district, province and island
+     code and no name shared by two districts, no
      numbers stored as text, no stray spaces. Wide files have one row per
      district and numeric indicator columns; panel files (with a year or
      month_year column) have one row per district and period.
@@ -121,7 +122,8 @@ def check_csvs():
             check(not differs, f"{name}: identifier columns differ from gdp/gdp.csv: {differs}")
         bad = df.loc[df["provinceID"] != df["districtID"] // 100, "districtID"].tolist()
         check(not bad, f"{name}: provinceID does not match districtID prefix for {bad}")
-        for code, label in (("provinceID", "province"), ("islandID", "island")):
+        for code, label in (("districtID", "district"), ("districtID", "district_bahasa"),
+                            ("provinceID", "province"), ("islandID", "island")):
             bad = one_to_one(df, code, label)
             check(not bad, f"{name}: {code} and {label} are not one-to-one: {bad}")
         for col in [c for c in df.columns if is_text(df[c])]:
