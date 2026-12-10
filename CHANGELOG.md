@@ -16,6 +16,11 @@ REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/v2026.12"
 - **`ROADMAP.md`**: plan for 2027: data collection (nighttime lights, air pollution, emissions, land cover, SDGs indicators), the GeoExplorer and reports, with timeline, methods and task division.
 - **Satellite Climate, Vegetation, Fire, Air Quality, and Licensed Atmospheric Emissions Panels** (`temperature/`, `rainfall/`, `ndvievi/`, `fire/`, `pm25/`, `edgar_ap/`, `edgar_ch4/`, `edgar_n2o/`, `edgar_co2bio/`), prepared by Favio Sergio Leiva Cárdenas: harmonized 514-district monthly and annual panels (`.csv.gz`, all <= 25 MB), processing scripts in `scripts/satellite/`, bilingual (EN/ID) variable dictionaries, per-product `README.md`, `LICENSE.md`, and `CITATION.bib`. IEA-EDGAR fossil CO2 and GWP100 remain excluded from public distribution pending IEA CC BY-NC-ND 4.0 clearance.
 
+### Fixed
+
+- **District 9103 is now named Teluk Wondama.** The English `district` column called it Teluk Bintuni, the same name as 9104, in every data CSV and every map file. `district_bahasa`, `nameID`, the IDs and the geometry were already correct, so merges on `districtID` are not affected; labels in tables, charts and maps were. Code that selects 9103 or 9104 by the English name needs updating.
+- **`scripts/validate_repo.py`** now fails if a district code has more than one name, or if two districts share a name (`district` and `district_bahasa`).
+
 ## [v2026.12] - 2026-12-06
 
 This version renames map files and columns. Code written for the earlier files needs the changes listed in [Migrating from earlier files](#migrating-from-earlier-files).
