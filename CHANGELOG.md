@@ -16,6 +16,11 @@ REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/v2026.12"
 - **`ROADMAP.md`**: plan for 2027: data collection (nighttime lights, air pollution, emissions, land cover, SDGs indicators), the GeoExplorer and reports, with timeline, methods and task division.
 - **Satellite Climate, Vegetation, Fire, Air Quality, and Licensed Atmospheric Emissions Panels** (`temperature/`, `rainfall/`, `ndvievi/`, `fire/`, `pm25/`, `edgar_ap/`, `edgar_ch4/`, `edgar_n2o/`, `edgar_co2bio/`), prepared by Favio Sergio Leiva Cárdenas: harmonized 514-district monthly and annual panels (`.csv.gz`, all <= 25 MB), processing scripts in `scripts/satellite/`, bilingual (EN/ID) variable dictionaries, per-product `README.md`, `LICENSE.md`, and `CITATION.bib`. IEA-EDGAR fossil CO2 and GWP100 remain excluded from public distribution pending IEA CC BY-NC-ND 4.0 clearance.
 
+### Changed
+
+- **Monthly NTL panel is now the core file (27 MB → 9 MB).** `ntl/viirs-like_monthly_district_panel_1992_2024.csv.gz` was above the 25 MB limit in `DATA_POLICY.md`. It keeps the same name and rows (514 districts × 393 months), with 24 of the 65 columns: the identifiers, `polygon_id`, `month_year`, the raw aggregates (`mean`, `median`, `sd`, `sum`, `count`, `min`, `max`) and `log_sum`, `log_sum_sa_common`, `log_sum_sa_regime`. Values are unchanged. New column `modelled` is `True` for April 1992 to March 2012, when values are reconstructed from DMSP rather than observed by VIIRS. The smoothed series (HP, Kalman, rolling median, Epanechnikov and their `_valid` flags) are dropped from GitHub; the full file will go to Zenodo and is available at tag `v2026.12` until then. Built with `scripts/ntl/make_monthly_core.py`.
+- **`scripts/validate_repo.py`** now fails if a data file is larger than 25 MB.
+
 ### Fixed
 
 - **District 9103 is now named Teluk Wondama.** The English `district` column called it Teluk Bintuni, the same name as 9104, in every data CSV and every map file. `district_bahasa`, `nameID`, the IDs and the geometry were already correct, so merges on `districtID` are not affected; labels in tables, charts and maps were. Code that selects 9103 or 9104 by the English name needs updating.

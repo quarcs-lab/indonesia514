@@ -8,7 +8,15 @@ Both files are **panel (long) data**: one row per district and period, for all 5
 
 ## Dataset 1: Monthly VIIRS-like District Panel (1992–2024)
 
-**File:** `viirs-like_monthly_district_panel_1992_2024.csv.gz` (gzip-compressed CSV, 202,002 rows: 514 districts × 393 months, April 1992 to December 2024; `pd.read_csv` reads it directly)
+**File:** `viirs-like_monthly_district_panel_1992_2024.csv.gz` (gzip-compressed CSV, about 9 MB, 202,002 rows: 514 districts × 393 months, April 1992 to December 2024, 24 columns; `pd.read_csv` reads it directly)
+
+This is the **core** version of the panel: the raw aggregates, the log and seasonally adjusted series, and a flag for modelled months. The **full** panel (65 columns, adding the HP, Kalman, rolling-median and Epanechnikov smoothed series and their validity flags) is about 27 MB, above the 25 MB limit for files on GitHub ([DATA_POLICY.md](../DATA_POLICY.md)). It will be published on Zenodo. Until then, load it from release `v2026.12`:
+
+```python
+FULL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/v2026.12/ntl/viirs-like_monthly_district_panel_1992_2024.csv.gz"
+```
+
+At that tag district 9103 still has the wrong English name ("Teluk Bintuni" instead of "Teluk Wondama"); merge on `districtID`, not on names. The core file is built from the full one with [`scripts/ntl/make_monthly_core.py`](../scripts/ntl/make_monthly_core.py).
 
 ### Source
 * **Data:** Cheng, H., Zhou, Y., Geng, M., & Li, X. (2026). *The World's First Long-Term Global 500 m-Resolution Monthly VIIRS Nighttime Lights Dataset (1992–Present)*. HKU DataHub. https://doi.org/10.25442/hku.31321315
@@ -48,28 +56,13 @@ Both files are **panel (long) data**: one row per district and period, for all 5
 | `log_sum_sa_common` | Seasonally adjusted log of total radiance |
 | `log_sum_sa_regime` | Seasonally adjusted with regime-specific method |
 
-#### Temporal Filters & Smoothing
+#### Flag
+| Column | Description |
+|--------|-------------|
+| `modelled` | `True` for April 1992 to March 2012, when values are reconstructed from DMSP with a deep-learning model rather than observed by VIIRS (see *Modelled values* above); `False` from April 2012 |
 
-**Hodrick-Prescott (HP) Trend Filter**  
-Decomposes the time series into trend and cyclical components. Higher λ produces smoother long-term trends.
-- `hp_trend_lambda_14400`, `hp_trend_lambda_129600`, `hp_trend_lambda_1000000`
-- Columns with `_trimmed` reduce edge effects at the start and end of the series.
-
-**Kalman Filter (Local Level Model)**  
-State-space model that estimates the underlying level while handling noise.
-- Different `qr` values control how responsive the level is to changes (`qr_0p001`, `qr_0p01`, `qr_0p05`).
-- `_trimmed` versions apply trimming for robustness.
-
-**Rolling Median**
-- `rolling_median_7m`, `rolling_median_13m`, `rolling_median_25m` (window size in months)
-
-**Epanechnikov Kernel Smoothing**
-- Columns follow the pattern `epan_rm{window}_k{bandwidth}` (e.g., `epan_rm7m_k5m`)
-- Combines rolling median with kernel weighting for flexible smoothing.
-
-**Validity Flags**
-Boolean columns ending with `_valid` (e.g., `hp_valid_lambda_14400`, `kalman_valid_qr_0p01`).  
-`TRUE` = the filtered value is considered reliable for analysis.
+#### Smoothed series (full file only)
+The full file (at tag `v2026.12` now, on Zenodo later) also has Hodrick-Prescott trends (`hp_trend_lambda_*`), Kalman local-level estimates (`kalman_local_level_qr_*`), rolling medians (`rolling_median_*m`), Epanechnikov kernel smoothing (`epan_rm*m_k*m`), `_trimmed` versions that drop the edges of the series, and `_valid` flags marking reliable filtered values.
 
 ---
 
