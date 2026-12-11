@@ -1,0 +1,43 @@
+# SDG Atlas of Indonesia's Districts
+
+An interactive atlas of the SDGs indicators in [`sdgs/`](../../sdgs/README.md) for the 514 districts: maps, 0–100 scores, district profiles, province summaries and rankings, in Bahasa Indonesia and English, with a light and a dark theme.
+
+**Open it:** [`index.html`](index.html) is one self-contained file (about 1.7 MB). It works offline in any browser; only the web fonts need an internet connection.
+
+## What it shows
+
+* **Goal tiles** in the official SDG colours. Goals with data can be opened; the others are pale until their data is added.
+* **SDG index** (provisional): the mean of the goal scores, for the years in which every goal in the atlas has data (now 2017–2025, Goals 1 and 2).
+* **Goal score**: the mean of the 0–100 scores of the goal's indicators.
+* **Indicators**: each one as its value (quantile map in the goal colour) or as a 0–100 score.
+* **Controls**: year slider, province filter, district search, legend classes that filter the map, and CSV downloads of the current view or of all values and scores. The state is kept in the URL (e.g. `index.html#g=1&k=poverty_p0&y=2026&d=9403&lang=en`), so a view can be shared as a link.
+
+## Scores
+
+Each indicator is rescaled to 0–100, where 0 is the worst and 100 the best district performance. The bounds are the 2.5th and 97.5th percentiles of all district-years of that indicator, so scores are comparable over time; values beyond the bounds are capped at 0 or 100. This follows the SDSN SDG Index and the [Atlas de los ODS en Bolivia](https://atlasods.sdsnbolivia.org/), with one difference: 100 is the best observed district performance, not the 2030 target. The bounds are listed in the atlas notes.
+
+Because most districts are close to the best values, the score distributions are skewed towards 100: differences among the lowest-scoring districts, mostly in Papua, stand out more than those at the top.
+
+## Files
+
+| File | Content |
+| --- | --- |
+| `index.html` | The atlas. **Generated**: do not edit by hand |
+| `template.html` | Layout, style and code of the page |
+| `map514.topo.json` | District boundaries simplified for the web (TopoJSON, 514 districts, current codes), from the Indonesia514 maps |
+| `vendor/` | [D3](https://d3js.org) v7.9.2 and [topojson-client](https://github.com/topojson/topojson-client) v3.1.0 (ISC licence) |
+
+## Rebuild
+
+After `sdgs/sdgs.csv` changes (new indicator or new year):
+
+```bash
+python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR
+python scripts/sdgs/build_atlas.py
+```
+
+A new indicator needs a short label in `SHORT` in [`scripts/sdgs/build_atlas.py`](../../scripts/sdgs/build_atlas.py); its goal tile then becomes active on its own.
+
+## Design
+
+The layout follows the regio28 [Food Security Atlas](https://regio28.com/2026/11/07/interactive-atlas-food-security-indonesia-514-districts/) (Rusli Abdulah); the goal tiles, the 0–100 scores and the dark theme follow the SDG Atlas of Bolivia (SDSN Bolivia).

@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas TPB/SDGs Kabupaten/Kota · Indonesia514</title>
+<meta name="description" content="Atlas interaktif indikator TPB/SDGs untuk 514 kabupaten/kota di Indonesia: peta, skor 0–100, profil wilayah, dan peringkat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script>
+/* theme before first paint */
+try{ const s=localStorage.getItem("sdgatlas_theme"); if(s==="dark"||s==="light") document.documentElement.dataset.theme=s; }catch(e){}
+</script>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#FAF8F3; --bg2:#F0ECE3; --card:#FFFFFF;
+  --head:#1C2945; --navy:#1C2945; --blue:#2F5F96; --blue-dark:#224A78; --sky:#9DB6D6;
+  --gold:#D9A23F; --plum:#8C2A55;
+  --ink:#1F2A40; --ink-2:#5D6473; --ink-3:#7A8090; --line:#E3DDD0; --line-2:#D3CCBC;
+  --nodata:#E6E1D6; --mapbg:#F5F2EA; --stroke:#FFFFFF; --hover:#F7F4EC; --on:#EEF3FA;
+  --good:#2F7D4F; --bad:#A44A16; --foot:#1C2945;
+  --serif:"DM Serif Display", Georgia, "Times New Roman", serif;
+  --sans:"DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono:"DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r:10px;
+}
+html[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#0E1420; --bg2:#141C2B; --card:#192233;
+  --head:#F1EEE6; --blue:#7FA7DA; --blue-dark:#A9C3E6; --sky:#3E5677;
+  --ink:#E2E6EE; --ink-2:#AEB6C4; --ink-3:#8590A2; --line:#263247; --line-2:#33425B;
+  --nodata:#2A3446; --mapbg:#121A28; --stroke:#121A28; --hover:#1F2A3D; --on:#22324B;
+  --good:#6CC08B; --bad:#F09A62; --foot:#090D15;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--blue)} a:hover{color:var(--blue-dark)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (max-width:640px){.wrap{padding:0 16px}}
+
+/* SDG colour band */
+.band{display:flex;height:5px}
+.band span{flex:1}
+
+/* header */
+header.hero{background:var(--bg2);border-bottom:1px solid var(--line)}
+.hero .wrap{padding-top:24px;padding-bottom:18px}
+.hero .top{display:flex;gap:24px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--plum);display:flex;align-items:center;gap:10px}
+html[data-theme="dark"] .eyebrow{color:#E08FB4}
+.eyebrow::before{content:"";width:28px;height:2px;background:var(--gold)}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,4vw,42px);line-height:1.08;margin:8px 0 8px;color:var(--head)}
+.dek{max-width:760px;color:var(--ink-2);margin:0}
+.toggles{display:flex;gap:8px;align-items:center}
+.pill{display:flex;border:1px solid var(--line-2);border-radius:999px;overflow:hidden;background:var(--card)}
+.pill button{border:0;background:transparent;padding:6px 14px;cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2)}
+.pill button[aria-pressed="true"]{background:var(--navy);color:#fff}
+html[data-theme="dark"] .pill button[aria-pressed="true"]{background:var(--blue);color:#0E1420}
+
+/* goal tiles */
+.goals{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:6px;margin-top:18px}
+@media (max-width:980px){.goals{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media (max-width:560px){.goals{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.gt{position:relative;aspect-ratio:1/1;border:0;border-radius:8px;padding:5px 4px 5px 6px;color:#fff;cursor:pointer;text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:transform .12s, box-shadow .12s}
+.gt .no{font-family:var(--serif);font-size:clamp(18px,2.2vw,28px);line-height:1}
+.gt .nm{font-size:clamp(7px,.62vw,9.5px);line-height:1.12;font-weight:700;text-transform:uppercase;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gt:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(28,41,69,.18)}
+.gt[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg2),0 0 0 5px var(--head)}
+.gt[aria-disabled="true"]{cursor:not-allowed;opacity:.26;filter:saturate(.35)}
+.gt[aria-disabled="true"]:hover{transform:none;box-shadow:none}
+.gt .dot{position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.9}
+.gt.idx{background:linear-gradient(135deg,#1C2945 0%,#2F5F96 100%)}
+html[data-theme="dark"] .gt.idx{background:linear-gradient(135deg,#2F5F96 0%,#7FA7DA 100%)}
+@media (max-width:560px){.gt .nm{display:none}}
+.goalnote{font-size:12.5px;color:var(--ink-3);margin-top:8px}
+
+/* controls */
+.controls{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.controls .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;padding-top:12px;padding-bottom:12px}
+.ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ctl label,.ctl .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.ctl select,.ctl input[type=search],.ctl input:not([type]){height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 10px;min-width:0}
+#indSel{min-width:220px;max-width:300px} #provSel{min-width:160px;max-width:200px} #searchBox{width:170px}
+.seg{display:flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:var(--card);height:36px}
+.seg button{border:0;background:transparent;padding:0 12px;cursor:pointer;font-family:var(--mono);font-size:12.5px;color:var(--ink-2)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+html[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0E1420}
+.yearbox{display:flex;align-items:center;gap:6px;height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 6px}
+.yearbox button{border:0;background:transparent;cursor:pointer;width:24px;height:28px;color:var(--ink-2);font-size:14px;border-radius:6px}
+.yearbox button:hover{background:var(--hover)}
+.yearbox input[type=range]{width:110px;accent-color:var(--blue)}
+.yearbox output{font-family:var(--mono);font-size:14px;font-weight:500;min-width:38px;text-align:center;color:var(--head)}
+.reset{height:36px;border:1px solid var(--line-2);background:transparent;border-radius:8px;padding:0 12px;cursor:pointer;color:var(--ink-2);font-size:13px}
+.reset:hover{background:var(--card)}
+@media (max-width:760px){#indSel,#provSel,#searchBox{min-width:0;width:100%}.ctl{flex:1 1 45%}.ctl.full{flex-basis:100%}.yearbox input[type=range]{width:100%}.yearbox{width:100%}}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0;border-top:3px solid var(--gc,var(--line))}
+.kpi .k{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.kpi .v{font-family:var(--serif);font-size:30px;line-height:1.15;color:var(--head);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v.small{font-size:21px;padding-top:6px}
+.kpi .s{font-size:13px;color:var(--ink-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.good{color:var(--good)} .bad{color:var(--bad)}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.kpi .s{white-space:normal}.kpi .v{font-size:26px}.maphint{display:none}.zoom{right:6px;top:6px}.zoom button{width:26px;height:26px;font-size:15px}}
+
+/* layout */
+.grid-main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+@media (max-width:980px){.grid-main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.card h2{font-family:var(--serif);font-weight:400;font-size:22px;color:var(--head);margin:0 0 2px}
+.card .sub{color:var(--ink-2);font-size:13px;margin:0 0 12px}
+section.block{margin:16px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#fff;border-radius:6px;padding:2px 8px;margin-bottom:6px}
+
+/* map */
+.mapbox{position:relative;border-radius:8px;overflow:hidden;background:var(--mapbg);border:1px solid var(--line)}
+#map{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+#map path.d{stroke:var(--stroke);stroke-width:.35;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:opacity .15s}
+#map path.d.dim{opacity:.16}
+#map path.d:hover{stroke:var(--head);stroke-width:1.2}
+#map path.prov{fill:none;stroke:var(--stroke);stroke-width:1.1;vector-effect:non-scaling-stroke;pointer-events:none}
+#map path.sel{fill:none;stroke:var(--head);stroke-width:2.4;vector-effect:non-scaling-stroke;pointer-events:none}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.zoom button{width:32px;height:32px;border:1px solid var(--line-2);background:var(--card);border-radius:6px;cursor:pointer;font-size:17px;line-height:1;color:var(--head)}
+.maphint{position:absolute;left:10px;bottom:8px;font-family:var(--mono);font-size:11px;color:var(--ink-3);background:color-mix(in srgb,var(--card) 85%,transparent);padding:2px 6px;border-radius:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.legend .li{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px 3px 6px;font-size:12.5px;cursor:pointer;color:var(--ink)}
+.legend .li[aria-pressed="true"]{border-color:var(--head);box-shadow:inset 0 0 0 1px var(--head)}
+.legend .li .sw{width:14px;height:14px;border-radius:4px;flex:none}
+.legend .li .n{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+.legend .ttl{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);margin-right:4px}
+.legend .dir{font-size:12px;color:var(--ink-3);margin-left:4px}
+.tip{position:absolute;pointer-events:none;background:#1C2945;color:#fff;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.35;max-width:250px;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transition:opacity .08s;z-index:5}
+html[data-theme="dark"] .tip{background:#F1EEE6;color:#1C2945}
+.tip .m{font-family:var(--mono);font-size:11.5px;opacity:.75}
+.tip .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+
+/* detail */
+#detail .empty{color:var(--ink-2);font-size:14px}
+#detail .empty ol{padding-left:18px;margin:8px 0 0}
+#detail .nm{font-family:var(--serif);font-size:26px;line-height:1.1;color:var(--head);margin:0}
+#detail .pv{color:var(--ink-2);font-size:13px;margin:2px 0 12px}
+#detail .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#detail .big .num{font-family:var(--serif);font-size:44px;line-height:1;color:var(--head)}
+#detail .big .unit{font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px 3px 6px;font-size:12.5px;border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.badge .sw{width:12px;height:12px;border-radius:3px}
+#detail .rank{font-size:13.5px;color:var(--ink);margin:10px 0 0}
+#detail .rank b{font-family:var(--mono);font-weight:500}
+#detail h3{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);margin:18px 0 8px}
+.gbar{display:grid;grid-template-columns:26px 1fr 40px;gap:8px;align-items:center;margin:6px 0;font-size:12.5px}
+.gbar .no{width:26px;height:26px;border-radius:5px;color:#fff;font-family:var(--serif);font-size:15px;display:flex;align-items:center;justify-content:center}
+.gbar .lab{display:flex;flex-direction:column;gap:3px;min-width:0}
+.gbar .lab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbar .tr{position:relative;height:8px;background:var(--bg2);border-radius:4px}
+.gbar .fl{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.gbar .md{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--head);opacity:.7}
+.gbar .val{font-family:var(--mono);font-size:12px;text-align:right}
+.gbar.ix .no{background:linear-gradient(135deg,#1C2945,#2F5F96);font-size:12px}
+.ibar{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:8px 0;font-size:12.5px}
+.ibar .v{font-family:var(--mono);font-size:12px;text-align:right}
+.ibar .tr{grid-column:1/3;position:relative;height:6px;background:var(--bg2);border-radius:3px}
+.ibar .fl{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+#spark svg{display:block;width:100%;height:auto}
+#spark text{font-family:var(--mono);font-size:10px;fill:var(--ink-3)}
+.note{font-size:12px;color:var(--ink-3);margin-top:8px}
+.linkbtn{border:0;background:none;color:var(--blue);cursor:pointer;padding:0;font-size:13px;text-decoration:underline}
+
+/* distribution */
+#hist svg{display:block;width:100%;height:auto}
+#hist rect.b{fill:var(--sky)} #hist rect.b.on{fill:var(--blue)}
+#hist .ax text{font-family:var(--mono);font-size:10.5px;fill:var(--ink-3)}
+#hist .ax line,#hist .ax path{stroke:var(--line-2)}
+
+/* tables */
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+@media (max-width:980px){.two{grid-template-columns:1fr}}
+.tbl-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+thead th{position:sticky;top:0;background:var(--bg2);text-align:left;font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);padding:8px 10px;border-bottom:1px solid var(--line-2);white-space:nowrap;cursor:pointer;user-select:none}
+thead th.num,td.num{text-align:right}
+thead th[aria-sort="ascending"]::after{content:" ↑"} thead th[aria-sort="descending"]::after{content:" ↓"}
+tbody td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--hover)}
+tbody tr.on{background:var(--on)}
+td.num{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+td .muted{color:var(--ink-3);font-size:12px}
+td .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.minibar{display:inline-block;height:8px;border-radius:4px;background:var(--sky);vertical-align:middle;margin-right:6px}
+.tbl-tools{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0 0 10px;flex-wrap:wrap}
+.tbl-tools input{height:34px;border:1px solid var(--line-2);border-radius:8px;padding:0 10px;background:var(--card);width:220px;max-width:100%}
+.more{margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
+.btn{height:34px;border:1px solid var(--line-2);background:var(--card);border-radius:8px;padding:0 12px;cursor:pointer;font-size:13px}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1C2945;font-weight:700}
+.btn:hover{filter:brightness(.97)}
+
+/* coverage */
+.cover{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.cv{display:grid;grid-template-columns:40px 1fr;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);cursor:pointer}
+.cv[aria-disabled="true"]{cursor:default;opacity:.62}
+.cv .no{width:40px;height:40px;border-radius:7px;color:#fff;font-family:var(--serif);font-size:22px;display:flex;align-items:center;justify-content:center}
+.cv .t{font-weight:700;font-size:13px;line-height:1.25;color:var(--head)}
+.cv ul{margin:4px 0 0;padding:0;list-style:none;font-size:12px;color:var(--ink-2)}
+.cv li .y{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.cv .soon{font-size:12px;color:var(--ink-3);margin-top:3px}
+
+/* notes */
+.notes{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+@media (max-width:900px){.notes{grid-template-columns:1fr}}
+.notes h3{font-family:var(--serif);font-weight:400;font-size:19px;color:var(--head);margin:0 0 6px}
+.notes p,.notes li{font-size:13.5px;color:var(--ink-2)}
+.notes ul{padding-left:18px;margin:6px 0}
+footer{background:var(--foot);color:#D5DCEA;margin-top:28px}
+footer .wrap{padding-top:18px;padding-bottom:22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px}
+footer a{color:#fff}
+.mono{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="band" id="band"></div>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="eyebrow" data-t="eyebrow"></div>
+        <h1 data-t="title"></h1>
+        <p class="dek" data-t="dek"></p>
+      </div>
+      <div class="toggles">
+        <div class="pill" role="group" aria-label="Language">
+          <button type="button" data-lang="id" aria-pressed="true">ID</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="pill" role="group" aria-label="Theme">
+          <button type="button" data-theme-btn="light" aria-pressed="true" title="Light">☀</button>
+          <button type="button" data-theme-btn="dark" aria-pressed="false" title="Dark">☾</button>
+        </div>
+      </div>
+    </div>
+    <div class="goals" id="goals" role="group"></div>
+    <div class="goalnote" id="goalnote"></div>
+  </div>
+</header>
+
+<nav class="controls" aria-label="Filter">
+  <div class="wrap">
+    <div class="ctl full"><label for="indSel" data-t="indicator"></label><select id="indSel"></select></div>
+    <div class="ctl" id="modeCtl"><span class="lbl" data-t="show"></span><div class="seg" id="modeSeg" role="group">
+      <button type="button" data-m="value" data-t="mValue"></button><button type="button" data-m="score" data-t="mScore"></button></div></div>
+    <div class="ctl"><span class="lbl" data-t="year"></span>
+      <div class="yearbox"><button type="button" id="yPrev" aria-label="Previous year">◀</button><input type="range" id="yearRange" min="0" max="0" step="1" aria-label="Year"><button type="button" id="yNext" aria-label="Next year">▶</button><output id="yearOut"></output></div></div>
+    <div class="ctl"><label for="provSel" data-t="province"></label><select id="provSel"></select></div>
+    <div class="ctl"><label for="searchBox" data-t="find"></label><input id="searchBox" list="dlist" autocomplete="off"><datalist id="dlist"></datalist></div>
+    <div class="ctl"><span class="lbl">&nbsp;</span><button class="reset" id="resetBtn" type="button" data-t="reset"></button></div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid-main">
+    <div class="card">
+      <div id="mapChip"></div>
+      <h2 id="mapTitle"></h2>
+      <p class="sub" id="mapSub"></p>
+      <div class="mapbox" id="mapbox">
+        <svg id="map" viewBox="0 0 960 400" role="img" aria-labelledby="mapTitle"></svg>
+        <div class="zoom">
+          <button type="button" id="zin" aria-label="Zoom in">+</button>
+          <button type="button" id="zout" aria-label="Zoom out">−</button>
+          <button type="button" id="zfit" aria-label="Reset zoom">⤢</button>
+        </div>
+        <div class="maphint" data-t="maphint"></div>
+        <div class="tip" id="tip" role="status"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <aside class="card" id="detail" aria-live="polite"></aside>
+  </div>
+
+  <section class="block card">
+    <h2 id="distTitle"></h2>
+    <p class="sub" id="distSub"></p>
+    <div id="hist"></div>
+  </section>
+
+  <section class="block two">
+    <div class="card">
+      <h2 data-t="provTitle"></h2>
+      <p class="sub" data-t="provSub"></p>
+      <div class="tbl-wrap"><table id="provTbl"></table></div>
+    </div>
+    <div class="card">
+      <h2 data-t="rankTitle"></h2>
+      <p class="sub" data-t="rankSub"></p>
+      <div class="tbl-tools">
+        <input id="rankFilter" type="search" autocomplete="off">
+        <span class="mono" id="rankCount" style="font-size:12px;color:var(--ink-3)"></span>
+      </div>
+      <div class="tbl-wrap"><table id="rankTbl"></table></div>
+      <div class="more"><button class="btn" id="moreBtn" type="button"></button></div>
+    </div>
+  </section>
+
+  <section class="block card">
+    <h2 data-t="coverTitle"></h2>
+    <p class="sub" data-t="coverSub"></p>
+    <div class="cover" id="cover"></div>
+  </section>
+
+  <section class="block card">
+    <h2 data-t="aboutTitle"></h2>
+    <div class="notes" id="notes"></div>
+    <div class="more" style="margin-top:16px">
+      <button class="btn gold" id="dlView" type="button" data-t="dlView"></button>
+      <button class="btn" id="dlAll" type="button" data-t="dlAll"></button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="band" id="band2"></div>
+  <div class="wrap">
+    <div><b style="color:#fff">Indonesia514</b> · <a href="https://github.com/quarcs-lab/indonesia514">github.com/quarcs-lab/indonesia514</a> · <span data-t="prepared"></span></div>
+    <div class="mono" id="builtAt" style="font-size:12px"></div>
+  </div>
+</footer>
+
+<script>/*__VENDOR__*/</script>
+<script>const DATA = /*__DATA__*/;
+const TOPO = /*__TOPO__*/;</script>
+<script>
+"use strict";
+/* ---------- text ---------- */
+const T = {
+  id:{eyebrow:"Indonesia514 · Atlas TPB/SDGs",title:"Atlas TPB/SDGs Kabupaten/Kota",
+    dek:"Indikator Tujuan Pembangunan Berkelanjutan untuk 514 kabupaten/kota di Indonesia: peta, skor 0–100, profil wilayah, dan peringkat. Data dari repositori Indonesia514; goal lain ditambahkan begitu datanya tersedia.",
+    goalnote:(a,n)=>`${a} dari 17 goal sudah ada datanya. Pilih ubin goal untuk melihat indikatornya; ubin pucat belum tersedia.`,
+    indexTile:"Indeks TPB",soon:"Belum tersedia",
+    indicator:"Indikator",show:"Tampilkan",mValue:"Nilai",mScore:"Skor 0–100",year:"Tahun",province:"Provinsi",find:"Cari kab/kota",reset:"Atur ulang",
+    allProv:"Semua provinsi",maphint:"Gulir/cubit untuk zoom · klik untuk detail",
+    kMedian:"Median nasional",kN:"Kab/kota berdata",kMean:"Rata-rata",kBest:"Terbaik",kWorst:"Terburuk",vs:"vs",
+    kab:"Kabupaten",kota:"Kota",noData:"Tidak ada data",
+    mapSub:"Klik wilayah atau pilih dari tabel. Batas wilayah: 514 kab/kota (Indonesia514, disederhanakan).",
+    quantile:"Kuantil (5 kelas)",scoreLeg:"Skor",higherWorse:"Nilai lebih tinggi = lebih buruk",higherBetter:"Nilai lebih tinggi = lebih baik",scoreDir:"0 = terburuk, 100 = terbaik",
+    detailTitle:"Profil wilayah",detailEmpty:"Pilih satu kabupaten/kota untuk melihat profilnya.",
+    detailHow:["Klik wilayah di peta, atau","ketik nama di kotak “Cari kab/kota”, atau","klik baris di tabel peringkat."],
+    rank:(r,n)=>`Peringkat <b>${r}</b> dari ${n} kab/kota pada indikator ini (1 = terbaik).`,
+    profile:"Profil TPB",profileNote:"Skor 0–100 per goal. Garis gelap = median nasional.",goalInds:"Indikator goal ini",
+    trend:"Tren",trendNote:"Garis putus-putus = median nasional.",clear:"Tutup profil",
+    distTitle:"Sebaran nilai",distSub:"Histogram seluruh kab/kota pada tahun terpilih. Batang gelap = kab/kota di provinsi terpilih.",
+    provTitle:"Ringkasan provinsi",provSub:"Klik baris untuk memfokuskan peta ke provinsi tersebut.",
+    rankTitle:"Peringkat kabupaten/kota",rankSub:"Urutkan dengan mengklik judul kolom. Peringkat 1 = terbaik.",
+    filterPh:"Saring nama…",showAll:"Tampilkan semua",showLess:"Tampilkan 25 teratas",rows:"baris",
+    cProv:"Provinsi",cN:"n",cMed:"Median",cName:"Kab/Kota",cChg:"Δ",cRank:"#",
+    coverTitle:"Cakupan data per goal",coverSub:"Indikator yang sudah ada di atlas ini, dengan tahunnya. Klik goal untuk membukanya.",
+    prepared:"Disusun oleh Rusli Abdulah",aboutTitle:"Catatan, sumber, dan unduhan",dlView:"Unduh CSV (tampilan ini)",dlAll:"Unduh CSV (semua data)",built:"Dibangun",
+    goalScore:n=>`Skor Goal ${n}`,goalScoreLong:(n,nm)=>`Skor Goal ${n}: ${nm} (0–100)`,
+    indexLong:"Indeks Tujuan Pembangunan Berkelanjutan kabupaten/kota (0–100, sementara)",scoreOf:s=>`${s} · skor`,
+    descIndex:(a,y)=>`Rata-rata skor ${a} goal yang sudah ada datanya, ${y}.`,
+    descGoal:k=>`Rata-rata skor 0–100 dari ${k} indikator goal ini.`,
+    descScore:"Nilai indikator diubah ke skor 0–100 (0 = terburuk, 100 = terbaik)."},
+  en:{eyebrow:"Indonesia514 · SDG Atlas",title:"SDG Atlas of Indonesia's Districts",
+    dek:"Sustainable Development Goals indicators for Indonesia's 514 districts and cities: maps, 0–100 scores, district profiles and rankings. Data from the Indonesia514 repository; more goals are added as their data becomes available.",
+    goalnote:(a,n)=>`${a} of 17 goals have data so far. Pick a goal tile to see its indicators; pale tiles are not available yet.`,
+    indexTile:"SDG index",soon:"Not available yet",
+    indicator:"Indicator",show:"Show",mValue:"Value",mScore:"Score 0–100",year:"Year",province:"Province",find:"Find a district",reset:"Reset",
+    allProv:"All provinces",maphint:"Scroll/pinch to zoom · click for detail",
+    kMedian:"National median",kN:"Districts with data",kMean:"Mean",kBest:"Best",kWorst:"Worst",vs:"vs",
+    kab:"Regency",kota:"City",noData:"No data",
+    mapSub:"Click a district or pick one from the table. Boundaries: 514 districts (Indonesia514, simplified).",
+    quantile:"Quantiles (5 classes)",scoreLeg:"Score",higherWorse:"Higher value = worse",higherBetter:"Higher value = better",scoreDir:"0 = worst, 100 = best",
+    detailTitle:"District profile",detailEmpty:"Select a district to see its profile.",
+    detailHow:["Click a district on the map,","type its name in “Find a district”, or","click a row in the ranking table."],
+    rank:(r,n)=>`Ranked <b>${r}</b> of ${n} districts on this indicator (1 = best).`,
+    profile:"SDG profile",profileNote:"0–100 score per goal. Dark tick = national median.",goalInds:"Indicators of this goal",
+    trend:"Trend",trendNote:"Dashed line = national median.",clear:"Close profile",
+    distTitle:"Distribution of values",distSub:"Histogram of all districts in the selected year. Dark bars = districts in the selected province.",
+    provTitle:"Province summary",provSub:"Click a row to focus the map on that province.",
+    rankTitle:"District ranking",rankSub:"Sort by clicking a column header. Rank 1 = best.",
+    filterPh:"Filter by name…",showAll:"Show all",showLess:"Show top 25",rows:"rows",
+    cProv:"Province",cN:"n",cMed:"Median",cName:"District",cChg:"Δ",cRank:"#",
+    coverTitle:"Data coverage by goal",coverSub:"Indicators already in this atlas, with their years. Click a goal to open it.",
+    prepared:"Prepared by Rusli Abdulah",aboutTitle:"Notes, sources and downloads",dlView:"Download CSV (this view)",dlAll:"Download CSV (all data)",built:"Built",
+    goalScore:n=>`Goal ${n} score`,goalScoreLong:(n,nm)=>`Goal ${n} score: ${nm} (0–100)`,
+    indexLong:"SDG Index: Indonesia District Level (0–100, provisional)",scoreOf:s=>`${s} · score`,
+    descIndex:(a,y)=>`Mean of the scores of the ${a} goals with data, ${y}.`,
+    descGoal:k=>`Mean of the 0–100 scores of the ${k} indicators of this goal.`,
+    descScore:"Indicator values rescaled to a 0–100 score (0 = worst, 100 = best)."}
+};
+
+/* ---------- data ---------- */
+const D = DATA, IDS = D.ids, N = IDS.length, ALL = d3.range(N);
+const GOALS = D.goals, IND = D.indicators;
+const indByKey = new Map(IND.map(i=>[i.key,i]));
+const AVAIL = GOALS.filter(g=>g.indicators.length).map(g=>g.n);
+const objName = Object.keys(TOPO.objects)[0];
+const fc = topojson.feature(TOPO, TOPO.objects[objName]);
+const pos = new Map(IDS.map((id,i)=>[String(id),i]));
+const featByI = new Map(fc.features.map(f=>[pos.get(String(f.id)),f]));
+const PROVS = [...new Set(D.districts.provId)].sort((a,b)=>a.localeCompare(b,"id"));
+const provEn = new Map(D.districts.provId.map((p,i)=>[p,D.districts.provEn[i]]));
+// Short tile labels, in the spirit of the official SDG icons.
+const TILE = [["NO POVERTY","TANPA KEMISKINAN"],["ZERO HUNGER","TANPA KELAPARAN"],["GOOD HEALTH","KESEHATAN"],["QUALITY EDUCATION","PENDIDIKAN"],
+  ["GENDER EQUALITY","KESETARAAN GENDER"],["CLEAN WATER","AIR & SANITASI"],["CLEAN ENERGY","ENERGI BERSIH"],["DECENT WORK","PEKERJAAN LAYAK"],
+  ["INDUSTRY","INDUSTRI & INOVASI"],["LESS INEQUALITY","KESENJANGAN"],["CITIES","KOTA & PERMUKIMAN"],["CONSUMPTION","KONSUMSI & PRODUKSI"],
+  ["CLIMATE ACTION","PERUBAHAN IKLIM"],["LIFE BELOW WATER","EKOSISTEM LAUT"],["LIFE ON LAND","EKOSISTEM DARAT"],["PEACE & JUSTICE","KEADILAN"],
+  ["PARTNERSHIPS","KEMITRAAN"]].map(([en,id])=>({en,id}));
+const SCOL = ["#C0392B","#E8833A","#F2C14E","#9CC55A","#3D9A50"];
+const SBRK = [20,40,60,80];
+
+const st = {lang:"id", goal:0, key:"index", mode:"value", year:null, prov:"all", sel:null, cls:null,
+  sortP:{k:"med",d:-1}, sortR:{k:"rk",d:1}, all:false, q:""};
+try{ const l=new URLSearchParams(location.search).get("lang"); if(l==="en"||l==="id") st.lang=l; }catch(e){}
+try{ const h=decodeURIComponent((location.hash||"").slice(1)); if(h){ const p=new URLSearchParams(h);
+  const g=+p.get("g"); if(g===0||AVAIL.includes(g)) st.goal=g;
+  if(p.get("k")) st.key=p.get("k"); if(p.get("m")==="score") st.mode="score";
+  if(p.get("y")) st.year=+p.get("y");
+  if(p.get("d")&&pos.has(p.get("d"))) st.sel=pos.get(p.get("d"));
+  if(p.get("lang")) st.lang=p.get("lang")==="en"?"en":"id"; } }catch(e){}
+
+const t = k => T[st.lang][k];
+const L = o => (o && typeof o==="object") ? (o[st.lang] ?? o.id) : o;
+const loc = () => st.lang==="id"?"id-ID":"en-GB";
+const fmt = (v,d=2) => v==null||isNaN(v) ? "–" : v.toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtS = (v,d=2) => v==null||isNaN(v) ? "–" : (v>0?"+":v<0?"−":"±")+fmt(Math.abs(v),d);
+const dName = i => st.lang==="id"?D.districts.id[i]:D.districts.en[i];
+const pName = p => st.lang==="id"?p:(provEn.get(p)||p);
+const dProv = i => D.districts.provId[i];
+const isKota = i => IDS[i]%100>=71;
+const typeLabel = i => isKota(i)?t("kota"):t("kab");
+const goalOf = n => GOALS[n-1];
+function median(a){ const s=a.filter(v=>v!=null).sort((x,y)=>x-y); if(!s.length) return null; const m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; }
+const arr = (obj,y) => (obj && obj[y]) || null;
+
+/* ---------- measures ---------- */
+function measure(key, mode){
+  if(key==="index") return {key, kind:"index", goal:0, color:"#2F5F96", label:{id:T.id.indexLong,en:T.en.indexLong},
+    short:{id:T.id.indexTile,en:T.en.indexTile}, unit:"0–100", years:D.indexYears, hib:true, dec:1, score:true,
+    desc:()=>T[st.lang].descIndex(AVAIL.length, `${D.indexYears[0]}–${D.indexYears[D.indexYears.length-1]}`),
+    get:(i,y)=>{ const a=arr(D.index,y); return a?a[i]:null; }};
+  if(key.startsWith("goal")){ const n=+key.slice(4), g=goalOf(n);
+    return {key, kind:"goal", goal:n, color:g.color, label:{id:T.id.goalScoreLong(n,g.name.id),en:T.en.goalScoreLong(n,g.name.en)},
+      short:{id:T.id.goalScore(n),en:T.en.goalScore(n)}, unit:"0–100", years:g.years, hib:true, dec:1, score:true,
+      desc:()=>T[st.lang].descGoal(g.indicators.length),
+      get:(i,y)=>{ const a=arr(D.goalScores[n],y); return a?a[i]:null; }}; }
+  const ind=indByKey.get(key), g=goalOf(ind.goal);
+  if(mode==="score") return {key, kind:"ind", ind, goal:ind.goal, color:g.color, label:ind.label,
+    short:{id:T.id.scoreOf(ind.short.id),en:T.en.scoreOf(ind.short.en)}, unit:"0–100", years:ind.years, hib:true, dec:1, score:true,
+    desc:()=>t("descScore"), get:(i,y)=>{ const a=arr(D.scores[key],y); return a?a[i]:null; }};
+  return {key, kind:"ind", ind, goal:ind.goal, color:g.color, label:ind.label, short:ind.short, unit:L(ind.unit), years:ind.years,
+    hib:ind.higherIsBetter, dec:ind.decimals??2, score:false, desc:()=>"",
+    get:(i,y)=>{ const a=arr(D.values[key],y); return a?a[i]:null; }};
+}
+let M = null;
+function keysForGoal(){ if(st.goal===0) return ["index"]; const g=goalOf(st.goal); return ["goal"+g.n, ...g.indicators]; }
+function setMeasure(){
+  const keys=keysForGoal(); if(!keys.includes(st.key)) st.key=keys[0];
+  M=measure(st.key, st.mode);
+  if(!M.years.includes(st.year)) st.year=M.years[M.years.length-1];
+}
+const val = (i,y=st.year,m=M) => { const v=m.get(i,y); return v==null?null:v; };
+const prevYear = (y,m=M) => { const k=m.years.indexOf(y); return k>0?m.years[k-1]:null; };
+const better = d => d==null||d===0 ? "" : ((d>0)===M.hib ? "good":"bad");
+
+/* ---------- colour scale ---------- */
+let scale=null;
+function ramp(color){ const lo=d3.color(document.documentElement.dataset.theme==="dark"?"#2A3446":"#F3EEE3"), hi=d3.color(color).darker(.9);
+  return [.18,.36,.56,.78,1].map(x=>d3.interpolateLab(lo,hi)(x)); }
+function buildScale(){
+  if(M.score){
+    const lab=["0–20","20–40","40–60","60–80","80–100"];
+    const binOf=v=>v==null?null:(v<20?0:v<40?1:v<60?2:v<80?3:4);
+    scale={type:"score",bins:SCOL.map((c,k)=>({key:k,label:lab[k],color:c})),bin:i=>binOf(val(i)),color:i=>{const b=binOf(val(i));return b==null?null:SCOL[b];}};
+  } else {
+    const vs=ALL.map(i=>val(i)).filter(v=>v!=null).sort(d3.ascending);
+    const br=[.2,.4,.6,.8].map(p=>d3.quantile(vs,p)); const cols=ramp(M.color);
+    const lab=[`< ${fmt(br[0],1)}`,`${fmt(br[0],1)} – ${fmt(br[1],1)}`,`${fmt(br[1],1)} – ${fmt(br[2],1)}`,`${fmt(br[2],1)} – ${fmt(br[3],1)}`,`≥ ${fmt(br[3],1)}`];
+    const binOf=v=>v==null?null:(v<br[0]?0:v<br[1]?1:v<br[2]?2:v<br[3]?3:4);
+    scale={type:"quantile",bins:cols.map((c,k)=>({key:k,label:lab[k],color:c})),bin:i=>binOf(val(i)),color:i=>{const b=binOf(val(i));return b==null?null:cols[b];}};
+  }
+}
+
+/* ---------- goal tiles, band ---------- */
+function drawBands(){ ["band","band2"].forEach(id=>document.getElementById(id).innerHTML=GOALS.map(g=>`<span style="background:${g.color}"></span>`).join("")); }
+function drawGoals(){
+  const el=document.getElementById("goals");
+  let h=`<button type="button" class="gt idx" data-g="0" aria-pressed="${st.goal===0}" title="${t("indexLong")}"><span class="no">Σ</span><span class="nm">${t("indexTile")}</span></button>`;
+  GOALS.forEach(g=>{ const ok=g.indicators.length>0;
+    h+=`<button type="button" class="gt" data-g="${g.n}" style="background:${g.color}" aria-pressed="${st.goal===g.n}" aria-disabled="${!ok}" title="${g.n}. ${L(g.name)}${ok?"":" — "+t("soon")}"><span class="no">${g.n}</span><span class="nm">${L(TILE[g.n-1])}</span>${ok?`<span class="dot"></span>`:""}</button>`; });
+  el.innerHTML=h;
+  el.querySelectorAll(".gt").forEach(b=>b.onclick=()=>{ if(b.getAttribute("aria-disabled")==="true") return; pickGoal(+b.dataset.g); });
+  document.getElementById("goalnote").textContent=T[st.lang].goalnote(AVAIL.length);
+}
+function pickGoal(n){ st.goal=n; st.key=n===0?"index":"goal"+n; st.cls=null; renderAll(true); }
+
+/* ---------- map ---------- */
+const W=960,H=400;
+const svg=d3.select("#map");
+const proj=d3.geoMercator().fitExtent([[8,8],[W-8,H-8]],fc);
+const path=d3.geoPath(proj);
+const gZoom=svg.append("g"), gD=gZoom.append("g");
+const provMesh=topojson.mesh(TOPO,TOPO.objects[objName],(a,b)=>{ const i=pos.get(String(a.id)), j=pos.get(String(b.id)); return a!==b&&i!=null&&j!=null&&dProv(i)!==dProv(j); });
+gD.selectAll("path.d").data(fc.features,d=>d.id).join("path")
+  .attr("class","d").attr("d",path)
+  .on("mousemove",(e,d)=>showTip(e,pos.get(String(d.id)))).on("mouseleave",hideTip)
+  .on("click",(e,d)=>select(pos.get(String(d.id)),false));
+gZoom.append("path").attr("class","prov").attr("d",path(provMesh));
+const selPath=gZoom.append("path").attr("class","sel");
+const zoom=d3.zoom().scaleExtent([1,24]).translateExtent([[-200,-100],[W+200,H+100]]).on("zoom",e=>gZoom.attr("transform",e.transform));
+svg.call(zoom).on("dblclick.zoom",null);
+d3.select("#zin").on("click",()=>svg.transition().duration(250).call(zoom.scaleBy,1.6));
+d3.select("#zout").on("click",()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.6));
+d3.select("#zfit").on("click",()=>zoomTo(null));
+function zoomTo(feats){
+  if(!feats||!feats.length){ svg.transition().duration(500).call(zoom.transform,d3.zoomIdentity); return; }
+  const b=path.bounds({type:"FeatureCollection",features:feats});
+  const dx=b[1][0]-b[0][0], dy=b[1][1]-b[0][1], cx=(b[0][0]+b[1][0])/2, cy=(b[0][1]+b[1][1])/2;
+  const k=Math.max(1,Math.min(14,.86/Math.max(dx/W,dy/H)));
+  svg.transition().duration(600).call(zoom.transform,d3.zoomIdentity.translate(W/2-k*cx,H/2-k*cy).scale(k));
+}
+const tip=document.getElementById("tip"), mapbox=document.getElementById("mapbox");
+function showTip(e,i){
+  if(i==null){hideTip();return;}
+  const v=val(i), c=scale.color(i);
+  tip.innerHTML=`<b>${dName(i)}</b><br><span class="m">${pName(dProv(i))} · ${typeLabel(i)}</span><br>`+
+    `${c?`<span class="sw" style="background:${c}"></span>`:""}${L(M.short)} ${st.year}: <b>${fmt(v,M.dec)}</b>${v!=null&&!M.score&&M.unit==="%"?" %":""}`+
+    (v==null?`<br><span class="m">${t("noData")}</span>`:"");
+  const r=mapbox.getBoundingClientRect(); let x=e.clientX-r.left+14, y=e.clientY-r.top+14;
+  tip.style.opacity=1; const tw=tip.offsetWidth, th=tip.offsetHeight;
+  if(x+tw>r.width-6) x=e.clientX-r.left-tw-14; if(y+th>r.height-6) y=e.clientY-r.top-th-14;
+  tip.style.left=x+"px"; tip.style.top=y+"px";
+}
+function hideTip(){ tip.style.opacity=0; }
+function inFilter(i){ if(st.prov!=="all"&&dProv(i)!==st.prov) return false; if(st.cls!=null&&scale.bin(i)!==st.cls) return false; return true; }
+function paintMap(){
+  gD.selectAll("path.d").attr("fill",d=>{ const i=pos.get(String(d.id)); return (i!=null&&scale.color(i))||"var(--nodata)"; })
+    .classed("dim",d=>{ const i=pos.get(String(d.id)); return i!=null&&!inFilter(i); });
+  const f=st.sel!=null&&featByI.get(st.sel); selPath.attr("d",f?path(f):null);
+}
+
+/* ---------- legend ---------- */
+function drawLegend(){
+  const el=document.getElementById("legend"), counts=new Map();
+  ALL.forEach(i=>{ if(st.prov!=="all"&&dProv(i)!==st.prov) return; const b=scale.bin(i); counts.set(b,(counts.get(b)||0)+1); });
+  const ttl=scale.type==="score"?t("scoreLeg"):t("quantile");
+  const dir=scale.type==="score"?t("scoreDir"):(M.hib?t("higherBetter"):t("higherWorse"));
+  el.innerHTML=`<span class="ttl">${ttl}</span>`+scale.bins.map(b=>`<button type="button" class="li" data-k="${b.key}" aria-pressed="${st.cls===b.key}"><span class="sw" style="background:${b.color}"></span>${b.label}<span class="n">${counts.get(b.key)||0}</span></button>`).join("")
+    +((counts.get(null)||0)?`<span class="li" style="cursor:default"><span class="sw" style="background:var(--nodata)"></span>${t("noData")}<span class="n">${counts.get(null)}</span></span>`:"")
+    +`<span class="dir">${dir}</span>`;
+  el.querySelectorAll("button.li").forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; st.cls=(st.cls===k)?null:k; renderAll(false); });
+}
+
+/* ---------- KPIs ---------- */
+function kpi(k,v,s,small){ return `<div class="kpi" style="--gc:${M.color}"><div class="k">${k}</div><div class="v${small?" small":""}" title="${String(v).replace(/<[^>]+>/g,"")}">${v}</div><div class="s">${s||"&nbsp;"}</div></div>`; }
+const scopeIds = () => ALL.filter(i=>st.prov==="all"||dProv(i)===st.prov);
+function drawKPIs(){
+  const ids=scopeIds(), d=M.dec, pairs=ids.map(i=>[i,val(i)]).filter(p=>p[1]!=null), el=document.getElementById("kpis");
+  if(!pairs.length){ el.innerHTML=kpi(L(M.short),"–",t("noData")); return; }
+  const med=median(pairs.map(p=>p[1]));
+  const sorted=pairs.slice().sort((a,b)=>M.hib?b[1]-a[1]:a[1]-b[1]); const best=sorted[0], worst=sorted[sorted.length-1];
+  const scope=st.prov==="all"?"Indonesia":pName(st.prov); let sub=scope; const p=prevYear(st.year);
+  if(p!=null){ const pm=median(ids.map(i=>val(i,p))); if(pm!=null){ const dd=med-pm; sub+=` · <span class="${better(dd)}">${fmtS(dd,d)}</span> ${t("vs")} ${p}`; } }
+  const u=M.score?"":(M.unit==="%"?" %":"");
+  let h=kpi(st.prov==="all"?t("kMedian"):"Median",fmt(med,d)+`<span style="font-size:16px;color:var(--ink-3)">${u}</span>`,sub);
+  h+=kpi(t("kN"),`${pairs.length} <span style="font-size:16px;color:var(--ink-3)">/ ${ids.length}</span>`,`${t("kMean")}: ${fmt(d3.mean(pairs,q=>q[1]),d)}`);
+  h+=kpi(t("kBest"),dName(best[0]),`${pName(dProv(best[0]))} · ${fmt(best[1],d)}`,true);
+  h+=kpi(t("kWorst"),dName(worst[0]),`${pName(dProv(worst[0]))} · ${fmt(worst[1],d)}`,true);
+  el.innerHTML=h;
+}
+
+/* ---------- detail ---------- */
+function rankOf(i,m=M,y=st.year){ const a=ALL.map(j=>[j,val(j,y,m)]).filter(p=>p[1]!=null).sort((x,z)=>m.hib?z[1]-x[1]:x[1]-z[1]); return [a.findIndex(p=>p[0]===i)+1,a.length]; }
+function drawDetail(){
+  const el=document.getElementById("detail"), i=st.sel;
+  if(i==null){ el.innerHTML=`<h2>${t("detailTitle")}</h2><div class="empty"><p>${t("detailEmpty")}</p><ol>${t("detailHow").map(x=>`<li>${x}</li>`).join("")}</ol></div>`; return; }
+  const v=val(i);
+  let h=`<p class="nm">${dName(i)}</p><p class="pv">${pName(dProv(i))} · ${typeLabel(i)} · <span class="mono">${IDS[i]}</span></p>`;
+  h+=`<div class="mono" style="font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)">${L(M.short)} · ${st.year}</div>`;
+  h+=`<div class="big"><span class="num">${fmt(v,M.dec)}</span><span class="unit">${M.unit}</span>`;
+  if(M.score&&v!=null){ const b=scale.bins[scale.bin(i)]; h+=`<span class="badge"><span class="sw" style="background:${b.color}"></span>${b.label}</span>`; }
+  h+=`</div>`;
+  if(v!=null){ const [r,n]=rankOf(i); h+=`<p class="rank">${T[st.lang].rank(r,n)}</p>`; }
+  // SDG profile: one bar per goal with data, plus the index
+  const y=st.year;
+  h+=`<h3>${t("profile")} · ${y}</h3>`;
+  const ix=measure("index"), iv=ix.years.includes(y)?val(i,y,ix):null, imd=ix.years.includes(y)?median(ALL.map(j=>val(j,y,ix))):null;
+  h+=gbar("Σ","",t("indexTile"),iv,imd,"#2F5F96",true);
+  AVAIL.forEach(n=>{ const m=measure("goal"+n), g=goalOf(n); const gv=m.years.includes(y)?val(i,y,m):null, md=m.years.includes(y)?median(ALL.map(j=>val(j,y,m))):null;
+    h+=gbar(n,g.color,L(g.name),gv,md,g.color,false); });
+  h+=`<div class="note">${t("profileNote")}</div>`;
+  if(M.goal>0){ const g=goalOf(M.goal);
+    h+=`<h3>${t("goalInds")} · Goal ${g.n}</h3>`;
+    g.indicators.forEach(k=>{ const ind=indByKey.get(k), mv=measure(k,"value"), ms=measure(k,"score");
+      const vv=ind.years.includes(y)?val(i,y,mv):null, sv=ind.years.includes(y)?val(i,y,ms):null;
+      h+=`<div class="ibar"><span>${L(ind.short)}</span><span class="v">${fmt(vv,ind.decimals)} ${L(ind.unit)}</span><span class="tr">${sv!=null?`<span class="fl" style="width:${sv}%;background:${g.color}"></span>`:""}</span></div>`; });
+  }
+  h+=`<h3>${t("trend")} · ${L(M.short)}</h3><div id="spark"></div><div class="note">${t("trendNote")}</div>`;
+  h+=`<p style="margin:14px 0 0"><button class="linkbtn" id="clearSel" type="button">${t("clear")}</button></p>`;
+  el.innerHTML=h; drawSpark(i);
+  document.getElementById("clearSel").onclick=()=>{ st.sel=null; document.getElementById("searchBox").value=""; renderAll(false); };
+}
+function gbar(no,color,label,v,md,fill,ix){
+  return `<div class="gbar${ix?" ix":""}"><span class="no" style="${color?`background:${color}`:""}">${no}</span><span class="lab"><span>${label}</span><span class="tr">${v!=null?`<span class="fl" style="width:${Math.max(0,Math.min(100,v))}%;background:${fill}"></span>`:""}${md!=null?`<span class="md" style="left:${md}%"></span>`:""}</span></span><span class="val">${fmt(v,1)}</span></div>`;
+}
+function drawSpark(i){
+  const ys=M.years, pts=ys.map(y=>[y,val(i,y)]), meds=ys.map(y=>[y,median(ALL.map(j=>val(j,y)))]);
+  const all=[...pts,...meds].map(p=>p[1]).filter(v=>v!=null); if(!all.length) return;
+  const w=300,h=90,m={l:6,r:34,t:10,b:16};
+  const x=d3.scaleLinear().domain(d3.extent(ys)).range([m.l,w-m.r]);
+  const y=d3.scaleLinear().domain(d3.extent(all)).nice().range([h-m.b,m.t]);
+  const line=d3.line().defined(p=>p[1]!=null).x(p=>x(p[0])).y(p=>y(p[1]));
+  const s=d3.select("#spark").append("svg").attr("viewBox",`0 0 ${w} ${h}`);
+  s.append("path").attr("d",line(meds)).attr("fill","none").attr("stroke","var(--ink-3)").attr("stroke-width",1.2).attr("stroke-dasharray","3 3");
+  s.append("path").attr("d",line(pts)).attr("fill","none").attr("stroke",M.color).attr("stroke-width",2.2);
+  const cur=pts.find(p=>p[0]===st.year); if(cur&&cur[1]!=null) s.append("circle").attr("cx",x(cur[0])).attr("cy",y(cur[1])).attr("r",3.6).attr("fill",M.color).attr("stroke","var(--card)").attr("stroke-width",1.5);
+  const last=pts.filter(p=>p[1]!=null).pop(); if(last) s.append("text").attr("x",x(last[0])+5).attr("y",y(last[1])+3).text(fmt(last[1],1));
+  s.append("text").attr("x",m.l).attr("y",h-3).text(ys[0]); s.append("text").attr("x",w-m.r).attr("y",h-3).attr("text-anchor","end").text(ys[ys.length-1]);
+}
+
+/* ---------- distribution ---------- */
+function drawDist(){
+  document.getElementById("distTitle").textContent=`${t("distTitle")} · ${L(M.short)} ${st.year}`;
+  document.getElementById("distSub").textContent=st.prov==="all"?t("distSub").split(". ")[0]+".":t("distSub");
+  const el=document.getElementById("hist"); el.innerHTML="";
+  const all=ALL.map(i=>[i,val(i)]).filter(p=>p[1]!=null); if(!all.length){ el.innerHTML=`<p class="sub">${t("noData")}</p>`; return; }
+  const w=900,h=190,m={l:36,r:10,t:8,b:26};
+  const x=d3.scaleLinear().domain(M.score?[0,100]:d3.extent(all,p=>p[1])).nice().range([m.l,w-m.r]);
+  const bins=d3.bin().domain(x.domain()).thresholds(x.ticks(30)).value(p=>p[1])(all);
+  const y=d3.scaleLinear().domain([0,d3.max(bins,b=>b.length)]).nice().range([h-m.b,m.t]);
+  const s=d3.select(el).append("svg").attr("viewBox",`0 0 ${w} ${h}`);
+  s.append("g").attr("class","ax").attr("transform",`translate(0,${h-m.b})`).call(d3.axisBottom(x).ticks(8).tickSizeOuter(0).tickFormat(v=>fmt(v,0)));
+  s.append("g").attr("class","ax").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(w-m.l-m.r))).call(g=>g.select(".domain").remove()).call(g=>g.selectAll(".tick line").attr("stroke","var(--line)"));
+  const g=s.append("g");
+  bins.forEach(b=>{ const bw=Math.max(1,x(b.x1)-x(b.x0)-2); const on=st.prov!=="all"?b.filter(p=>dProv(p[0])===st.prov).length:0;
+    g.append("rect").attr("class","b").attr("x",x(b.x0)+1).attr("width",bw).attr("y",y(b.length)).attr("height",y(0)-y(b.length)).attr("rx",2).append("title").text(`${fmt(b.x0,1)} – ${fmt(b.x1,1)}: ${b.length}`);
+    if(on) g.append("rect").attr("class","b on").attr("x",x(b.x0)+1).attr("width",bw).attr("y",y(on)).attr("height",y(0)-y(on)).attr("rx",2).append("title").text(`${pName(st.prov)}: ${on}`); });
+  if(st.sel!=null&&val(st.sel)!=null){ const sx=x(val(st.sel));
+    s.append("line").attr("x1",sx).attr("x2",sx).attr("y1",m.t).attr("y2",h-m.b).attr("stroke",M.color).attr("stroke-width",2);
+    const right=sx>w*.8; s.append("text").attr("x",right?sx-4:sx+4).attr("y",m.t+10).attr("text-anchor",right?"end":"start").attr("font-size",11).attr("font-family","var(--mono)").attr("fill","var(--head)").text(dName(st.sel)); }
+}
+
+/* ---------- tables ---------- */
+function th(k,lab,cls,sort){ const as=sort.k===k?(sort.d>0?"ascending":"descending"):"none"; return `<th data-k="${k}" class="${cls||""}" aria-sort="${as}">${lab}</th>`; }
+function drawProv(){
+  const d=M.dec, p=prevYear(st.year), rows=PROVS.map(pr=>{ const ids=ALL.filter(i=>dProv(i)===pr);
+    const med=median(ids.map(i=>val(i))), pm=p!=null?median(ids.map(i=>val(i,p))):null;
+    return {p:pr,name:pName(pr),n:ids.length,med,chg:med!=null&&pm!=null?med-pm:null}; });
+  const s=st.sortP; rows.sort((a,b)=>{ if(s.k==="p") return s.d*a.name.localeCompare(b.name,"id"); const x=a[s.k],y=b[s.k]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return s.d*(x-y); });
+  const ext=d3.extent(rows,r=>r.med), wv=v=>v==null?0:Math.round(8+52*((v-ext[0])/((ext[1]-ext[0])||1)));
+  let h=`<thead><tr>${th("p",t("cProv"),"",s)}${th("n",t("cN"),"num",s)}${th("med",t("cMed"),"num",s)}${p!=null?th("chg",t("cChg")+" "+p,"num",s):""}</tr></thead><tbody>`;
+  rows.forEach(r=>{ h+=`<tr data-p="${r.p}" class="${st.prov===r.p?"on":""}"><td>${r.name}</td><td class="num">${r.n}</td><td class="num"><span class="minibar" style="width:${wv(r.med)}px"></span>${fmt(r.med,d)}</td>${p!=null?`<td class="num ${better(r.chg)}">${fmtS(r.chg,d)}</td>`:""}</tr>`; });
+  const tb=document.getElementById("provTbl"); tb.innerHTML=h+"</tbody>";
+  tb.querySelectorAll("th").forEach(e=>e.onclick=()=>{ const k=e.dataset.k; st.sortP={k,d:st.sortP.k===k?-st.sortP.d:(k==="p"?1:-1)}; drawProv(); });
+  tb.querySelectorAll("tbody tr").forEach(e=>e.onclick=()=>setProv(st.prov===e.dataset.p?"all":e.dataset.p));
+}
+function drawRank(){
+  const d=M.dec, p=prevYear(st.year), q=st.q.trim().toLowerCase();
+  const order=ALL.map(i=>[i,val(i)]).filter(x=>x[1]!=null).sort((a,b)=>M.hib?b[1]-a[1]:a[1]-b[1]);
+  const rk=new Map(order.map((x,k)=>[x[0],k+1]));
+  let rows=ALL.filter(inFilter).map(i=>{ const v=val(i), pv=p!=null?val(i,p):null; return {i,n:dName(i),p:pName(dProv(i)),val:v,chg:v!=null&&pv!=null?v-pv:null,rk:rk.get(i)??null}; });
+  if(q) rows=rows.filter(r=>r.n.toLowerCase().includes(q)||r.p.toLowerCase().includes(q));
+  const s=st.sortR; rows.sort((a,b)=>{ if(s.k==="n"||s.k==="p") return s.d*a[s.k].localeCompare(b[s.k],"id"); const x=a[s.k],y=b[s.k]; if(x==null&&y==null) return 0; if(x==null) return 1; if(y==null) return -1; return s.d*(x-y); });
+  const total=rows.length, show=st.all?rows:rows.slice(0,25);
+  let h=`<thead><tr>${th("rk",t("cRank"),"num",s)}${th("n",t("cName"),"",s)}${th("p",t("cProv"),"",s)}${th("val",L(M.short)+" "+st.year,"num",s)}${p!=null?th("chg",t("cChg")+" "+p,"num",s):""}</tr></thead><tbody>`;
+  show.forEach(r=>{ const c=scale.color(r.i);
+    h+=`<tr data-i="${r.i}" class="${st.sel===r.i?"on":""}"><td class="num">${r.rk??"–"}</td><td>${c?`<span class="sw" style="background:${c}"></span>`:""}${r.n}${isKota(r.i)&&!/^kota\s|city$/i.test(r.n)?` <span class="muted">${t("kota")}</span>`:""}</td><td><span class="muted">${r.p}</span></td><td class="num">${fmt(r.val,d)}</td>${p!=null?`<td class="num ${better(r.chg)}">${fmtS(r.chg,d)}</td>`:""}</tr>`; });
+  const tb=document.getElementById("rankTbl"); tb.innerHTML=h+"</tbody>";
+  tb.querySelectorAll("th").forEach(e=>e.onclick=()=>{ const k=e.dataset.k, txt=(k==="n"||k==="p"); st.sortR={k,d:st.sortR.k===k?-st.sortR.d:(txt||k==="rk"?1:-1)}; drawRank(); });
+  tb.querySelectorAll("tbody tr").forEach(e=>e.onclick=()=>select(+e.dataset.i,true));
+  document.getElementById("rankCount").textContent=`${Math.min(show.length,total)} / ${total} ${t("rows")}`;
+  const mb=document.getElementById("moreBtn"); mb.style.display=total>25?"":"none"; mb.textContent=st.all?t("showLess"):t("showAll");
+}
+
+/* ---------- coverage, notes ---------- */
+function drawCover(){
+  const el=document.getElementById("cover");
+  el.innerHTML=GOALS.map(g=>{ const ok=g.indicators.length>0;
+    const li=g.indicators.map(k=>{ const ind=indByKey.get(k); return `<li>${L(ind.short)}${ind.sdg?` (${ind.sdg})`:""} <span class="y">${ind.years[0]}–${ind.years[ind.years.length-1]}</span></li>`; }).join("");
+    return `<div class="cv" data-g="${g.n}" aria-disabled="${!ok}"><span class="no" style="background:${g.color}">${g.n}</span><div><div class="t">${L(g.name)}</div>${ok?`<ul>${li}</ul>`:`<div class="soon">${t("soon")}</div>`}</div></div>`; }).join("");
+  el.querySelectorAll(".cv").forEach(c=>c.onclick=()=>{ if(c.getAttribute("aria-disabled")==="true") return; pickGoal(+c.dataset.g); window.scrollTo({top:0,behavior:"smooth"}); });
+}
+function drawNotes(){
+  const b=D.bounds, src=IND.map(i=>`<li><a href="${i.source.url}" target="_blank" rel="noopener">${L(i.short)}</a>: ${i.source.name} (${i.years[0]}–${i.years[i.years.length-1]})</li>`).join("");
+  const iy=`${D.indexYears[0]}–${D.indexYears[D.indexYears.length-1]}`;
+  const bnd=IND.map(i=>`<li>${L(i.short)}: ${st.lang==="id"?"terbaik":"best"} ${fmt(i.best,2)}, ${st.lang==="id"?"terburuk":"worst"} ${fmt(i.worst,2)}</li>`).join("");
+  const n = st.lang==="id" ? [
+    {h:"Cara membaca skor",html:`<p>Setiap indikator diubah ke skala <b>0–100</b>: 0 = kinerja kab/kota terburuk, 100 = terbaik. Batasnya persentil ke-${fmt(b.lower_pct,1)} dan ke-${fmt(b.upper_pct,1)} seluruh kab/kota dan tahun, sehingga skor bisa dibandingkan antar-tahun; nilai di luar batas dipotong ke 0 atau 100.</p><ul>${bnd}</ul><p><b>Skor goal</b> = rata-rata skor indikatornya. <b>Indeks TPB</b> = rata-rata skor goal, hanya untuk tahun ketika semua goal tersedia (${iy}). Metode mengikuti SDG Index SDSN dan Atlas ODS Bolivia, tetapi di sini 100 berarti kinerja kab/kota terbaik, bukan target 2030.</p><p><b>Indeks masih sementara</b>: baru ${AVAIL.length} dari 17 goal, sehingga belum menggambarkan seluruh TPB.</p>`},
+    {h:"Sumber data",html:`<ul>${src}</ul><p>Semua data dari folder <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> di repositori Indonesia514 (berkas <span class="mono">sdgs.csv</span>). Kab/kota dipadankan ke kode BPS terbaru (514 kab/kota). Batas wilayah dari Indonesia514, disederhanakan untuk web. Nilai kosong berarti tidak ada di tabel sumber (misalnya kab/kota belum terbentuk). Data mentah, skrip, dan catatan pengolahan ada di repositori GitHub.</p><p>Desain menggabungkan Atlas Ketahanan Pangan regio28 dan <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`}
+  ] : [
+    {h:"How to read the scores",html:`<p>Each indicator is rescaled to <b>0–100</b>: 0 = the worst district performance, 100 = the best. The bounds are the ${fmt(b.lower_pct,1)}th and ${fmt(b.upper_pct,1)}th percentiles of all districts and years, so scores are comparable over time; values beyond the bounds are capped at 0 or 100.</p><ul>${bnd}</ul><p>A <b>goal score</b> is the mean of its indicator scores. The <b>SDG index</b> is the mean of the goal scores, only for years in which every goal has data (${iy}). The method follows the SDSN SDG Index and the SDG Atlas of Bolivia, but here 100 means the best district performance, not the 2030 target.</p><p><b>The index is provisional</b>: it covers ${AVAIL.length} of 17 goals so far, so it does not yet describe the SDGs as a whole.</p>`},
+    {h:"Data sources",html:`<ul>${src}</ul><p>All data come from the <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> folder of the Indonesia514 repository (<span class="mono">sdgs.csv</span>). Districts are matched to current BPS codes (514 districts). Boundaries from Indonesia514, simplified for the web. Empty values are missing from the source table (e.g. districts not yet formed). Raw data, scripts and processing notes are in the GitHub repository.</p><p>The design combines the regio28 Food Security Atlas and the <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`}
+  ];
+  document.getElementById("notes").innerHTML=n.map(s=>`<div><h3>${s.h}</h3>${s.html}</div>`).join("");
+}
+
+/* ---------- controls ---------- */
+function fillControls(){
+  const keys=keysForGoal(), is=document.getElementById("indSel");
+  is.innerHTML=keys.map(k=>`<option value="${k}">${L(measure(k,"value").label)}</option>`).join(""); is.value=st.key;
+  const ps=document.getElementById("provSel"); ps.innerHTML=`<option value="all">${t("allProv")}</option>`+PROVS.map(p=>`<option value="${p}">${pName(p)}</option>`).join(""); ps.value=st.prov;
+  document.getElementById("dlist").innerHTML=ALL.map(i=>`<option value="${dName(i)} — ${pName(dProv(i))}"></option>`).join("");
+}
+function syncControls(){
+  document.getElementById("modeCtl").style.display=M.kind==="ind"?"":"none";
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));
+  const r=document.getElementById("yearRange"); r.max=M.years.length-1; r.value=M.years.indexOf(st.year);
+  document.getElementById("yearOut").textContent=st.year;
+  document.getElementById("yPrev").disabled=M.years.indexOf(st.year)<=0; document.getElementById("yNext").disabled=M.years.indexOf(st.year)>=M.years.length-1;
+}
+document.getElementById("indSel").onchange=e=>{ st.key=e.target.value; st.cls=null; renderAll(false); };
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{ st.mode=b.dataset.m; st.cls=null; renderAll(false); });
+document.getElementById("yearRange").oninput=e=>{ st.year=M.years[+e.target.value]; st.cls=null; renderAll(false); };
+document.getElementById("yPrev").onclick=()=>{ const k=M.years.indexOf(st.year); if(k>0){ st.year=M.years[k-1]; st.cls=null; renderAll(false); } };
+document.getElementById("yNext").onclick=()=>{ const k=M.years.indexOf(st.year); if(k<M.years.length-1){ st.year=M.years[k+1]; st.cls=null; renderAll(false); } };
+document.getElementById("provSel").onchange=e=>setProv(e.target.value);
+document.getElementById("searchBox").addEventListener("change",e=>{ const v=e.target.value.trim(); let i=ALL.find(i=>`${dName(i)} — ${pName(dProv(i))}`===v); if(i==null) i=ALL.find(i=>dName(i).toLowerCase()===v.toLowerCase()); if(i!=null) select(i,true); });
+document.getElementById("resetBtn").onclick=()=>{ st.prov="all"; st.sel=null; st.cls=null; st.q=""; document.getElementById("rankFilter").value=""; document.getElementById("searchBox").value=""; zoomTo(null); renderAll(true); };
+document.getElementById("rankFilter").oninput=e=>{ st.q=e.target.value; drawRank(); };
+document.getElementById("moreBtn").onclick=()=>{ st.all=!st.all; drawRank(); };
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{ st.lang=b.dataset.lang; renderAll(true); });
+document.querySelectorAll("[data-theme-btn]").forEach(b=>b.onclick=()=>{ document.documentElement.dataset.theme=b.dataset.themeBtn; try{localStorage.setItem("sdgatlas_theme",b.dataset.themeBtn);}catch(e){} renderAll(false); });
+function setProv(p){ st.prov=p; st.cls=null; document.getElementById("provSel").value=p;
+  if(st.sel!=null&&p!=="all"&&dProv(st.sel)!==p) st.sel=null;
+  zoomTo(p==="all"?null:ALL.filter(i=>dProv(i)===p).map(i=>featByI.get(i)).filter(Boolean)); renderAll(false); }
+function select(i,zoomIn){ st.sel=i; const f=featByI.get(i); if(zoomIn&&f) zoomTo([f]); renderAll(false);
+  if(zoomIn&&window.innerWidth<980) document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"center"}); }
+function writeHash(){ try{ const p=new URLSearchParams({g:st.goal,k:st.key,y:st.year,lang:st.lang}); if(st.mode==="score") p.set("m","score"); if(st.sel!=null) p.set("d",IDS[st.sel]); history.replaceState(null,"","#"+p.toString()); }catch(e){} }
+
+/* ---------- downloads ---------- */
+function csvEsc(v){ v=v==null?"":String(v); return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v; }
+function download(name,text){ const b=new Blob(["﻿"+text],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
+const head0=["districtID","district","district_bahasa","province","province_bahasa"];
+const idCols=i=>[IDS[i],D.districts.en[i],D.districts.id[i],D.districts.provEn[i],D.districts.provId[i]];
+document.getElementById("dlView").onclick=()=>{ const col=M.key+(M.kind==="ind"&&st.mode==="score"?"_score":"");
+  const lines=[[...head0,"year",col].join(",")]; ALL.filter(inFilter).forEach(i=>lines.push([...idCols(i),st.year,val(i)].map(csvEsc).join(",")));
+  download(`${col}_${st.year}${st.prov==="all"?"":"_"+st.prov.replace(/\s+/g,"-")}.csv`,lines.join("\n")); };
+document.getElementById("dlAll").onclick=()=>{ const lines=[[...head0,"year","measure","value"].join(",")];
+  const add=(name,m)=>m.years.forEach(y=>ALL.forEach(i=>{ const v=val(i,y,m); if(v!=null) lines.push([...idCols(i),y,name,v].map(csvEsc).join(",")); }));
+  IND.forEach(ind=>{ add(ind.key,measure(ind.key,"value")); add(ind.key+"_score",measure(ind.key,"score")); });
+  AVAIL.forEach(n=>add("goal"+n+"_score",measure("goal"+n))); add("sdg_index",measure("index"));
+  download("indonesia514_sdg_atlas_all.csv",lines.join("\n")); };
+
+/* ---------- render ---------- */
+function renderTexts(){
+  document.documentElement.lang=st.lang;
+  document.querySelectorAll("[data-t]").forEach(e=>{ const v=t(e.dataset.t); if(typeof v==="string") e.textContent=v; });
+  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===st.lang));
+  document.title=`${t("title")} · Indonesia514`;
+  document.getElementById("rankFilter").placeholder=t("filterPh");
+  document.getElementById("builtAt").textContent=`${t("built")} ${D.built}`;
+}
+function renderAll(full){
+  setMeasure();
+  if(full){ renderTexts(); fillControls(); drawGoals(); drawCover(); drawNotes(); }
+  else { document.getElementById("indSel").value=st.key; document.querySelectorAll(".gt").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.g===st.goal)); }
+  const th=document.documentElement.dataset.theme; document.querySelectorAll("[data-theme-btn]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.themeBtn===th));
+  buildScale(); syncControls();
+  const chip=M.goal>0?`<span class="chip" style="background:${M.color}">Goal ${M.goal} · ${L(goalOf(M.goal).name)}</span>`:`<span class="chip" style="background:#2F5F96">${t("indexTile")}</span>`;
+  document.getElementById("mapChip").innerHTML=chip;
+  document.getElementById("mapTitle").textContent=`${L(M.label)} · ${st.year}`;
+  document.getElementById("mapSub").textContent=[M.desc(), t("mapSub")].filter(Boolean).join(" ");
+  paintMap(); drawLegend(); drawKPIs(); drawDetail(); drawDist(); drawProv(); drawRank(); writeHash();
+}
+drawBands();
+renderAll(true);
+if(st.sel!=null&&featByI.get(st.sel)) zoomTo([featByI.get(st.sel)]);
+</script>
+</body>
+</html>
