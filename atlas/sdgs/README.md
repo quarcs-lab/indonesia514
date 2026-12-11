@@ -38,6 +38,14 @@ python scripts/sdgs/build_atlas.py
 
 A new indicator needs a short label in `SHORT` in [`scripts/sdgs/build_atlas.py`](../../scripts/sdgs/build_atlas.py); its goal tile then becomes active on its own.
 
+## Citation
+
+The atlas is part of the Indonesia514 project. Cite it as:
+
+Mendez, C., Abdulah, R., Arvianto, B., & Leiva, F. (2026). *Indonesia514: A data science repository to study regional development in Indonesia*. GitHub. https://github.com/quarcs-lab/indonesia514
+
+and the data source (BPS). The atlas itself is at https://quarcs-lab.github.io/indonesia514/atlas/sdgs/.
+
 ## Design
 
 The layout follows the regio28 [Food Security Atlas](https://regio28.com/2026/11/07/interactive-atlas-food-security-indonesia-514-districts/) (Rusli Abdulah); the goal tiles, the 0–100 scores and the dark theme follow the SDG Atlas of Bolivia (SDSN Bolivia).
