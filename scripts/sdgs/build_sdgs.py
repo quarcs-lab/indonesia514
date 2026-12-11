@@ -16,9 +16,12 @@ districtID through `district_bahasa` in gdp/gdp.csv; the few old names are
 mapped in NAME_ALIASES. The script stops if a name does not match, if a
 district-year appears twice, or if a value breaks P2 <= P1 <= P0.
 
-Output: sdgs/sdgs.csv with the standard identifier columns, then year,
-indicator, value, source, flag. Every indicator must be listed in
-sdgs/indicators.csv.
+Output:
+  sdgs/sdgs.csv            long: standard identifier columns, then year,
+                           indicator, value, source, flag (the main file)
+  sdgs/<indicator>.csv     wide, one file per indicator: identifier columns,
+                           then <short_code>_<year> (e.g. p0_2004 ... p0_2026)
+Every indicator must be listed in sdgs/indicators.csv.
 """
 
 import argparse
@@ -140,8 +143,8 @@ def main():
     if ((wide["poverty_p1"] > wide["poverty_p0"]) | (wide["poverty_p2"] > wide["poverty_p1"])).any():
         sys.exit("Some rows break P2 <= P1 <= P0: check the BPS tables and IMPLAUSIBLE")
 
-    listed = set(pd.read_csv("sdgs/indicators.csv")["indicator"])
-    unknown = set(df["indicator"]) - listed
+    meta = pd.read_csv("sdgs/indicators.csv")
+    unknown = set(df["indicator"]) - set(meta["indicator"])
     if unknown:
         sys.exit(f"Indicators missing from sdgs/indicators.csv: {sorted(unknown)}")
 
@@ -151,6 +154,16 @@ def main():
     print(f"sdgs/sdgs.csv: {len(out):,} rows; {out['districtID'].nunique()} districts, "
           f"{out['year'].min()}-{out['year'].max()}, indicators {sorted(out['indicator'].unique())}")
     print(out["flag"].replace("", "(none)").value_counts().to_string())
+
+    # Wide copies, one file per indicator, generated from the long file.
+    short = dict(zip(meta["indicator"], meta["short_code"]))
+    for indicator, part in out.groupby("indicator"):
+        wide = part.pivot(index="districtID", columns="year", values="value")
+        wide.columns = [f"{short[indicator]}_{year}" for year in wide.columns]
+        wide = ids.merge(wide.reset_index(), on="districtID", how="left")
+        path = os.path.join("sdgs", f"{indicator}.csv")
+        wide.to_csv(path, index=False, lineterminator="\n")
+        print(f"{path}: {len(wide)} rows, {wide.shape[1] - len(ID_COLUMNS)} year columns")
 
 
 if __name__ == "__main__":

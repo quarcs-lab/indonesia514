@@ -17,6 +17,7 @@ Checks:
      per district, period and indicator.
   1b. SDGs: every indicator in sdgs/sdgs.csv is listed once in
      sdgs/indicators.csv, values are numbers, and a missing value carries a flag.
+     Wide copies (sdgs/<indicator>.csv) hold exactly the values of the long file.
   2. Map files: the expected files exist, every file has the standard English
      schema, integer IDs, names that match the CSVs, valid 2D geometries in
      EPSG:4326, and clean Shapefile zips.
@@ -171,6 +172,20 @@ def check_sdgs():
     check(flags <= SDGS_FLAGS, f"sdgs/sdgs.csv: unknown flags {sorted(flags - SDGS_FLAGS)}")
     unflagged = (data["value"].isna() & data["flag"].isna()).sum()
     check(not unflagged, f"sdgs/sdgs.csv: {unflagged} missing values without a flag")
+
+    if "short_code" in meta.columns:
+        check(meta["short_code"].is_unique, "sdgs/indicators.csv: duplicate short_code")
+        short = dict(zip(meta["indicator"], meta["short_code"]))
+        for indicator, part in data.groupby("indicator"):
+            path = os.path.join(ROOT, "sdgs", f"{indicator}.csv")
+            if indicator not in short or not os.path.exists(path):
+                continue
+            expected = part.pivot(index="districtID", columns="year", values="value")
+            expected.columns = [f"{short[indicator]}_{year}" for year in expected.columns]
+            wide = pd.read_csv(path).set_index("districtID")
+            same = (list(wide.columns[len(CSV_ID_COLUMNS) - 1:]) == list(expected.columns)
+                    and wide[expected.columns].reindex(expected.index).equals(expected))
+            check(same, f"sdgs/{indicator}.csv: values differ from sdgs/sdgs.csv (rebuild with scripts/sdgs/build_sdgs.py)")
 
 
 # 2. Map files -----------------------------------------------------------------
