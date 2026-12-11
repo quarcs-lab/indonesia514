@@ -46,6 +46,7 @@ All datasets use `districtID` as the primary join key.
 | `gfcf/gfcf.csv` | Gross Fixed Capital Formation (2010–2025) | `districtID` |
 | `gs/gs.csv` | Government Spending (2010–2025) | `districtID` |
 | `mys/mys.csv` | Mean years of schooling (2010–2018) | `districtID` |
+| `sdgs/sdgs.csv` | SDGs indicators in long format, one row per district, year and indicator. Goal 1 so far: poverty P0, P1, P2 (2004–2026, BPS). Indicator list in `sdgs/indicators.csv`; see [`sdgs/README.md`](sdgs/README.md) | `districtID` + `year` + `indicator` |
 | `ntl/` | Nighttime lights, panel data: annual (1992–2022) and monthly (1992–2024, `.csv.gz`). See [`ntl/README.md`](ntl/README.md) | `districtID` + `year` / `month_year` |
 | `temperature/` | ERA5-Land 2m air temperature panel: monthly core (1950–2026) and annual (`.csv.gz`). Copernicus C3S | `districtID` + `month_year` / `year` |
 | `rainfall/` | NASA GPM IMERG V07 precipitation panel: monthly & annual (1998-01–2026-10, `.csv.gz`). NASA Open Data (CC0) | `districtID` + `month_year` / `year` |
