@@ -2,19 +2,24 @@
 
 Run from the repository root:
 
-    python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR
+    python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR
 
-RAW_POVERTY_DIR holds the BPS tables exactly as downloaded:
+Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
     0_Persentase Penduduk Miskin (P0) Menurut Kabupaten_Kota, 2004-2023.xlsx   (sheet 'raw'; P0 2004-2022)
     Persentase Penduduk Miskin (P0) Menurut Kabupaten_Kota, <year>.csv          (P0 2023 onwards)
     P1/Indeks Kedalaman Kemiskinan (P1) Menurut Kabupaten_Kota, <year>.csv      (P1 2004 onwards)
     P2/Indeks Keparahan Kemiskinan (P2) Menurut Kabupaten_Kota, <year>.csv      (P2 2004 onwards)
 
+RAW_POU_DIR (Goal 2):
+
+    Prevalensi Ketidakcukupan Konsumsi Pangan (Persen) Per Kabupaten_kota, <year>.csv   (PoU 2017 onwards)
+
 The BPS tables list districts by name only (no codes). Names are matched to
 districtID through `district_bahasa` in gdp/gdp.csv; the few old names are
 mapped in NAME_ALIASES. The script stops if a name does not match, if a
-district-year appears twice, or if a value breaks P2 <= P1 <= P0.
+district-year appears twice, if a value breaks P2 <= P1 <= P0, or if a
+percent value is outside 0-100.
 
 Output:
   sdgs/sdgs.csv            long: standard identifier columns, then year,
@@ -120,9 +125,27 @@ def poverty(folder):
     return df
 
 
+def undernourishment(folder):
+    """Prevalence of undernourishment (PoU, SDG 2.1.1) by district and year from the BPS tables in `folder`."""
+    pattern = "Prevalensi Ketidakcukupan Konsumsi Pangan (Persen) Per Kabupaten_kota, *.csv"
+    paths = sorted(glob.glob(os.path.join(folder, pattern)))
+    if not paths:
+        sys.exit(f"No files match {pattern} in {folder}")
+    frames = []
+    for path in paths:
+        df = read_bps_csv(path)
+        df["year"] = int(re.search(r"(\d{4})\.csv$", path).group(1))
+        frames.append(df)
+    df = pd.concat(frames, ignore_index=True)
+    df["indicator"] = "food_pou"
+    df["source"] = "BPS"
+    return df
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--poverty-dir", required=True, help="folder with the BPS P0, P1 and P2 tables")
+    parser.add_argument("--pou-dir", required=True, help="folder with the BPS prevalence of undernourishment tables")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -130,7 +153,7 @@ def main():
     if len(lookup) != N_DISTRICTS:
         sys.exit("district_bahasa in gdp/gdp.csv is not unique after normalising")
 
-    df = poverty(args.poverty_dir)
+    df = pd.concat([poverty(args.poverty_dir), undernourishment(args.pou_dir)], ignore_index=True)
     df["districtID"] = df["name"].map(key).map(lookup)
     unmatched = sorted(df.loc[df["districtID"].isna(), "name"].unique())
     if unmatched:
@@ -158,6 +181,9 @@ def main():
     unknown = set(df["indicator"]) - set(meta["indicator"])
     if unknown:
         sys.exit(f"Indicators missing from sdgs/indicators.csv: {sorted(unknown)}")
+    percent = df["indicator"].isin(meta.loc[meta["unit"] == "percent", "indicator"])
+    if (percent & ~df["value"].between(0, 100) & df["value"].notna()).any():
+        sys.exit("Some percent values are outside 0-100: check the source tables")
 
     out = ids.merge(df.drop(columns="name"), on="districtID", how="right")[OUT_COLUMNS]
     out = out.sort_values(["districtID", "year", "indicator"])
