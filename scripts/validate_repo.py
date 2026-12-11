@@ -13,6 +13,10 @@ Checks:
      district and numeric indicator columns; panel files (with a year or
      month_year column) have one row per district and period. Each file is
      at most 25 MB (DATA_POLICY.md); larger files belong on Zenodo.
+     Long files (with an `indicator` column, e.g. sdgs/sdgs.csv) have one row
+     per district, period and indicator.
+  1b. SDGs: every indicator in sdgs/sdgs.csv is listed once in
+     sdgs/indicators.csv, values are numbers, and a missing value carries a flag.
   2. Map files: the expected files exist, every file has the standard English
      schema, integer IDs, names that match the CSVs, valid 2D geometries in
      EPSG:4326, and clean Shapefile zips.
@@ -61,6 +65,9 @@ MAP_FILES = {
 CSV_ID_COLUMNS = MAP_SCHEMA + ["district_bahasa", "province_bahasa", "island_bahasa", "districtID_old", "nameID"]
 ID_COLUMNS = ["districtID", "provinceID", "islandID"]
 PANEL_TIME_COLUMNS = ["year", "month_year"]   # a CSV with one of these is a panel (long) file
+INDICATOR_COLUMN = "indicator"                  # a panel with this column holds several indicators (long format)
+METADATA_CSVS = {os.path.join("sdgs", "indicators.csv")}   # metadata, not district data
+SDGS_FLAGS = {"not_in_source", "implausible_removed", "preliminary", "estimate"}
 NAME_COLUMNS = ["district", "province", "island"]
 
 failures = []
@@ -78,7 +85,8 @@ def check(ok, message):
 def data_csvs():
     skip = {"maps", "images", "notebooks", "scripts", ".github"}
     paths = glob.glob(os.path.join(ROOT, "*", "*.csv")) + glob.glob(os.path.join(ROOT, "*", "*.csv.gz"))
-    return sorted(p for p in paths if os.path.relpath(p, ROOT).split(os.sep)[0] not in skip)
+    return sorted(p for p in paths if os.path.relpath(p, ROOT).split(os.sep)[0] not in skip
+                  and os.path.relpath(p, ROOT) not in METADATA_CSVS)
 
 
 def is_text(series):
@@ -109,8 +117,9 @@ def check_csvs():
         values = df.columns[len(CSV_ID_COLUMNS):]
         time = [c for c in PANEL_TIME_COLUMNS if c in values]
         if time:
-            dup = df.duplicated(["districtID", time[0]]).sum()
-            check(not dup, f"{name}: {dup} duplicate (districtID, {time[0]}) rows")
+            keys = ["districtID", time[0]] + ([INDICATOR_COLUMN] if INDICATOR_COLUMN in values else [])
+            dup = df.duplicated(keys).sum()
+            check(not dup, f"{name}: {dup} duplicate ({', '.join(keys)}) rows")
             text = [c for c in values if is_text(df[c]) and c != time[0]
                     and df[c].dropna().astype(str).str.fullmatch(r"-?[\d.,]+(?:[eE][-+]?\d+)?").all()]
             check(not text, f"{name}: numbers stored as text: {text[:5]}")
@@ -135,6 +144,33 @@ def check_csvs():
             vals = df[col].dropna().astype(str)
             stray = vals[vals != vals.str.strip()].unique().tolist()
             check(not stray, f"{name}: stray spaces in {col}: {stray[:3]}")
+
+
+def check_sdgs():
+    meta_path = os.path.join(ROOT, "sdgs", "indicators.csv")
+    data_path = os.path.join(ROOT, "sdgs", "sdgs.csv")
+    if not os.path.exists(data_path):
+        return
+    if not check(os.path.exists(meta_path), "sdgs/indicators.csv is missing"):
+        return
+    meta = pd.read_csv(meta_path)
+    needed = ["indicator", "goal", "target", "sdg_indicator", "name_en", "name_id", "unit", "direction", "source"]
+    missing = [c for c in needed if c not in meta.columns]
+    if not check(not missing, f"sdgs/indicators.csv: missing columns {missing}"):
+        return
+    check(meta["indicator"].is_unique, "sdgs/indicators.csv: duplicate indicator codes")
+    check(meta["goal"].between(1, 17).all(), "sdgs/indicators.csv: goal outside 1-17")
+    bad = sorted(set(meta["direction"]) - {"higher_better", "lower_better", "neutral"})
+    check(not bad, f"sdgs/indicators.csv: unknown direction values {bad}")
+
+    data = pd.read_csv(data_path, keep_default_na=False, na_values=[""])
+    unlisted = sorted(set(data["indicator"]) - set(meta["indicator"]))
+    check(not unlisted, f"sdgs/sdgs.csv: indicators not in sdgs/indicators.csv: {unlisted}")
+    check(pd.api.types.is_numeric_dtype(data["value"]), "sdgs/sdgs.csv: value column is not numeric")
+    flags = set(data["flag"].dropna())
+    check(flags <= SDGS_FLAGS, f"sdgs/sdgs.csv: unknown flags {sorted(flags - SDGS_FLAGS)}")
+    unflagged = (data["value"].isna() & data["flag"].isna()).sum()
+    check(not unflagged, f"sdgs/sdgs.csv: {unflagged} missing values without a flag")
 
 
 # 2. Map files -----------------------------------------------------------------
@@ -236,7 +272,7 @@ def check_notebooks():
 
 
 def main():
-    for name, fn in [("data CSVs", check_csvs), ("map files", check_maps),
+    for name, fn in [("data CSVs", check_csvs), ("SDGs", check_sdgs), ("map files", check_maps),
                      ("website", check_website), ("notebooks", check_notebooks)]:
         before = len(failures)
         fn()
