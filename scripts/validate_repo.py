@@ -17,7 +17,8 @@ Checks:
      per district, period and indicator.
   1b. SDGs: every indicator in sdgs/sdgs.csv is listed once in
      sdgs/indicators.csv, values are numbers, and a missing value carries a flag.
-     Wide copies (sdgs/<indicator>.csv) hold exactly the values of the long file.
+     Wide copies (sdgs/<goal folder>/<indicator>.csv) hold exactly the values
+     of the long file, and every wide SDGs file belongs to a listed indicator.
   2. Map files: the expected files exist, every file has the standard English
      schema, integer IDs, names that match the CSVs, valid 2D geometries in
      EPSG:4326, and clean Shapefile zips.
@@ -86,6 +87,7 @@ def check(ok, message):
 def data_csvs():
     skip = {"maps", "images", "notebooks", "scripts", ".github"}
     paths = glob.glob(os.path.join(ROOT, "*", "*.csv")) + glob.glob(os.path.join(ROOT, "*", "*.csv.gz"))
+    paths += glob.glob(os.path.join(ROOT, "sdgs", "goal*", "*.csv"))     # SDGs: one folder per goal
     return sorted(p for p in paths if os.path.relpath(p, ROOT).split(os.sep)[0] not in skip
                   and os.path.relpath(p, ROOT) not in METADATA_CSVS)
 
@@ -176,16 +178,22 @@ def check_sdgs():
     if "short_code" in meta.columns:
         check(meta["short_code"].is_unique, "sdgs/indicators.csv: duplicate short_code")
         short = dict(zip(meta["indicator"], meta["short_code"]))
+        wide_files = {os.path.basename(p)[:-4]: p for p in glob.glob(os.path.join(ROOT, "sdgs", "goal*", "*.csv"))}
+        stray = sorted(set(wide_files) - set(meta["indicator"]))
+        check(not stray, f"sdgs/: wide files without an indicator in sdgs/indicators.csv: {stray}")
         for indicator, part in data.groupby("indicator"):
-            path = os.path.join(ROOT, "sdgs", f"{indicator}.csv")
-            if indicator not in short or not os.path.exists(path):
+            path = wide_files.get(indicator)
+            if indicator not in short or path is None:
                 continue
+            goal = int(meta.loc[meta["indicator"] == indicator, "goal"].iloc[0])
+            check(os.path.basename(os.path.dirname(path)).startswith(f"goal{goal:02d}_"),
+                  f"{os.path.relpath(path, ROOT)}: indicator of goal {goal} is in the wrong goal folder")
             expected = part.pivot(index="districtID", columns="year", values="value")
             expected.columns = [f"{short[indicator]}_{year}" for year in expected.columns]
             wide = pd.read_csv(path).set_index("districtID")
             same = (list(wide.columns[len(CSV_ID_COLUMNS) - 1:]) == list(expected.columns)
                     and wide[expected.columns].reindex(expected.index).equals(expected))
-            check(same, f"sdgs/{indicator}.csv: values differ from sdgs/sdgs.csv (rebuild with scripts/sdgs/build_sdgs.py)")
+            check(same, f"{os.path.relpath(path, ROOT)}: values differ from sdgs/sdgs.csv (rebuild with scripts/sdgs/build_sdgs.py)")
 
 
 # 2. Map files -----------------------------------------------------------------

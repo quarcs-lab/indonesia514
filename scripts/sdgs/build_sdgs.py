@@ -19,8 +19,10 @@ district-year appears twice, or if a value breaks P2 <= P1 <= P0.
 Output:
   sdgs/sdgs.csv            long: standard identifier columns, then year,
                            indicator, value, source, flag (the main file)
-  sdgs/<indicator>.csv     wide, one file per indicator: identifier columns,
-                           then <short_code>_<year> (e.g. p0_2004 ... p0_2026)
+  sdgs/<goal folder>/<indicator>.csv
+                           wide, one file per indicator in the folder of its
+                           goal (GOAL_FOLDERS): identifier columns, then
+                           <short_code>_<year> (e.g. p0_2004 ... p0_2026)
 Every indicator must be listed in sdgs/indicators.csv.
 """
 
@@ -45,6 +47,15 @@ NAME_ALIASES = {"pontianak": "mempawah", "mahakamhulu": "mahakamulu"}
 # (districtID, year, indicator): reason
 IMPLAUSIBLE = {
     (9202, 2004, "poverty_p1"): "Sorong 2004: P1 = 117.7 in the BPS table, above P0 = 53.7; P1 cannot exceed P0",
+}
+
+# One folder per goal inside sdgs/, named like the raw-data folders.
+GOAL_FOLDERS = {
+    1: "goal01_no_poverty", 2: "goal02_zero_hunger", 3: "goal03_health", 4: "goal04_education",
+    5: "goal05_gender", 6: "goal06_water_sanitation", 7: "goal07_energy", 8: "goal08_work_growth",
+    9: "goal09_industry", 10: "goal10_inequality", 11: "goal11_cities", 12: "goal12_consumption",
+    13: "goal13_climate", 14: "goal14_life_below_water", 15: "goal15_life_on_land",
+    16: "goal16_institutions", 17: "goal17_partnerships",
 }
 
 FLAG_MISSING = "not_in_source"   # no value in the BPS table (mostly districts not yet formed)
@@ -157,11 +168,14 @@ def main():
 
     # Wide copies, one file per indicator, generated from the long file.
     short = dict(zip(meta["indicator"], meta["short_code"]))
+    goal = dict(zip(meta["indicator"], meta["goal"]))
     for indicator, part in out.groupby("indicator"):
         wide = part.pivot(index="districtID", columns="year", values="value")
         wide.columns = [f"{short[indicator]}_{year}" for year in wide.columns]
         wide = ids.merge(wide.reset_index(), on="districtID", how="left")
-        path = os.path.join("sdgs", f"{indicator}.csv")
+        folder = os.path.join("sdgs", GOAL_FOLDERS[goal[indicator]])
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, f"{indicator}.csv")
         wide.to_csv(path, index=False, lineterminator="\n")
         print(f"{path}: {len(wide)} rows, {wide.shape[1] - len(ID_COLUMNS)} year columns")
 
