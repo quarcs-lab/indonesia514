@@ -7,7 +7,8 @@ District-level indicators for the 17 Sustainable Development Goals (*Tujuan Pemb
 | File | Content | Stored |
 | --- | --- | --- |
 | `sdgs.csv` | All indicators in **long format**: one row per district, year and indicator (35,466 rows: 514 districts × 23 years × 3 indicators) | GitHub |
-| `indicators.csv` | One row per indicator: code, goal, target, SDG code, English and Indonesian names, unit, direction, source and source URL, years | GitHub |
+| `indicators.csv` | One row per indicator: code, short code, goal, target, SDG code, English and Indonesian names, unit, direction, source and source URL, years | GitHub |
+| `poverty_p0.csv`, `poverty_p1.csv`, `poverty_p2.csv` | The same values in **wide format**, one file per indicator: 514 rows, one column per year (`p0_2004` … `p0_2026`), like `gdp/gdp.csv`. Generated from `sdgs.csv`; no flags | GitHub |
 
 ### Columns of `sdgs.csv`
 
@@ -20,6 +21,8 @@ The file starts with the standard identifier columns (`districtID` … `nameID`,
 | `value` | The value, in the unit given in `indicators.csv`. Empty when there is no value |
 | `source` | Short name of the source (`BPS`) |
 | `flag` | Empty for a normal value. `not_in_source`: the source table has no value (mostly districts not yet formed). `implausible_removed`: the source value is impossible and was removed (see *Known issues*). `preliminary` and `estimate` are reserved for later indicators |
+
+**Which file to use.** `sdgs.csv` is the main file: all indicators in one table, with flags, and the source for the GeoExplorer. The wide files are copies for spreadsheets and for merging with the other wide files in this repository. Both are written by the same script, and the validator checks that they hold the same values.
 
 ## Indicators
 
@@ -54,7 +57,7 @@ All three are lower-is-better. They are the Foster–Greer–Thorbecke measures 
 1. Reads P0 2004–2022 from the combined table and P0 2023–2026, P1 and P2 from the yearly tables; drops province rows and the notes under each table.
 2. Matches districts by name, because the BPS tables have no codes: names are compared with `district_bahasa` in `gdp/gdp.csv` after removing case, spaces and punctuation. Old names in the 2004–2022 table are mapped: *Pontianak* → Mempawah (6104), *Mahakam Hulu* → Mahakam Ulu, *Karang Asem* → Karangasem, *Nduga \** → Nduga. All 514 districts match in every table.
 3. Stops if a district appears twice in a year or if any row breaks P2 ≤ P1 ≤ P0.
-4. Writes the long file with flags for missing and removed values. Values are otherwise unchanged.
+4. Writes the long file with flags for missing and removed values, then one wide file per indicator. Values are otherwise unchanged.
 
 ## Known issues
 
@@ -79,4 +82,8 @@ p = (sdgs[sdgs["year"] == 2025]
 # Next to GDP per capita (wide file: one column per year)
 gdp_pc = pd.read_csv(f"{URL}/gdp/gdp_pc.csv")[["districtID", "grdp_pc_2024"]]
 df = p.merge(gdp_pc, on="districtID")
+
+# Or the wide file of one indicator: one row per district, one column per year
+p0 = pd.read_csv(f"{URL}/sdgs/poverty_p0.csv")
+p0[["districtID", "district", "p0_2004", "p0_2026"]].head()
 ```
