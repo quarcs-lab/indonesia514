@@ -10,7 +10,7 @@ An interactive atlas of the SDGs indicators in [`sdgs/`](../../sdgs/README.md) f
 * **SDG index** (provisional): the mean of the goal scores, for the years in which every goal in the atlas has data (now 2017–2025, Goals 1 and 2).
 * **Goal score**: the mean of the 0–100 scores of the goal's indicators.
 * **Indicators**: each one as its value (quantile map in the goal colour) or as a 0–100 score.
-* **Controls**: year slider, province filter, district search, legend classes that filter the map, and CSV downloads of the current view or of all values and scores. The state is kept in the URL (e.g. `index.html#g=1&k=poverty_p0&y=2026&d=9403&lang=en`), so a view can be shared as a link.
+* **Controls**: year slider, province filter, district search, and legend classes that filter the map. The data are in [`sdgs/`](../../sdgs/README.md). The state is kept in the URL (e.g. `index.html#g=1&k=poverty_p0&y=2026&d=9403&lang=en`), so a view can be shared as a link.
 
 ## Scores
 

@@ -201,7 +201,6 @@ td .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-righ
 .tbl-tools input{height:34px;border:1px solid var(--line-2);border-radius:8px;padding:0 10px;background:var(--card);width:220px;max-width:100%}
 .more{margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
 .btn{height:34px;border:1px solid var(--line-2);background:var(--card);border-radius:8px;padding:0 12px;cursor:pointer;font-size:13px}
-.btn.gold{background:var(--gold);border-color:var(--gold);color:#1C2945;font-weight:700}
 .btn:hover{filter:brightness(.97)}
 
 /* coverage */
@@ -321,10 +320,6 @@ footer a{color:#fff}
   <section class="block card">
     <h2 data-t="aboutTitle"></h2>
     <div class="notes" id="notes"></div>
-    <div class="more" style="margin-top:16px">
-      <button class="btn gold" id="dlView" type="button" data-t="dlView"></button>
-      <button class="btn" id="dlAll" type="button" data-t="dlAll"></button>
-    </div>
   </section>
 </main>
 
@@ -369,7 +364,7 @@ const T = {
     filterPh:"Saring nama…",showAll:"Tampilkan semua",showLess:"Tampilkan 25 teratas",rows:"baris",
     cProv:"Provinsi",cN:"n",cMed:"Median",cName:"Kab/Kota",cChg:"Δ",cRank:"#",
     coverTitle:"Cakupan data per goal",coverSub:"Indikator yang sudah ada di atlas ini, dengan tahunnya. Klik goal untuk membukanya.",
-    prepared:"Disusun oleh Rusli Abdulah",aboutTitle:"Catatan, sumber, dan unduhan",dlView:"Unduh CSV (tampilan ini)",dlAll:"Unduh CSV (semua data)",built:"Dibangun",
+    prepared:"Disusun oleh Rusli Abdulah",aboutTitle:"Catatan dan sumber",built:"Dibangun",
     goalScore:n=>`Skor Goal ${n}`,goalScoreLong:(n,nm)=>`Skor Goal ${n}: ${nm} (0–100)`,
     indexLong:"Indeks Tujuan Pembangunan Berkelanjutan kabupaten/kota (0–100, sementara)",scoreOf:s=>`${s} · skor`,
     descIndex:(a,y)=>`Rata-rata skor ${a} goal yang sudah ada datanya, ${y}.`,
@@ -396,7 +391,7 @@ const T = {
     filterPh:"Filter by name…",showAll:"Show all",showLess:"Show top 25",rows:"rows",
     cProv:"Province",cN:"n",cMed:"Median",cName:"District",cChg:"Δ",cRank:"#",
     coverTitle:"Data coverage by goal",coverSub:"Indicators already in this atlas, with their years. Click a goal to open it.",
-    prepared:"Prepared by Rusli Abdulah",aboutTitle:"Notes, sources and downloads",dlView:"Download CSV (this view)",dlAll:"Download CSV (all data)",built:"Built",
+    prepared:"Prepared by Rusli Abdulah",aboutTitle:"Notes and sources",built:"Built",
     goalScore:n=>`Goal ${n} score`,goalScoreLong:(n,nm)=>`Goal ${n} score: ${nm} (0–100)`,
     indexLong:"SDG Index: Indonesia District Level (0–100, provisional)",scoreOf:s=>`${s} · score`,
     descIndex:(a,y)=>`Mean of the scores of the ${a} goals with data, ${y}.`,
@@ -741,20 +736,6 @@ function setProv(p){ st.prov=p; st.cls=null; document.getElementById("provSel").
 function select(i,zoomIn){ st.sel=i; const f=featByI.get(i); if(zoomIn&&f) zoomTo([f]); renderAll(false);
   if(zoomIn&&window.innerWidth<980) document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"center"}); }
 function writeHash(){ try{ const p=new URLSearchParams({g:st.goal,k:st.key,y:st.year,lang:st.lang}); if(st.mode==="score") p.set("m","score"); if(st.sel!=null) p.set("d",IDS[st.sel]); history.replaceState(null,"","#"+p.toString()); }catch(e){} }
-
-/* ---------- downloads ---------- */
-function csvEsc(v){ v=v==null?"":String(v); return /[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v; }
-function download(name,text){ const b=new Blob(["﻿"+text],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); }
-const head0=["districtID","district","district_bahasa","province","province_bahasa"];
-const idCols=i=>[IDS[i],D.districts.en[i],D.districts.id[i],D.districts.provEn[i],D.districts.provId[i]];
-document.getElementById("dlView").onclick=()=>{ const col=M.key+(M.kind==="ind"&&st.mode==="score"?"_score":"");
-  const lines=[[...head0,"year",col].join(",")]; ALL.filter(inFilter).forEach(i=>lines.push([...idCols(i),st.year,val(i)].map(csvEsc).join(",")));
-  download(`${col}_${st.year}${st.prov==="all"?"":"_"+st.prov.replace(/\s+/g,"-")}.csv`,lines.join("\n")); };
-document.getElementById("dlAll").onclick=()=>{ const lines=[[...head0,"year","measure","value"].join(",")];
-  const add=(name,m)=>m.years.forEach(y=>ALL.forEach(i=>{ const v=val(i,y,m); if(v!=null) lines.push([...idCols(i),y,name,v].map(csvEsc).join(",")); }));
-  IND.forEach(ind=>{ add(ind.key,measure(ind.key,"value")); add(ind.key+"_score",measure(ind.key,"score")); });
-  AVAIL.forEach(n=>add("goal"+n+"_score",measure("goal"+n))); add("sdg_index",measure("index"));
-  download("indonesia514_sdg_atlas_all.csv",lines.join("\n")); };
 
 /* ---------- render ---------- */
 function renderTexts(){
