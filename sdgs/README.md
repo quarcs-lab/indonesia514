@@ -24,15 +24,16 @@ sdgs/
 | 5 Gender equality | [`goal05_gender/`](goal05_gender/README.md) | Ratio of female to male mean years of schooling (supporting) | 2010–2025, without 2016 |
 | 8 Decent work and economic growth | [`goal08_work_growth/`](goal08_work_growth/README.md) | Growth of real GRDP per capita (SDG 8.1.1) | 2021–2025 |
 | 9 Industry, innovation and infrastructure | [`goal09_industry/`](goal09_industry/README.md) | Rural Access Index (SDG 9.1.1); manufacturing share of GRDP (SDG 9.2.1) | 2014, 2018–2020; 2015–2025 |
+| 10 Reduced inequalities | [`goal10_inequality/`](goal10_inequality/README.md) | Gini ratio of expenditure per capita, from the BPS provincial offices (supporting; no values for Aceh and Gorontalo) | 2010–2026 |
 | 11 Sustainable cities and communities | [`goal11_cities/`](goal11_cities/README.md) | Annual mean PM2.5, district area mean (proxy for SDG 11.6.2) | 1998–2024 |
 
-Goal folders follow the names `goal06_water_sanitation`, `goal07_energy`, `goal10_inequality`, `goal12_consumption`, `goal13_climate`, `goal14_life_below_water`, `goal15_life_on_land`, `goal16_institutions`, `goal17_partnerships`. A folder is created when its first indicator is added.
+Goal folders follow the names `goal06_water_sanitation`, `goal07_energy`, `goal12_consumption`, `goal13_climate`, `goal14_life_below_water`, `goal15_life_on_land`, `goal16_institutions`, `goal17_partnerships`. A folder is created when its first indicator is added.
 
 ## Files
 
 | File | Content |
 | --- | --- |
-| `sdgs.csv` | All indicators in **long format**: one row per district, year and indicator (now 93,548 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 7 years of life expectancy, 17 years each of mean and expected schooling, 16 years of the female/male schooling ratio, 5 years of GRDP per capita growth, 4 years of the Rural Access Index, 11 years of manufacturing share and 27 years of PM2.5). Each indicator covers only the years its source publishes |
+| `sdgs.csv` | All indicators in **long format**: one row per district, year and indicator (now 102,286 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 7 years of life expectancy, 17 years each of mean and expected schooling, 16 years of the female/male schooling ratio, 5 years of GRDP per capita growth, 4 years of the Rural Access Index, 11 years of manufacturing share, 17 years of the Gini ratio and 27 years of PM2.5). Each indicator covers only the years its source publishes |
 | `indicators.csv` | One row per indicator: code, short code, goal, target, SDG code, English and Indonesian names, unit, direction, source and source URL, years |
 | `goalNN_*/<indicator>.csv` | The same values in **wide format**, one file per indicator in the folder of its goal: 514 rows, one column per year (`<short_code>_<year>`, e.g. `p0_2004`), like `gdp/gdp.csv`. Generated from `sdgs.csv`; no flags |
 

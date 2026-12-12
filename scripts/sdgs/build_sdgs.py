@@ -4,7 +4,8 @@ Run from the repository root:
 
     python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR \
         --pdrb-sector-file RAW_PDRB_SECTOR_FILE --rai-file RAW_RAI_FILE \
-        --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE --ipm-file RAW_IPM_FILE
+        --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE --ipm-file RAW_IPM_FILE \
+        --gini-file RAW_GINI_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -31,6 +32,11 @@ SP2020 Long Form (var 2206), mean years of schooling (var 415), expected years o
 (var 417) and mean years of schooling by sex (var 459). The 26 Papua districts of the 2022
 split are also listed under their old codes (level "kabkota_kode_lama"), the only codes
 with values before 2022. See ipm_components().
+
+RAW_GINI_FILE (Goal 10): gini_kabkota_bpsprov_api.csv, the Gini ratio of districts from
+the tables of the BPS provincial offices (one table per province domain, BPS Web API),
+written by BPS_API_Scrapper/script/fetch_gini_kabkota.py. Districts are listed by name
+only and matched within their province; see gini_ratio().
 
 RAW_PDRB_SECTOR_FILE (Goal 9): pdrb_kabkota_sektor_adhk.csv, BPS GRDP by district,
 year and category A-U at constant 2010 prices, with the old BPS district code in
@@ -113,6 +119,33 @@ IPM_VARS = {
 }
 RLS_BY_SEX_VAR = 459
 RLS_RATIO_SOURCE = "BPS WebAPI var 459 (RLS by sex), female / male"
+
+# Goal 10: Gini ratio from the BPS provincial tables, see gini_ratio().
+GINI_YEARS = range(2010, 2027)
+# (province domain, var_id) used. Left out: 1600 var 875 (same Gini as var 623, plus expenditure
+# shares; differs only by rounding) and 6400 var 41 (East Kalimantan 1996-2014: impossible values
+# such as Bontang 2006 = 26.0 and Samarinda 2011 = 0.076).
+GINI_TABLES = {
+    ("1200", 467), ("1300", 83), ("1400", 387), ("1500", 51), ("1600", 623), ("1700", 268), ("1800", 632),
+    ("1900", 1174), ("2100", 35), ("3100", 884), ("3200", 951), ("3300", 58), ("3400", 333), ("3500", 488),
+    ("3600", 425), ("5100", 41), ("5200", 426), ("5300", 1815), ("6100", 41), ("6200", 371), ("6300", 152),
+    ("6400", 549), ("6500", 495), ("7100", 280), ("7200", 52), ("7300", 1743), ("7400", 467), ("7600", 166),
+    ("8100", 119), ("8200", 142), ("9100", 171), ("9100", 375), ("9400", 50),
+}
+# Province domains that cover provinces split later: the West Papua office (9100) also publishes
+# Southwest Papua; the Papua office (9400) published the districts of South, Central and
+# Highland Papua until 2023.
+GINI_DOMAIN_PROVINCES = {"9100": [91, 92], "9400": [94, 95, 96, 97]}
+GINI_CATEGORIES = {"", "Tidak ada", "Tahun", "Gini Ratio", "Gini Rasio"}  # turvar labels holding the Gini
+# Short or old names in the provincial tables: (domain, key) -> districtID.
+GINI_ALIASES = {
+    ("1200", "toba"): 1206, ("1200", "labuanbatuutara"): 1223, ("1300", "kepmentawai"): 1301,
+    ("1500", "tanjabtimur"): 1506, ("1500", "tanjabbarat"): 1507, ("1600", "pali"): 1612,
+    ("3100", "kepseribu"): 3101, ("6400", "pasir"): 6401, ("7100", "kepulauansitaro"): 7108,
+    ("7300", "kepselayar"): 7301, ("7300", "pangkep"): 7309, ("7300", "sidrap"): 7314,
+    ("7600", "pasangkayu"): 7605, ("8100", "kepulauantanimbar"): 8101,
+}
+GINI_SOURCE = "BPS provincial offices, BPS WebAPI (Gini ratio by district)"
 
 # Goal 9: Rural Access Index (Table A1 of Wahyuni et al. 2022), see rural_access().
 RAI_YEARS = [2014, 2018, 2019, 2020]
@@ -369,6 +402,78 @@ def ipm_components(path):
     return pd.concat(frames, ignore_index=True)
 
 
+def gini_key(label):
+    """Name key of a district label in the provincial Gini tables, and whether it names a city.
+
+    Labels come as 'Kab. Jembrana', 'Kabupaten Bogor', '3301 Kabupaten Cilacap',
+    '7601 - Kabupaten Majene', 'Kota Bandung', 'TANAH LAUT' and so on.
+    """
+    s = re.sub(r"^\d+\s*(-\s*)?", "", str(label).lower().strip())
+    city = bool(re.match(r"^(kota|kotamadya)\b", s))
+    s = re.sub(r"^(kotamadya|kota|kabupaten|kab\.?|provinsi|prov\.?)\s*", "", s)
+    s = re.sub(r"\badm(inistrasi)?\.?(?=\s|$)", "", s)
+    return re.sub(r"[^a-z]", "", s), city
+
+
+def gini_ratio(path):
+    """Gini ratio of household expenditure per capita (Goal 10, supporting target 10.1).
+
+    BPS publishes no district Gini in its national tables; each provincial office publishes
+    one for its districts (GINI_TABLES). Not covered: Aceh and Gorontalo (no district table
+    in the API), and South, Central and Highland Papua after 2023.
+
+    * District names are matched within the province(s) of the table's domain, with
+      GINI_ALIASES for short or old names; a label that matches no district must be the
+      province row, else the script stops.
+    * Two tables (Riau Islands, West Sulawesi) give March and September values: March is
+      used, as in the other tables (Susenas March).
+    * A district-year found in two tables must have the same value (within 0.001).
+    * Values must lie between 0 and 1.
+    """
+    raw = pd.read_csv(path, dtype={"domain_prov": str})
+    raw = raw[[(d, v) in GINI_TABLES for d, v in zip(raw["domain_prov"], raw["var_id"])]]
+    missing_tables = GINI_TABLES - set(zip(raw["domain_prov"], raw["var_id"]))
+    if missing_tables:
+        sys.exit(f"{path}: tables missing: {sorted(missing_tables)}")
+    raw = raw[raw["turvar_label"].fillna("").isin(GINI_CATEGORIES) & (raw["turtahun_label"] != "September")]
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID", "district_bahasa", "provinceID", "province_bahasa"])
+    lookup = {}
+    for did, name, prov in zip(ids["districtID"], ids["district_bahasa"], ids["provinceID"]):
+        k, city = gini_key(name)
+        lookup.setdefault((prov, k), []).append((did, city))
+    provinces = {gini_key(p)[0] for p in ids["province_bahasa"]} | {"diyogyakarta", "dkijakarta"}
+    matched, unmatched = {}, []
+    for dom, label in raw[["domain_prov", "vervar_label"]].drop_duplicates().itertuples(index=False):
+        k, city = gini_key(label)
+        if (dom, k) in GINI_ALIASES:
+            matched[(dom, label)] = GINI_ALIASES[(dom, k)]
+            continue
+        cands = [c for p in GINI_DOMAIN_PROVINCES.get(dom, [int(dom[:2])]) for c in lookup.get((p, k), [])]
+        if len(cands) > 1:  # a regency and a city of the same name
+            cands = [c for c in cands if c[1] == city]
+        if len(cands) == 1:
+            matched[(dom, label)] = cands[0][0]
+        elif not any(k.startswith(p) for p in provinces):
+            unmatched.append((dom, label))
+    if unmatched:
+        sys.exit(f"{path}: labels that match no district (add them to GINI_ALIASES): {unmatched}")
+    raw = raw.assign(districtID=[matched.get((d, l)) for d, l in zip(raw["domain_prov"], raw["vervar_label"])])
+    raw = raw.dropna(subset=["districtID", "value"])
+    raw = raw[raw["year"].isin(GINI_YEARS)].astype({"districtID": int})
+    if raw.duplicated(["domain_prov", "var_id", "districtID", "year", "turtahun_label"]).any():
+        sys.exit(f"{path}: a district appears twice in one table")
+    raw = raw.assign(march=raw["turtahun_label"] == "Maret").sort_values("march", ascending=False)
+    raw = raw.drop_duplicates(["domain_prov", "var_id", "districtID", "year"])  # March before annual
+    spread = raw.groupby(["districtID", "year"])["value"].agg(lambda v: v.max() - v.min())
+    if (spread > 0.001 + 1e-9).any():
+        sys.exit(f"{path}: tables disagree for {list(spread[spread > 0.001 + 1e-9].index)}")
+    raw = raw.drop_duplicates(["districtID", "year"])
+    if not raw["value"].between(0, 1).all():
+        sys.exit(f"{path}: Gini values outside 0-1")
+    wide = raw.pivot(index="districtID", columns="year", values="value")
+    return long_by_id(wide.reindex(index=ids["districtID"], columns=GINI_YEARS), "gini_ratio", GINI_SOURCE)
+
+
 def pm25():
     """Annual mean PM2.5 (micrograms per m3), area mean over each district, from pm25/pm25_annual.csv.gz."""
     raw = pd.read_csv("pm25/pm25_annual.csv.gz", usecols=["districtID", "year", "pm25_mean", "complete_year"])
@@ -392,6 +497,8 @@ def main():
                         help="Rural Access Index, Table A1 of Wahyuni et al. 2022 (rai_wahyuni2022_tableA1.csv)")
     parser.add_argument("--ipm-file", required=True,
                         help="BPS IPM and its components, Web API (ipm_komponen_kabkota_api.csv)")
+    parser.add_argument("--gini-file", required=True,
+                        help="Gini ratio by district, BPS provincial tables (gini_kabkota_bpsprov_api.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -407,8 +514,9 @@ def main():
         sys.exit(f"Names that match no districtID: {unmatched} (add them to NAME_ALIASES)")
     named["districtID"] = named["districtID"].astype(int)
     named["flag"] = ""
-    # Tables that already carry a district code (Goals 3, 4, 5, 8, 9 and 11).
-    coded = [ipm_components(args.ipm_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
+    # Tables that already carry a district code (Goals 3, 4, 5, 8, 9 and 11), or matched
+    # within their province (Goal 10).
+    coded = [ipm_components(args.ipm_file), gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
              rural_access(args.rai_file), pm25()]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
