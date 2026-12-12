@@ -64,6 +64,7 @@ SHORT = {
     "poverty_p1": ("Poverty gap P1", "Kedalaman kemiskinan P1"),
     "poverty_p2": ("Poverty severity P2", "Keparahan kemiskinan P2"),
     "food_pou": ("Undernourishment (PoU)", "Ketidakcukupan pangan (PoU)"),
+    "gdp_pc_growth": ("GRDP per capita growth", "Pertumbuhan PDRB per kapita"),
     "rural_access": ("Rural access (RAI)", "Akses perdesaan (RAI)"),
     "manufacturing_share": ("Manufacturing share", "Porsi industri pengolahan"),
     "air_pm25": ("PM2.5 concentration", "Konsentrasi PM2.5"),
@@ -72,6 +73,8 @@ SHORT = {
 # their years are too sparse: in the years they exist they would shift the goal score.
 NOT_IN_INDEX = {
     "rural_access": ("only 2014 and 2018-2020", "hanya 2014 dan 2018-2020"),
+    "gdp_pc_growth": ("only 2021-2025: in the index it would cut the index to 2021-2024",
+                      "hanya 2021-2025: di indeks, indeks tinggal 2021-2024"),
 }
 UNIT = {"percent": ("%", "%"), "percent_change": ("%", "%"), "index": ("index", "indeks"),
         "ug/m3": ("µg/m³", "µg/m³")}
