@@ -18,7 +18,8 @@ Scores (0-100), following the SDSN SDG Index and the SDG Atlas of Bolivia:
     district performance. The bounds are the 2.5th and 97.5th percentiles of
     all district-years of that indicator, so scores are comparable over time
     and a few extreme values do not set the scale. Values beyond the bounds
-    are capped at 0 or 100.
+    are capped at 0 or 100. An indicator in BEST_FIXED has a fixed best value
+    instead of the upper percentile (the gender parity ratio: 1 = parity).
   * A goal score is the mean of the scores of its indicators in that year,
     leaving out the indicators in NOT_IN_INDEX (shown, but not scored).
   * The SDG index is the mean of the goal scores, for the years in which every
@@ -64,6 +65,10 @@ SHORT = {
     "poverty_p1": ("Poverty gap P1", "Kedalaman kemiskinan P1"),
     "poverty_p2": ("Poverty severity P2", "Keparahan kemiskinan P2"),
     "food_pou": ("Undernourishment (PoU)", "Ketidakcukupan pangan (PoU)"),
+    "life_expectancy": ("Life expectancy", "Umur harapan hidup"),
+    "mean_schooling": ("Mean years of schooling", "Rata-rata lama sekolah"),
+    "expected_schooling": ("Expected years of schooling", "Harapan lama sekolah"),
+    "gender_schooling_ratio": ("Schooling ratio female/male", "Rasio lama sekolah P/L"),
     "gdp_pc_growth": ("GRDP per capita growth", "Pertumbuhan PDRB per kapita"),
     "rural_access": ("Rural access (RAI)", "Akses perdesaan (RAI)"),
     "manufacturing_share": ("Manufacturing share", "Porsi industri pengolahan"),
@@ -75,9 +80,14 @@ NOT_IN_INDEX = {
     "rural_access": ("only 2014 and 2018-2020", "hanya 2014 dan 2018-2020"),
     "gdp_pc_growth": ("only 2021-2025: in the index it would cut the index to 2021-2024",
                       "hanya 2021-2025: di indeks, indeks tinggal 2021-2024"),
+    "life_expectancy": ("only 2020-2026 (SP2020 Long Form): in the index it would cut the index to 2020-2024",
+                        "hanya 2020-2026 (Long Form SP2020): di indeks, indeks tinggal 2020-2024"),
 }
+# Indicators whose best value is fixed rather than the upper percentile: for the ratio of
+# female to male schooling, parity (1) is the best; a ratio above 1 also scores 100.
+BEST_FIXED = {"gender_schooling_ratio": 1.0}
 UNIT = {"percent": ("%", "%"), "percent_change": ("%", "%"), "index": ("index", "indeks"),
-        "ug/m3": ("µg/m³", "µg/m³")}
+        "ug/m3": ("µg/m³", "µg/m³"), "years": ("years", "tahun"), "ratio": ("ratio", "rasio")}
 
 
 def rnd(values, decimals):
@@ -104,6 +114,10 @@ def main():
         wide = wide.dropna(axis=1, how="all")  # a year without any value (e.g. a series break) is left out
         v = wide.to_numpy(dtype=float)
         lo, hi = np.nanpercentile(v, LOWER_PCT), np.nanpercentile(v, UPPER_PCT)
+        if m["indicator"] in BEST_FIXED:
+            if m["direction"] != "higher_better":
+                sys.exit(f"BEST_FIXED needs a higher_better indicator: {m['indicator']}")
+            hi = BEST_FIXED[m["indicator"]]
         if m["direction"] == "lower_better":
             best, worst = lo, hi
         else:
@@ -111,7 +125,7 @@ def main():
         s = np.clip(100 * (v - worst) / (best - worst), 0, 100)
         decimals = 2
         indicators.append({
-            "key": m["indicator"], "goal": int(m["goal"]), "target": str(m["target"]),
+            "key": m["indicator"], "goal": int(m["goal"]), "target": "" if pd.isna(m["target"]) else str(m["target"]),
             "sdg": "" if pd.isna(m["sdg_indicator"]) else str(m["sdg_indicator"]),
             "label": {"en": m["name_en"], "id": m["name_id"]},
             "short": {"en": SHORT[m["indicator"]][0], "id": SHORT[m["indicator"]][1]},
@@ -121,6 +135,7 @@ def main():
             "source": {"name": m["source"], "url": m["source_url"]},
             "years": [int(y) for y in wide.columns],
             "best": round(float(best), 2), "worst": round(float(worst), 2),
+            "bestFixed": m["indicator"] in BEST_FIXED,
             # Districts for which the indicator is not defined (flag not_applicable), by position.
             "inIndex": m["indicator"] not in NOT_IN_INDEX,
             "na": [order.index(d) for d in sorted(set(part.loc[part["flag"] == "not_applicable", "districtID"]))],
