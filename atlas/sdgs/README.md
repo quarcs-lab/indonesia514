@@ -1,4 +1,4 @@
-# SDG Atlas of Indonesia's Districts
+# SDGs Atlas of Indonesia's 514 Districts
 
 An interactive atlas of the SDGs indicators in [`sdgs/`](../../sdgs/README.md) for the 514 districts: maps, 0–100 scores, district profiles, province summaries and rankings, in Bahasa Indonesia and English, with a light and a dark theme.
 
