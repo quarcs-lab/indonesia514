@@ -225,6 +225,52 @@ footer .wrap{padding-top:18px;padding-bottom:22px;display:flex;justify-content:s
 footer a{color:#fff}
 .cite{font-family:var(--mono);font-size:12px;background:var(--bg2);border-radius:8px;padding:10px 12px;color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
 .mono{font-family:var(--mono)}
+
+/* tabs */
+.tabbar{display:flex;gap:4px;margin-top:18px;border-bottom:1px solid var(--line-2)}
+.tabbar button{border:0;background:none;padding:8px 14px;cursor:pointer;font-weight:500;font-size:14px;color:var(--ink-2);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabbar button:hover{color:var(--head)}
+.tabbar button[aria-selected="true"]{color:var(--head);border-bottom-color:var(--gold)}
+/* card header with download menu */
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cardhead>div:first-child{min-width:0}
+details.dl{position:relative;flex:none}
+details.dl summary{list-style:none;cursor:pointer;height:32px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:8px;padding:0 10px;font-size:12.5px;color:var(--ink-2);background:var(--card);white-space:nowrap;user-select:none}
+details.dl summary::-webkit-details-marker{display:none}
+details.dl summary:hover,details.dl[open] summary{border-color:var(--head);color:var(--head)}
+details.dl .menu{position:absolute;right:0;top:36px;z-index:30;background:var(--card);border:1px solid var(--line-2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.16);padding:4px;min-width:230px}
+details.dl .menu .mh{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);padding:6px 10px 4px}
+details.dl .menu button{display:flex;justify-content:space-between;gap:12px;width:100%;border:0;background:none;padding:8px 10px;cursor:pointer;font-size:13px;text-align:left;border-radius:6px;color:var(--ink)}
+details.dl .menu button:hover{background:var(--hover)}
+details.dl .menu .px{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
+/* compare */
+.cmp-pick{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:6px}
+.cchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);border-left:5px solid var(--cc);border-radius:8px;padding:4px 4px 4px 10px;background:var(--bg);font-size:13.5px}
+.cchip .muted{color:var(--ink-3);font-size:12px}
+.cchip button{border:0;background:none;cursor:pointer;color:var(--ink-3);font-size:17px;line-height:1;padding:0 6px}
+.cchip button:hover{color:var(--bad)}
+#cmpAdd{height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 10px;width:250px;max-width:100%}
+#cmpYear{height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 8px}
+.axsel{height:34px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 8px;max-width:340px}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;color:var(--ink-2);cursor:pointer}
+.cmp-opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.cleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 10px;font-size:13px;color:var(--ink)}
+.cleg .k{display:inline-flex;align-items:center;gap:7px}
+.cleg .sw{width:14px;height:14px;border-radius:3px;flex:none}
+.cleg .ln{width:24px;height:0;border-top:3px solid;flex:none}
+.svgbox svg{display:block;width:100%;height:auto}
+.cmp-empty{color:var(--ink-2);font-size:14px}
+.cmp-tbl{overflow:auto;border:1px solid var(--line);border-radius:8px}
+#cmpTbl tbody tr{cursor:default}
+#cmpTbl tbody tr:hover{background:transparent}
+#cmpTbl thead th{cursor:default;white-space:normal;vertical-align:bottom}
+#cmpTbl th .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+#cmpTbl td.best{background:color-mix(in srgb,var(--cc) 13%,transparent);font-weight:700}
+#cmpTbl td .muted{font-weight:400}
+#cmpTbl tr.ghdr td{background:var(--bg2);font-weight:700;font-size:12.5px;color:var(--head)}
+#cmpTbl .gno{display:inline-flex;width:20px;height:20px;border-radius:4px;color:#fff;font-family:var(--serif);font-size:12px;align-items:center;justify-content:center;margin-right:8px;vertical-align:-4px}
+.sbar{display:block;height:4px;background:var(--bg2);border-radius:2px;margin-top:4px;min-width:60px}
+.sbar span{display:block;height:4px;border-radius:2px}
 </style>
 </head>
 <body>
@@ -250,10 +296,14 @@ footer a{color:#fff}
     </div>
     <div class="goals" id="goals" role="group"></div>
     <div class="goalnote" id="goalnote"></div>
+    <div class="tabbar" role="tablist">
+      <button type="button" role="tab" data-tab="atlas" data-t="tabAtlas" aria-selected="true"></button>
+      <button type="button" role="tab" data-tab="compare" data-t="tabCompare" aria-selected="false"></button>
+    </div>
   </div>
 </header>
 
-<nav class="controls" aria-label="Filter">
+<nav class="controls" id="atlasNav" aria-label="Filter">
   <div class="wrap">
     <div class="ctl full"><label for="indSel" data-t="indicator"></label><select id="indSel"></select></div>
     <div class="ctl" id="modeCtl"><span class="lbl" data-t="show"></span><div class="seg" id="modeSeg" role="group">
@@ -266,13 +316,13 @@ footer a{color:#fff}
   </div>
 </nav>
 
-<main class="wrap">
+<main class="wrap" id="atlasMain">
   <div class="kpis" id="kpis"></div>
 
   <div class="grid-main">
     <div class="card">
-      <div id="mapChip"></div>
-      <h2 id="mapTitle"></h2>
+      <div class="cardhead"><div><div id="mapChip"></div>
+      <h2 id="mapTitle"></h2></div><div id="mapDl"></div></div>
       <p class="sub" id="mapSub"></p>
       <div class="mapbox" id="mapbox">
         <svg id="map" viewBox="0 0 960 400" role="img" aria-labelledby="mapTitle"></svg>
@@ -325,6 +375,20 @@ footer a{color:#fff}
   </section>
 </main>
 
+<main class="wrap" id="cmpMain" hidden>
+  <section class="block card">
+    <h2 data-t="cmpTitle"></h2>
+    <p class="sub" data-t="cmpSub"></p>
+    <div class="cmp-pick"><span id="cmpChips" style="display:contents"></span><input id="cmpAdd" list="dlist" autocomplete="off"></div>
+    <div class="cmp-opts">
+      <label class="chk"><input type="checkbox" id="bNat"> <span data-t="bNat"></span></label>
+      <label class="chk"><input type="checkbox" id="bProv"> <span data-t="bProv"></span></label>
+      <label class="chk"><span data-t="year"></span> <select id="cmpYear"></select></label>
+    </div>
+  </section>
+  <div id="cmpBody"></div>
+</main>
+
 <footer>
   <div class="band" id="band2"></div>
   <div class="wrap">
@@ -366,7 +430,21 @@ const T = {
     indexLong:"Indeks Tujuan Pembangunan Berkelanjutan kabupaten/kota (0–100, sementara)",scoreOf:s=>`${s} · skor`,
     descIndex:(a,y,u)=>`Rata-rata skor ${a} goal yang sudah ada datanya, ${y}.`+(u.length?` Goal ${u.join(", ")} ditampilkan tanpa skor karena tahunnya masih terlalu sedikit.`:""),
     descGoal:(k,x)=>`Rata-rata skor 0–100 dari ${k} indikator goal ini`+(x?`; ${x} tidak ikut dihitung karena tahunnya terlalu sedikit.`:"."),
-    descScore:"Nilai indikator diubah ke skor 0–100 (0 = terburuk, 100 = terbaik)."},
+    descScore:"Nilai indikator diubah ke skor 0–100 (0 = terburuk, 100 = terbaik).",
+    tabAtlas:"Peta & peringkat",tabCompare:"Perbandingan",
+    cmpTitle:"Bandingkan indikator dan kabupaten/kota",
+    cmpSub:"Pilih dua indikator untuk sumbu X dan Y: setiap titik adalah satu kab/kota. Tambahkan hingga 4 kab/kota untuk ditonjolkan di grafik dan dibandingkan profilnya.",
+    cmpAddPh:"Tambah kab/kota…",cmpMax:"Maksimal 4 kab/kota",bNat:"Median nasional",bProv:"Median provinsi (kab/kota pertama)",remove:"Hapus",swap:"Tukar sumbu X dan Y",
+    fitLine:"Garis tren (OLS)",scEach:"Setiap titik = satu kab/kota, warna = pulau.",scNoYear:"Kedua indikator tidak punya tahun yang sama.",
+    scYearNote:y=>`Tahun ${y} dipakai karena itu tahun terakhir yang tersedia untuk kedua indikator.`,
+    scNote:"Arahkan kursor ke titik untuk melihat namanya; klik titik untuk menambah atau menghapusnya dari perbandingan. Garis putus-putus = median nasional; r = korelasi Pearson. Korelasi bukan sebab-akibat.",
+    cmpEmpty:"Belum ada kab/kota yang dipilih. Ketik nama di kotak “Tambah kab/kota”, klik titik di grafik, atau klik “+ Bandingkan” di profil wilayah pada tab Peta & peringkat.",
+    cmpExample:"Coba contoh: Kota Surabaya, Sampang, Kota Jayapura",
+    cmpProfile:"Profil skor TPB",cmpProfileSub:"Skor 0–100 per goal dan Indeks TPB (100 = kinerja kab/kota terbaik), tahun indeks terakhir yang tidak melewati tahun terpilih.",
+    cmpTable:"Tabel indikator",cmpTableSub:y=>`Nilai pada ${y}, atau tahun terakhir sebelumnya bila indikator tidak ada pada tahun itu (kolom Tahun). #n = peringkat nasional (1 = terbaik). Batang = skor 0–100. Sel berwarna = terbaik di antara kab/kota terpilih.`,
+    cInd:"Indikator",dl:"Unduh JPEG",dlHead:"Gambar untuk presentasi",dlSize:{"16:9":"Slide 16:9","4:3":"Slide 4:3","1:1":"Persegi"},
+    srcLine:"Sumber: Atlas TPB/SDGs Kabupaten/Kota, Indonesia514 (quarcs-lab.github.io/indonesia514/atlas/sdgs). Data: BPS dan sumber lain yang tercantum di catatan atlas.",
+    addCmp:"+ Bandingkan",provMed:p=>`Median ${p}`,nDist:"514 kab/kota"},
   en:{eyebrow:"Indonesia514 · SDG Atlas",title:"SDGs Atlas of Indonesia's 514 Districts",
     dek:"Sustainable Development Goals indicators for Indonesia's 514 districts and cities: maps, 0–100 scores, district profiles and rankings. Data from the Indonesia514 repository; more goals are added as their data becomes available.",
     goalnote:(a,n)=>`${a} of 17 goals have data so far. Pick a goal tile to see its indicators; pale tiles are not available yet.`,
@@ -393,7 +471,21 @@ const T = {
     indexLong:"SDG Index: Indonesia District Level (0–100, provisional)",scoreOf:s=>`${s} · score`,
     descIndex:(a,y,u)=>`Mean of the scores of the ${a} goals with data, ${y}.`+(u.length?` Goal ${u.join(", ")} ${u.length>1?"are":"is"} shown without a score because ${u.length>1?"they have":"it has"} too few years yet.`:""),
     descGoal:(k,x)=>`Mean of the 0–100 scores of ${k} indicator${k>1?"s":""} of this goal`+(x?`; ${x} is left out because it has too few years.`:"."),
-    descScore:"Indicator values rescaled to a 0–100 score (0 = worst, 100 = best)."}
+    descScore:"Indicator values rescaled to a 0–100 score (0 = worst, 100 = best).",
+    tabAtlas:"Map & ranking",tabCompare:"Compare",
+    cmpTitle:"Compare indicators and districts",
+    cmpSub:"Pick two indicators for the X and Y axes: each dot is one district. Add up to 4 districts to highlight them in the chart and compare their profiles.",
+    cmpAddPh:"Add a district…",cmpMax:"Up to 4 districts",bNat:"National median",bProv:"Province median (first district)",remove:"Remove",swap:"Swap X and Y",
+    fitLine:"Trend line (OLS)",scEach:"Each dot = one district, colour = island group.",scNoYear:"The two indicators have no year in common.",
+    scYearNote:y=>`${y} is used because it is the latest year available for both indicators.`,
+    scNote:"Hover over a dot to see its name; click a dot to add it to or remove it from the comparison. Dashed lines = national median; r = Pearson correlation. Correlation is not causation.",
+    cmpEmpty:"No district selected yet. Type a name in “Add a district”, click a dot in the chart, or click “+ Compare” in the district profile on the Map & ranking tab.",
+    cmpExample:"Try an example: Surabaya City, Sampang, Jayapura City",
+    cmpProfile:"SDG score profile",cmpProfileSub:"0–100 score per goal and the SDG Index (100 = best district performance), latest index year not after the selected year.",
+    cmpTable:"Indicator table",cmpTableSub:y=>`Values in ${y}, or the latest earlier year when the indicator has no value that year (Year column). #n = national rank (1 = best). Bar = 0–100 score. Shaded cell = best among the chosen districts.`,
+    cInd:"Indicator",dl:"Download JPEG",dlHead:"Image for presentations",dlSize:{"16:9":"Slide 16:9","4:3":"Slide 4:3","1:1":"Square"},
+    srcLine:"Source: SDGs Atlas of Indonesia's 514 Districts, Indonesia514 (quarcs-lab.github.io/indonesia514/atlas/sdgs). Data: BPS and other sources listed in the atlas notes.",
+    addCmp:"+ Compare",provMed:p=>`Median ${p}`,nDist:"514 districts"}
 };
 
 /* ---------- data ---------- */
@@ -420,13 +512,20 @@ const SCOL = ["#C0392B","#E8833A","#F2C14E","#9CC55A","#3D9A50"];
 const SBRK = [20,40,60,80];
 
 const st = {lang:"id", goal:0, key:"index", mode:"value", year:null, prov:"all", sel:null, cls:null,
-  sortP:{k:"med",d:-1}, sortR:{k:"rk",d:1}, all:false, q:""};
+  sortP:{k:"med",d:-1}, sortR:{k:"rk",d:1}, all:false, q:"",
+  tab:"atlas", cmp:[], cy:null, sx:"mean_schooling", sy:"poverty_p0", fit:true, bNat:true, bProv:false};
 try{ const l=new URLSearchParams(location.search).get("lang"); if(l==="en"||l==="id") st.lang=l; }catch(e){}
 try{ const h=decodeURIComponent((location.hash||"").slice(1)); if(h){ const p=new URLSearchParams(h);
   const g=+p.get("g"); if(g===0||AVAIL.includes(g)) st.goal=g;
   if(p.get("k")) st.key=p.get("k"); if(p.get("m")==="score") st.mode="score";
   if(p.get("y")) st.year=+p.get("y");
   if(p.get("d")&&pos.has(p.get("d"))) st.sel=pos.get(p.get("d"));
+  if(p.get("tab")==="compare") st.tab="compare";
+  if(p.get("c")) st.cmp=p.get("c").split(",").filter(x=>pos.has(x)).map(x=>pos.get(x)).slice(0,4);
+  if(p.get("cy")) st.cy=+p.get("cy");
+  const okKey=k=>k==="index"||(/^goal\d+$/.test(k)&&SCORED.includes(+k.slice(4)))||indByKey.has(k);
+  if(p.get("sx")&&okKey(p.get("sx"))) st.sx=p.get("sx"); if(p.get("sy")&&okKey(p.get("sy"))) st.sy=p.get("sy");
+  if(p.get("fit")==="0") st.fit=false; if(p.get("bn")==="0") st.bNat=false; if(p.get("bp")==="1") st.bProv=true;
   if(p.get("lang")) st.lang=p.get("lang")==="en"?"en":"id"; } }catch(e){}
 
 const t = k => T[st.lang][k];
@@ -484,7 +583,7 @@ const cmpBest = (a,b,m=M) => m.target!=null ? Math.abs(a-m.target)-Math.abs(b-m.
 
 /* ---------- colour scale ---------- */
 let scale=null;
-function ramp(color){ const lo=d3.color(document.documentElement.dataset.theme==="dark"?"#2A3446":"#F3EEE3"), hi=d3.color(color).darker(.9);
+function ramp(color,light){ const lo=d3.color(!light&&document.documentElement.dataset.theme==="dark"?"#2A3446":"#F3EEE3"), hi=d3.color(color).darker(.9);
   return [.18,.36,.56,.78,1].map(x=>d3.interpolateLab(lo,hi)(x)); }
 function buildScale(){
   if(M.score){
@@ -513,7 +612,7 @@ function drawGoals(){
   el.querySelectorAll(".gt").forEach(b=>b.onclick=()=>{ if(b.getAttribute("aria-disabled")==="true") return; pickGoal(+b.dataset.g); });
   document.getElementById("goalnote").textContent=T[st.lang].goalnote(AVAIL.length);
 }
-function pickGoal(n){ st.goal=n; st.key=n===0?"index":"goal"+n; st.cls=null; renderAll(true); }
+function pickGoal(n){ st.goal=n; st.key=n===0?"index":"goal"+n; st.cls=null; st.tab="atlas"; renderAll(true); }
 
 /* ---------- map ---------- */
 const W=960,H=400;
@@ -623,8 +722,9 @@ function drawDetail(){
       h+=`<div class="ibar"><span>${L(ind.short)}</span><span class="v">${fmt(vv,ind.decimals)} ${L(ind.unit)}</span><span class="tr">${sv!=null?`<span class="fl" style="width:${sv}%;background:${g.color}"></span>`:""}</span></div>`; });
   }
   h+=`<h3>${t("trend")} · ${L(M.short)}</h3><div id="spark"></div><div class="note">${t("trendNote")}</div>`;
-  h+=`<p style="margin:14px 0 0"><button class="linkbtn" id="clearSel" type="button">${t("clear")}</button></p>`;
+  h+=`<p style="margin:14px 0 0;display:flex;gap:16px"><button class="linkbtn" id="toCmp" type="button">${t("addCmp")}</button><button class="linkbtn" id="clearSel" type="button">${t("clear")}</button></p>`;
   el.innerHTML=h; drawSpark(i);
+  document.getElementById("toCmp").onclick=()=>{ addCmp(i); st.tab="compare"; renderAll(false); window.scrollTo({top:0,behavior:"smooth"}); };
   document.getElementById("clearSel").onclick=()=>{ st.sel=null; document.getElementById("searchBox").value=""; renderAll(false); };
 }
 function gbar(no,color,label,v,md,fill,ix){
@@ -724,6 +824,285 @@ function drawNotes(){
   document.getElementById("notes").innerHTML=n.map(s=>`<div><h3>${s.h}</h3>${s.html}</div>`).join("");
 }
 
+/* ---------- compare: scatter plot, SDG profile and indicator table of chosen districts ---------- */
+const CCOL=["#0B5CAD","#C2410C","#047857","#9D174D"];      // chosen districts
+const BCOL={nat:"#3B4252",prov:"#A3A9B5"};                    // benchmarks (medians)
+const ISL=["Sumatera","Java","Bali-Nusa Tenggara","Kalimantan","Sulawesi","Maluku","Papua"];
+const ICOL=["#4E79A7","#F28E2B","#E15759","#76B7B2","#59A14F","#D4A72C","#B07AA1"];
+const islOf=i=>ISL.indexOf(D.districts.islandEn[i]);
+const islName=k=>{ const i=D.districts.islandEn.indexOf(ISL[k]); return st.lang==="id"&&i>=0?D.districts.islandId[i]:ISL[k]; };
+// Colours and fonts: CSS variables on screen, fixed light colours in the JPEG export.
+const PAL_SCREEN={ink:"var(--ink)",ink2:"var(--ink-2)",ink3:"var(--ink-3)",line:"var(--line)",track:"var(--bg2)",head:"var(--head)",card:"var(--card)",nodata:"var(--nodata)",sans:"var(--sans)",mono:"var(--mono)",serif:"var(--serif)"};
+const PAL_PRINT={ink:"#1F2A40",ink2:"#5D6473",ink3:"#7A8090",line:"#E3DDD0",track:"#F0ECE3",head:"#1C2945",card:"#FFFFFF",nodata:"#E6E1D6",sans:"'DM Sans',Helvetica,Arial,sans-serif",mono:"'DM Mono',Menlo,Consolas,monospace",serif:"'DM Serif Display',Georgia,'Times New Roman',serif"};
+const esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const r2=v=>Math.round(v*100)/100;
+const clipTxt=(x,n)=>{ x=String(x); return x.length>n?x.slice(0,Math.max(1,n-1))+"…":x; };
+function tx(x,y,str,o){
+  return `<text x="${r2(x)}" y="${r2(y)}" font-size="${r2(o.size)}" fill="${o.fill}"${o.anchor?` text-anchor="${o.anchor}"`:""}${o.weight?` font-weight="${o.weight}"`:""}`+
+    `${o.halo?` stroke="${o.halo}" stroke-width="${r2(o.size*.3)}" paint-order="stroke" stroke-linejoin="round"`:""}${o.rot?` transform="rotate(${o.rot} ${r2(x)} ${r2(y)})"`:""}`+
+    ` style="font-family:${o.font}${o.ls?`;letter-spacing:${o.ls}em`:""}">${esc(str)}</text>`;
+}
+const tickDec = ts => { const st_=ts.length>1?Math.abs(ts[1]-ts[0]):1; return st_>=1?0:st_>=0.1?1:2; };
+
+// Chosen districts and benchmarks ("entities").
+function cmpEnts(){
+  const e=st.cmp.map((i,k)=>({kind:"d",i,name:dName(i),color:CCOL[k]}));
+  if(st.bProv&&st.cmp.length){ const p=dProv(st.cmp[0]); e.push({kind:"b",ids:ALL.filter(j=>dProv(j)===p),name:t("provMed")(pName(p)),color:BCOL.prov}); }
+  if(st.bNat) e.push({kind:"b",ids:ALL,name:t("kMedian"),color:BCOL.nat});
+  return e;
+}
+const ev=(e,m,y)=>!m.years.includes(y)?null:(e.kind==="d"?val(e.i,y,m):median(e.ids.map(j=>val(j,y,m))));
+function cmpYears(){ const s=new Set(D.indexYears); IND.forEach(i=>i.years.forEach(y=>s.add(y))); return [...s].sort((a,b)=>a-b); }
+function keyOptions(sel){
+  const o=(k,lab)=>`<option value="${k}"${sel===k?" selected":""}>${esc(lab)}</option>`;
+  let h=o("index",t("indexTile"));
+  AVAIL.forEach(n=>{ const g=goalOf(n); h+=`<optgroup label="Goal ${n} · ${esc(L(g.name))}">`;
+    if(SCORED.includes(n)) h+=o("goal"+n,T[st.lang].goalScore(n));
+    g.indicators.forEach(k=>h+=o(k,L(indByKey.get(k).short))); h+="</optgroup>"; });
+  return h;
+}
+
+/* scatter */
+function pearson(p){ if(p.length<3) return null; const mx=d3.mean(p,q=>q.x), my=d3.mean(p,q=>q.y); let sxy=0,sxx=0,syy=0;
+  p.forEach(q=>{ const a=q.x-mx,b=q.y-my; sxy+=a*b; sxx+=a*a; syy+=b*b; }); return sxx&&syy?{r:sxy/Math.sqrt(sxx*syy),b:sxy/sxx,a:my-sxy/sxx*mx}:null; }
+function scatterData(){
+  const mx=measure(st.sx,"value"), my=measure(st.sy,"value"), ys=mx.years.filter(y=>my.years.includes(y));
+  let y=ys.filter(v=>v<=st.cy).pop(); if(y==null) y=ys.length?ys[0]:null;
+  const pts=y==null?[]:ALL.map(i=>({i,x:val(i,y,mx),y:val(i,y,my)})).filter(p=>p.x!=null&&p.y!=null);
+  return {mx,my,y,pts,fit:pearson(pts)};
+}
+const axisLab = m => `${L(m.short)} (${m.score||m.kind!=="ind"?"0–100":m.unit})`;
+const scTitle = S => `${L(S.my.short)} × ${L(S.mx.short)} · ${S.y??"–"}`;
+const scSub = S => S.pts.length ? `${t("scEach")} n = ${S.pts.length}${S.fit?`, r = ${fmt(S.fit.r,2)}`:""}.${S.y!==st.cy&&S.y!=null?" "+t("scYearNote")(S.y):""}` : t("scNoYear");
+function scatterSVG(w,h,P,s,S,screen){
+  const {mx,my,pts}=S;
+  if(!pts.length) return tx(w/2,h/2,t("scNoYear"),{size:16*s,fill:P.ink3,anchor:"middle",font:P.sans});
+  const ml=70*s, mr=26*s, mt=14*s, mb=56*s, fs=13*s;
+  const pad=e=>{ const d=(e[1]-e[0])||Math.abs(e[0])||1; return [e[0]-d*.03,e[1]+d*.03]; };
+  // Scores and the index keep their 0-100 scale; other indicators fit the data.
+  const dom=(m,e)=>m.score||m.kind!=="ind"?[-2,102]:pad(e);
+  const x=d3.scaleLinear().domain(dom(mx,d3.extent(pts,p=>p.x))).range([ml,w-mr]); if(!(mx.score||mx.kind!=="ind")) x.nice();
+  const y=d3.scaleLinear().domain(dom(my,d3.extent(pts,p=>p.y))).range([h-mb,mt]); if(!(my.score||my.kind!=="ind")) y.nice();
+  const tk=(sc,m,n)=>m.score||m.kind!=="ind"?[0,20,40,60,80,100]:sc.ticks(n);
+  const xt=tk(x,mx,7), yt=tk(y,my,6), dx=tickDec(xt), dy=tickDec(yt);
+  let o=`<defs><clipPath id="scClip${screen?"S":"P"}"><rect x="${ml}" y="${mt}" width="${r2(w-ml-mr)}" height="${r2(h-mt-mb)}"/></clipPath></defs>`;
+  xt.forEach(v=>{ o+=`<line x1="${r2(x(v))}" x2="${r2(x(v))}" y1="${mt}" y2="${r2(h-mb)}" stroke="${P.line}" stroke-width="${r2(s)}"/>`+tx(x(v),h-mb+20*s,fmt(v,dx),{size:fs,fill:P.ink3,anchor:"middle",font:P.mono}); });
+  yt.forEach(v=>{ o+=`<line x1="${ml}" x2="${r2(w-mr)}" y1="${r2(y(v))}" y2="${r2(y(v))}" stroke="${P.line}" stroke-width="${r2(s)}"/>`+tx(ml-9*s,y(v)+4.5*s,fmt(v,dy),{size:fs,fill:P.ink3,anchor:"end",font:P.mono}); });
+  o+=tx((ml+w-mr)/2,h-10*s,axisLab(mx),{size:15*s,fill:P.ink,anchor:"middle",font:P.sans,weight:700});
+  o+=tx(18*s,(mt+h-mb)/2,axisLab(my),{size:15*s,fill:P.ink,anchor:"middle",font:P.sans,weight:700,rot:-90});
+  const dash=`stroke-dasharray="${r2(6*s)} ${r2(5*s)}"`;
+  if(st.bNat){ const a=median(pts.map(p=>p.x)), b=median(pts.map(p=>p.y));
+    o+=`<line x1="${r2(x(a))}" x2="${r2(x(a))}" y1="${mt}" y2="${r2(h-mb)}" stroke="${BCOL.nat}" stroke-width="${r2(1.3*s)}" ${dash} opacity=".75"/>`;
+    o+=`<line x1="${ml}" x2="${r2(w-mr)}" y1="${r2(y(b))}" y2="${r2(y(b))}" stroke="${BCOL.nat}" stroke-width="${r2(1.3*s)}" ${dash} opacity=".75"/>`; }
+  if(st.fit&&S.fit){ const [a0,a1]=x.domain();
+    o+=`<line clip-path="url(#scClip${screen?"S":"P"})" x1="${r2(x(a0))}" x2="${r2(x(a1))}" y1="${r2(y(S.fit.a+S.fit.b*a0))}" y2="${r2(y(S.fit.a+S.fit.b*a1))}" stroke="${P.head}" stroke-width="${r2(2*s)}" opacity=".8"/>`; }
+  const chosen=new Map(st.cmp.map((i,k)=>[i,k]));
+  pts.forEach(p=>{ if(chosen.has(p.i)) return;
+    o+=`<circle${screen?` data-i="${p.i}"`:""} cx="${r2(x(p.x))}" cy="${r2(y(p.y))}" r="${r2(4.2*s)}" fill="${ICOL[islOf(p.i)]}" fill-opacity=".75" stroke="${P.card}" stroke-width="${r2(.8*s)}"/>`; });
+  // Chosen districts on top, with labels placed where they do not overlap each other.
+  const sel=pts.filter(p=>chosen.has(p.i)), lfs=14.5*s, boxes=[];
+  sel.forEach(p=>{ const k=chosen.get(p.i), cx=x(p.x), cy=y(p.y);
+    o+=`<circle${screen?` data-i="${p.i}"`:""} cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(8*s)}" fill="${CCOL[k]}" stroke="${P.card}" stroke-width="${r2(2.2*s)}"/>`; });
+  sel.forEach(p=>{ const k=chosen.get(p.i), cx=x(p.x), cy=y(p.y), nm=dName(p.i), bw=nm.length*lfs*.56, bh=lfs*1.15;
+    const cands=[[cx+13*s,cy+5*s,"start"],[cx-13*s,cy+5*s,"end"],[cx,cy-14*s,"middle"],[cx,cy+24*s,"middle"],
+                 [cx+13*s,cy-12*s,"start"],[cx-13*s,cy-12*s,"end"],[cx+13*s,cy+22*s,"start"],[cx-13*s,cy+22*s,"end"]];
+    const box=([lx,ly,a])=>{ const x0=a==="start"?lx:a==="end"?lx-bw:lx-bw/2; return [x0,ly-bh*.8,x0+bw,ly+bh*.2]; };
+    const fits=b=>b[0]>=ml&&b[2]<=w-mr&&b[1]>=mt&&b[3]<=h-mb&&!boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);
+    const c=cands.find(c=>fits(box(c)))||cands[cx>w-200*s?1:0]; boxes.push(box(c));
+    o+=tx(c[0],c[1],nm,{size:lfs,fill:CCOL[k],anchor:c[2],font:P.sans,weight:700,halo:P.card}); });
+  return o;
+}
+
+/* SDG profile of the chosen districts: grouped bars per goal */
+function profileRows(){ return [{no:"Σ",color:"#2F5F96",lab:t("indexTile"),m:measure("index")},
+  ...SCORED.map(n=>({no:String(n),color:goalOf(n).color,lab:L(goalOf(n).name),m:measure("goal"+n)}))]; }
+function profileSVG(w,h,P,s,ents,y){
+  const rows=profileRows(), fs=13.5*s, lw=Math.min(w*.32,320*s), x0=lw, x1=w-54*s, top=24*s;
+  const rh=(h-top)/rows.length, gap=Math.min(14*s,rh*.25), bh=(rh-gap)/ents.length, X=v=>x0+(x1-x0)*Math.max(0,Math.min(100,v))/100;
+  let o="";
+  [0,20,40,60,80,100].forEach(v=>{ o+=`<line x1="${r2(X(v))}" x2="${r2(X(v))}" y1="${r2(top-6*s)}" y2="${r2(h)}" stroke="${P.line}" stroke-width="${r2(s)}"/>`+tx(X(v),top-11*s,v,{size:12*s,fill:P.ink3,anchor:"middle",font:P.mono}); });
+  rows.forEach((r,k)=>{ const yy=top+k*rh+gap/2, sq=Math.min(28*s,rh-gap), cy=yy+(rh-gap)/2;
+    o+=`<rect x="0" y="${r2(cy-sq/2)}" width="${r2(sq)}" height="${r2(sq)}" rx="${r2(4*s)}" fill="${r.color}"/>`+tx(sq/2,cy+sq*.22,r.no,{size:sq*.6,fill:"#FFFFFF",anchor:"middle",font:P.serif});
+    o+=tx(sq+9*s,cy+fs*.35,clipTxt(r.lab,Math.floor((lw-sq-20*s)/(fs*.52))),{size:fs,fill:P.ink,font:P.sans});
+    ents.forEach((e,j)=>{ const v=ev(e,r.m,y), by=yy+j*bh, vs=Math.min(12.5*s,bh*.85);
+      if(v==null){ o+=tx(x0+4*s,by+bh/2+vs*.35,"–",{size:vs,fill:P.ink3,font:P.mono}); return; }
+      o+=`<rect x="${r2(x0)}" y="${r2(by+bh*.08)}" width="${r2(Math.max(1,X(v)-x0))}" height="${r2(bh*.84)}" rx="${r2(Math.min(3*s,bh*.3))}" fill="${e.color}"/>`;
+      if(bh>=7*s) o+=tx(X(v)+5*s,by+bh/2+vs*.36,fmt(v,1),{size:vs,fill:P.ink2,font:P.mono}); });
+  });
+  return o;
+}
+
+/* indicator table of the chosen districts */
+function cmpRows(ents,y){
+  const out=[];
+  AVAIL.forEach(n=>{ const g=goalOf(n); out.push({hdr:true,g});
+    g.indicators.forEach(k=>{ const ind=indByKey.get(k), ry=ind.years.filter(v=>v<=y).pop()??null, mv=measure(k,"value"), ms=measure(k,"score");
+      const cells=ents.map(e=>{ if(ry==null) return {v:null,s:null,r:null}; const v=ev(e,mv,ry);
+        return {v,s:ev(e,ms,ry),na:v==null&&e.kind==="d"&&isNA(e.i,mv),r:e.kind==="d"&&v!=null?rankOf(e.i,mv,ry):null}; });
+      const dc=cells.map((c,j)=>[c,j]).filter(([c,j])=>ents[j].kind==="d"&&c.v!=null);
+      if(dc.length>1){ dc.sort((a,b)=>cmpBest(a[0].v,b[0].v,mv)); dc[0][0].best=true; }
+      out.push({ind,ry,cells}); }); });
+  return out;
+}
+const uOf = ind => L(ind.unit);
+function tableHTML(ents,rows){
+  let h=`<thead><tr><th>${t("cInd")}</th><th class="num">${t("year")}</th>${ents.map(e=>`<th class="num"><span class="sw" style="background:${e.color}"></span>${esc(e.name)}${e.kind==="d"?`<br><span class="muted" style="text-transform:none;letter-spacing:0">${esc(pName(dProv(e.i)))}</span>`:""}</th>`).join("")}</tr></thead><tbody>`;
+  rows.forEach(r=>{
+    if(r.hdr){ h+=`<tr class="ghdr"><td colspan="${2+ents.length}"><span class="gno" style="background:${r.g.color}">${r.g.n}</span>${esc(L(r.g.name))}</td></tr>`; return; }
+    h+=`<tr><td>${esc(L(r.ind.short))} <span class="muted">${esc(uOf(r.ind))}</span></td><td class="num"><span class="muted">${r.ry??"–"}</span></td>`;
+    r.cells.forEach((c,j)=>{ const e=ents[j];
+      h+=`<td class="num${c.best?" best":""}" style="--cc:${e.color}">${c.na?`<span class="muted">${t("notApp")}</span>`:fmt(c.v,r.ind.decimals??2)}${c.r?` <span class="muted">#${c.r[0]}</span>`:""}${c.s!=null?`<span class="sbar"><span style="width:${Math.max(2,c.s)}%;background:${e.color}"></span></span>`:""}</td>`; });
+    h+="</tr>"; });
+  return h+"</tbody>";
+}
+function tableSVG(w,h,P,s,ents,rows){
+  const nC=ents.length, c0=w*Math.max(.28,.46-.045*nC), c1=70*s, cw=(w-c0-c1)/nC, hdrH=46*s;
+  const rh=Math.min(36*s,(h-hdrH)/rows.length), fs=Math.min(15*s,rh*.56);
+  let o=tx(8*s,hdrH-14*s,t("cInd").toUpperCase(),{size:fs*.8,fill:P.ink3,font:P.mono,ls:.05})+tx(c0+c1-10*s,hdrH-14*s,t("year").toUpperCase(),{size:fs*.8,fill:P.ink3,anchor:"end",font:P.mono,ls:.05});
+  ents.forEach((e,k)=>{ const xl=c0+c1+cw*k;
+    o+=`<rect x="${r2(xl+10*s)}" y="${r2(hdrH-7*s)}" width="${r2(cw-18*s)}" height="${r2(4*s)}" rx="${r2(2*s)}" fill="${e.color}"/>`;
+    o+=tx(xl+cw-8*s,hdrH-14*s,clipTxt(e.name,Math.floor((cw-16*s)/(fs*.55))),{size:fs,fill:P.head,anchor:"end",font:P.sans,weight:700}); });
+  rows.forEach((r,k)=>{ const y=hdrH+k*rh, ty=y+rh/2+fs*.36;
+    if(r.hdr){ const sq=rh*.66;
+      o+=`<rect x="0" y="${r2(y+1.5*s)}" width="${r2(w)}" height="${r2(rh-3*s)}" fill="${P.track}"/><rect x="${r2(8*s)}" y="${r2(y+(rh-sq)/2)}" width="${r2(sq)}" height="${r2(sq)}" rx="${r2(3*s)}" fill="${r.g.color}"/>`;
+      o+=tx(8*s+sq/2,y+rh/2+sq*.24,r.g.n,{size:sq*.62,fill:"#FFFFFF",anchor:"middle",font:P.serif})+tx(16*s+sq,ty,L(r.g.name),{size:fs,fill:P.head,font:P.sans,weight:700}); return; }
+    o+=`<line x1="0" x2="${r2(w)}" y1="${r2(y+rh)}" y2="${r2(y+rh)}" stroke="${P.line}" stroke-width="${r2(.8*s)}"/>`;
+    const u=uOf(r.ind); o+=tx(8*s,ty,clipTxt(L(r.ind.short)+(u?` (${u})`:""),Math.floor((c0-14*s)/(fs*.5))),{size:fs,fill:P.ink,font:P.sans});
+    o+=tx(c0+c1-10*s,ty,r.ry??"–",{size:fs*.9,fill:P.ink3,anchor:"end",font:P.mono});
+    r.cells.forEach((c,j)=>{ const xl=c0+c1+cw*j;
+      if(c.best) o+=`<rect x="${r2(xl+4*s)}" y="${r2(y+2.5*s)}" width="${r2(cw-6*s)}" height="${r2(rh-5*s)}" rx="${r2(4*s)}" fill="${ents[j].color}" fill-opacity=".14"/>`;
+      const v=c.na?t("notApp"):fmt(c.v,r.ind.decimals??2);
+      o+=`<text x="${r2(xl+cw-8*s)}" y="${r2(ty)}" text-anchor="end" font-size="${r2(fs)}" fill="${P.ink}" style="font-family:${P.mono}"><tspan${c.best?` font-weight="700"`:""}>${esc(v)}</tspan>${c.r?`<tspan fill="${P.ink3}" font-size="${r2(fs*.78)}"> #${c.r[0]}</tspan>`:""}</text>`; });
+  });
+  return o;
+}
+
+/* map for the export */
+function mapSVG(w,h,P,s){
+  const feats=st.prov==="all"?fc.features:ALL.filter(i=>dProv(i)===st.prov).map(i=>featByI.get(i)).filter(Boolean);
+  const pa=d3.geoPath(d3.geoMercator().fitExtent([[0,0],[w,h]],{type:"FeatureCollection",features:feats}));
+  const cols=scale.type==="score"?SCOL:ramp(M.color,true);
+  let o=`<defs><clipPath id="mclip"><rect width="${r2(w)}" height="${r2(h)}"/></clipPath></defs><g clip-path="url(#mclip)">`;
+  fc.features.forEach(f=>{ const i=pos.get(String(f.id)); if(i==null) return; const b=scale.bin(i);
+    const fill=b!=null?cols[b]:(isNA(i)?"url(#xh)":P.nodata);
+    o+=`<path d="${pa(f)}" fill="${fill}"${inFilter(i)?"":` fill-opacity=".18"`} stroke="#FFFFFF" stroke-width="${r2(.45*s)}" stroke-linejoin="round"/>`; });
+  o+=`<path d="${pa(provMesh)}" fill="none" stroke="#FFFFFF" stroke-width="${r2(1.4*s)}" stroke-linejoin="round"/>`;
+  if(st.sel!=null&&featByI.get(st.sel)) o+=`<path d="${pa(featByI.get(st.sel))}" fill="none" stroke="${P.head}" stroke-width="${r2(2.6*s)}"/>`;
+  return o+"</g>";
+}
+
+/* JPEG export: plain white background, title, legend, chart, source line */
+const SIZES=[[1920,1080,"16:9"],[1600,1200,"4:3"],[1080,1080,"1:1"]];
+function dlMenu(id){ return `<details class="dl" data-dl="${id}"><summary>⤓ ${t("dl")}</summary><div class="menu"><div class="mh">${t("dlHead")}</div>`+
+  SIZES.map(([w,h,r])=>`<button type="button" data-w="${w}" data-h="${h}"><span>${t("dlSize")[r]}</span><span class="px">${w}×${h}</span></button>`).join("")+`</div></details>`; }
+function wrapText(str,maxW,size,cw=.52){ const lim=Math.max(8,Math.floor(maxW/(size*cw))), out=[]; let cur="";
+  String(str).split(/\s+/).forEach(wd=>{ if(cur&&(cur+" "+wd).length>lim){ out.push(cur); cur=wd; } else cur=cur?cur+" "+wd:wd; }); if(cur) out.push(cur); return out; }
+function exportJPEG(spec,W0,H0,fname){
+  const P=PAL_PRINT, s=Math.sqrt(W0*H0/(1920*1080)), pad=Math.round(64*s), cw=W0-2*pad, band=Math.round(10*s);
+  let o=`<rect width="${W0}" height="${H0}" fill="#FFFFFF"/><defs><pattern id="xh" patternUnits="userSpaceOnUse" width="${r2(6*s)}" height="${r2(6*s)}" patternTransform="rotate(45)"><rect width="${r2(6*s)}" height="${r2(6*s)}" fill="#FFFFFF"/><rect width="${r2(2.6*s)}" height="${r2(6*s)}" fill="${P.nodata}"/></pattern></defs>`;
+  const bw=W0/17; GOALS.forEach((g,k)=>o+=`<rect x="${r2(k*bw)}" y="0" width="${r2(bw+1)}" height="${band}" fill="${g.color}"/>`);
+  let y=band+pad*.7;
+  o+=tx(pad,y+14*s,t("eyebrow").toUpperCase(),{size:15*s,fill:"#8C2A55",font:P.mono,ls:.08}); y+=22*s;
+  wrapText(spec.title,cw,44*s,.5).slice(0,2).forEach(l=>{ y+=50*s; o+=tx(pad,y,l,{size:44*s,fill:P.head,font:P.serif}); });
+  if(spec.sub){ y+=6*s; wrapText(spec.sub,cw,20*s,.5).slice(0,3).forEach(l=>{ y+=28*s; o+=tx(pad,y,l,{size:20*s,fill:P.ink2,font:P.sans}); }); }
+  if(spec.legend&&spec.legend.length){ const ls=17*s; y+=24*s; let x=pad, ly=y+ls*.5;
+    spec.legend.forEach(it=>{ const tw=String(it.label).length*ls*.54+ls*1.5+26*s;
+      if(x+tw>W0-pad&&x>pad){ x=pad; ly+=ls*1.8; }
+      if(it.shape==="line") o+=`<line x1="${r2(x)}" x2="${r2(x+ls*1.3)}" y1="${r2(ly)}" y2="${r2(ly)}" stroke="${it.color}" stroke-width="${r2(2.4*s)}"${it.dash?` stroke-dasharray="${r2(6*s)} ${r2(4*s)}"`:""}/>`;
+      else if(it.shape==="dot") o+=`<circle cx="${r2(x+ls*.5)}" cy="${r2(ly)}" r="${r2(ls*(it.big?.48:.4))}" fill="${it.color}"${it.big?` stroke="#FFFFFF" stroke-width="${r2(1.5*s)}"`:""}/>`;
+      else o+=`<rect x="${r2(x)}" y="${r2(ly-ls*.5)}" width="${r2(ls)}" height="${r2(ls)}" rx="${r2(3*s)}" fill="${it.hatch?"url(#xh)":it.color}"${it.hatch?` stroke="${P.line}"`:""}/>`;
+      o+=tx(x+(it.shape==="line"?ls*1.3:ls)+8*s,ly+ls*.36,it.label,{size:ls,fill:P.ink,font:P.sans}); x+=tw; });
+    y=ly+ls*.5; }
+  y+=26*s;
+  const foot=wrapText(t("srcLine"),cw,14*s,.5), lh=20*s, fy=H0-pad*.6-(foot.length-1)*lh, bh=fy-28*s-y-16*s;
+  // Charts are drawn larger than on screen so that text stays legible on a slide.
+  o+=`<g transform="translate(${pad},${r2(y)})">${spec.body(cw,bh,P,s*1.3)}</g>`;
+  o+=`<line x1="${pad}" x2="${W0-pad}" y1="${r2(fy-26*s)}" y2="${r2(fy-26*s)}" stroke="${P.line}" stroke-width="${r2(s)}"/>`;
+  foot.forEach((l,k)=>o+=tx(pad,fy+k*lh,l,{size:14*s,fill:P.ink3,font:P.sans}));
+  const svgTxt=`<svg xmlns="http://www.w3.org/2000/svg" width="${W0}" height="${H0}" viewBox="0 0 ${W0} ${H0}">${o}</svg>`;
+  const img=new Image();
+  img.onload=()=>{ const c=document.createElement("canvas"); c.width=W0; c.height=H0; const x=c.getContext("2d");
+    x.fillStyle="#FFFFFF"; x.fillRect(0,0,W0,H0); x.drawImage(img,0,0,W0,H0);
+    c.toBlob(b=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=fname.replace(/[^A-Za-z0-9_.-]+/g,"-")+`_${W0}x${H0}.jpg`;
+      document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },2000); },"image/jpeg",0.93); };
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgTxt);
+  return svgTxt;
+}
+const entLegend = ents => ents.map(e=>({color:e.color,label:e.kind==="d"?`${e.name} (${pName(dProv(e.i))})`:e.name}));
+const EXPORTS={
+  map:(W,H)=>{ const cols=scale.type==="score"?SCOL:ramp(M.color,true), scope=ALL.filter(i=>st.prov==="all"||dProv(i)===st.prov);
+    const leg=scale.bins.map((b,k)=>({color:cols[k],label:b.label}));
+    if(scope.some(i=>scale.bin(i)==null&&!isNA(i))) leg.push({color:PAL_PRINT.nodata,label:t("noData")});
+    if(scope.some(i=>scale.bin(i)==null&&isNA(i))) leg.push({hatch:true,label:t("notApp")});
+    const dir=scale.type==="score"?t("scoreDir"):(M.target!=null?t("parityBetter"):M.hib?t("higherBetter"):t("higherWorse"));
+    return exportJPEG({title:`${L(M.label)} · ${st.year}`,sub:`${st.prov==="all"?"Indonesia, "+t("nDist"):pName(st.prov)} · ${scale.type==="score"?t("scoreLeg"):t("quantile")}: ${dir}`,legend:leg,
+      body:(w,h,P,s)=>mapSVG(w,h,P,s)},W,H,`atlas-sdgs_${M.key}${M.kind==="ind"&&M.score?"_skor":""}_${st.year}`); },
+  scatter:(W,H)=>{ const S=scatterData(), leg=ISL.map((n,k)=>({shape:"dot",color:ICOL[k],label:islName(k)}));
+    st.cmp.forEach((i,k)=>leg.push({shape:"dot",big:true,color:CCOL[k],label:dName(i)}));
+    if(st.bNat) leg.push({shape:"line",dash:true,color:BCOL.nat,label:t("kMedian")}); if(st.fit&&S.fit) leg.push({shape:"line",color:PAL_PRINT.head,label:t("fitLine")});
+    return exportJPEG({title:scTitle(S),sub:scSub(S),legend:leg,body:(w,h,P,s)=>scatterSVG(w,h,P,s,S,false)},W,H,`atlas-sdgs_scatter_${st.sy}_${st.sx}_${S.y}`); },
+  profile:(W,H)=>{ const ents=cmpEnts(), py=profYear();
+    return exportJPEG({title:`${t("cmpProfile")} · ${py}`,sub:t("cmpProfileSub"),legend:entLegend(ents),body:(w,h,P,s)=>profileSVG(w,h,P,s,ents,py)},W,H,`atlas-sdgs_profil_${py}`); },
+  table:(W,H)=>{ const ents=cmpEnts(), rows=cmpRows(ents,st.cy);
+    return exportJPEG({title:`${t("cmpTable")} · ${st.cy}`,sub:t("cmpTableSub")(st.cy),legend:null,body:(w,h,P,s)=>tableSVG(w,h,P,s,ents,rows)},W,H,`atlas-sdgs_tabel_${st.cy}`); }
+};
+document.addEventListener("click",e=>{
+  const b=e.target.closest("details.dl .menu button");
+  if(b){ const d=b.closest("details.dl"); d.open=false; EXPORTS[d.dataset.dl](+b.dataset.w,+b.dataset.h); return; }
+  document.querySelectorAll("details.dl[open]").forEach(d=>{ if(!d.contains(e.target)) d.open=false; });
+});
+
+/* compare tab */
+const profYear = () => { const y=D.indexYears.filter(v=>v<=st.cy).pop(); return y??D.indexYears[0]; };
+function addCmp(i){ if(i==null) return; if(st.cmp.includes(i)) return; if(st.cmp.length>=4) st.cmp.shift(); st.cmp.push(i); }
+function findD(v){ v=String(v||"").trim(); let i=ALL.find(i=>`${dName(i)} — ${pName(dProv(i))}`===v); if(i==null) i=ALL.find(i=>dName(i).toLowerCase()===v.toLowerCase()); return i; }
+function drawCompare(){
+  const ys=cmpYears(); if(!ys.includes(st.cy)) st.cy=D.indexYears[D.indexYears.length-1];
+  document.getElementById("cmpYear").innerHTML=ys.slice().reverse().map(y=>`<option value="${y}"${y===st.cy?" selected":""}>${y}</option>`).join("");
+  document.getElementById("bNat").checked=st.bNat; document.getElementById("bProv").checked=st.bProv;
+  document.getElementById("cmpChips").innerHTML=st.cmp.map((i,k)=>`<span class="cchip" style="--cc:${CCOL[k]}">${esc(dName(i))} <span class="muted">${esc(pName(dProv(i)))}</span><button type="button" data-rm="${k}" aria-label="${t("remove")}" title="${t("remove")}">×</button></span>`).join("");
+  document.querySelectorAll("#cmpChips [data-rm]").forEach(b=>b.onclick=()=>{ st.cmp.splice(+b.dataset.rm,1); renderAll(false); });
+  const add=document.getElementById("cmpAdd"); add.disabled=st.cmp.length>=4; add.placeholder=st.cmp.length>=4?t("cmpMax"):t("cmpAddPh");
+  const S=scatterData(), ents=cmpEnts();
+  let h=`<section class="block card"><div class="cardhead"><div><h2>${esc(scTitle(S))}</h2><p class="sub">${esc(scSub(S))}</p></div>${dlMenu("scatter")}</div>
+    <div class="cmp-pick" style="margin:0 0 10px">
+      <label class="chk">X <select id="scX" class="axsel">${keyOptions(st.sx)}</select></label>
+      <button type="button" class="btn" id="scSwap" title="${t("swap")}" aria-label="${t("swap")}">⇄</button>
+      <label class="chk">Y <select id="scY" class="axsel">${keyOptions(st.sy)}</select></label>
+      <label class="chk"><input type="checkbox" id="scFit"${st.fit?" checked":""}> ${t("fitLine")}</label></div>
+    <div class="cleg">${ISL.map((n,k)=>`<span class="k"><span class="sw" style="background:${ICOL[k]};border-radius:50%"></span>${esc(islName(k))}</span>`).join("")}${st.bNat?`<span class="k"><span class="ln" style="border-top:2px dashed ${BCOL.nat}"></span>${t("kMedian")}</span>`:""}</div>
+    <div class="svgbox" id="scBox" style="position:relative"><svg viewBox="0 0 900 540" role="img" aria-label="${esc(scTitle(S))}">${scatterSVG(900,540,PAL_SCREEN,1,S,true)}</svg><div class="tip" id="scTip" role="status"></div></div>
+    <div class="note">${t("scNote")}</div></section>`;
+  if(st.cmp.length){ const py=profYear(), pr=profileRows(), ph=Math.round(28+pr.length*(ents.length*11+14));
+    h+=`<section class="block card"><div class="cardhead"><div><h2>${t("cmpProfile")} · ${py}</h2><p class="sub">${t("cmpProfileSub")}</p></div>${dlMenu("profile")}</div>
+      <div class="cleg">${ents.map(e=>`<span class="k"><span class="sw" style="background:${e.color}"></span>${esc(e.name)}</span>`).join("")}</div>
+      <div class="svgbox"><svg viewBox="0 0 900 ${ph}" role="img">${profileSVG(900,ph,PAL_SCREEN,1,ents,py)}</svg></div></section>`;
+    h+=`<section class="block card"><div class="cardhead"><div><h2>${t("cmpTable")} · ${st.cy}</h2><p class="sub">${t("cmpTableSub")(st.cy)}</p></div>${dlMenu("table")}</div>
+      <div class="cmp-tbl"><table id="cmpTbl">${tableHTML(ents,cmpRows(ents,st.cy))}</table></div></section>`;
+  } else h+=`<section class="block card"><p class="cmp-empty">${t("cmpEmpty")}</p><button class="btn" id="cmpEx" type="button">${t("cmpExample")}</button></section>`;
+  document.getElementById("cmpBody").innerHTML=h;
+  document.getElementById("scX").onchange=e=>{ st.sx=e.target.value; renderAll(false); };
+  document.getElementById("scY").onchange=e=>{ st.sy=e.target.value; renderAll(false); };
+  document.getElementById("scSwap").onclick=()=>{ [st.sx,st.sy]=[st.sy,st.sx]; renderAll(false); };
+  document.getElementById("scFit").onchange=e=>{ st.fit=e.target.checked; renderAll(false); };
+  const ex=document.getElementById("cmpEx"); if(ex) ex.onclick=()=>{ [3578,3527,9471].forEach(id=>addCmp(pos.get(String(id)))); renderAll(false); };
+  const box=document.getElementById("scBox"), stip=document.getElementById("scTip"), sv=box.querySelector("svg");
+  sv.addEventListener("mousemove",e=>{ const c=e.target.closest("circle[data-i]"); if(!c){ stip.style.opacity=0; return; } const i=+c.dataset.i;
+    stip.innerHTML=`<b>${esc(dName(i))}</b><br><span class="m">${esc(pName(dProv(i)))} · ${esc(islName(islOf(i)))}</span><br>X: ${fmt(val(i,S.y,S.mx),S.mx.dec)} · Y: ${fmt(val(i,S.y,S.my),S.my.dec)}`;
+    const r=box.getBoundingClientRect(); let x=e.clientX-r.left+14, y=e.clientY-r.top+14; stip.style.opacity=1;
+    if(x+stip.offsetWidth>r.width-6) x=e.clientX-r.left-stip.offsetWidth-14; if(y+stip.offsetHeight>r.height-6) y=e.clientY-r.top-stip.offsetHeight-14;
+    stip.style.left=x+"px"; stip.style.top=y+"px"; });
+  sv.addEventListener("mouseleave",()=>stip.style.opacity=0);
+  sv.addEventListener("click",e=>{ const c=e.target.closest("circle[data-i]"); if(!c) return; const i=+c.dataset.i, k=st.cmp.indexOf(i);
+    if(k>=0) st.cmp.splice(k,1); else addCmp(i); renderAll(false); });
+  sv.style.cursor="crosshair";
+}
+document.getElementById("cmpYear").onchange=e=>{ st.cy=+e.target.value; renderAll(false); };
+document.getElementById("bNat").onchange=e=>{ st.bNat=e.target.checked; renderAll(false); };
+document.getElementById("bProv").onchange=e=>{ st.bProv=e.target.checked; renderAll(false); };
+document.getElementById("cmpAdd").addEventListener("change",e=>{ const i=findD(e.target.value); if(i!=null){ addCmp(i); e.target.value=""; renderAll(false); } });
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ st.tab=b.dataset.tab; renderAll(false); });
+
 /* ---------- controls ---------- */
 function fillControls(){
   const keys=keysForGoal(), is=document.getElementById("indSel");
@@ -755,7 +1134,10 @@ function setProv(p){ st.prov=p; st.cls=null; document.getElementById("provSel").
   zoomTo(p==="all"?null:ALL.filter(i=>dProv(i)===p).map(i=>featByI.get(i)).filter(Boolean)); renderAll(false); }
 function select(i,zoomIn){ st.sel=i; const f=featByI.get(i); if(zoomIn&&f) zoomTo([f]); renderAll(false);
   if(zoomIn&&window.innerWidth<980) document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"center"}); }
-function writeHash(){ try{ const p=new URLSearchParams({g:st.goal,k:st.key,y:st.year,lang:st.lang}); if(st.mode==="score") p.set("m","score"); if(st.sel!=null) p.set("d",IDS[st.sel]); history.replaceState(null,"","#"+p.toString()); }catch(e){} }
+function writeHash(){ try{ const p=new URLSearchParams({g:st.goal,k:st.key,y:st.year,lang:st.lang}); if(st.mode==="score") p.set("m","score"); if(st.sel!=null) p.set("d",IDS[st.sel]);
+  if(st.tab==="compare"){ p.set("tab","compare"); if(st.cmp.length) p.set("c",st.cmp.map(i=>IDS[i]).join(",")); p.set("cy",st.cy); p.set("sx",st.sx); p.set("sy",st.sy);
+    if(!st.fit) p.set("fit","0"); if(!st.bNat) p.set("bn","0"); if(st.bProv) p.set("bp","1"); }
+  history.replaceState(null,"","#"+p.toString()); }catch(e){} }
 
 /* ---------- render ---------- */
 function renderTexts(){
@@ -776,7 +1158,13 @@ function renderAll(full){
   document.getElementById("mapChip").innerHTML=chip;
   document.getElementById("mapTitle").textContent=`${L(M.label)} · ${st.year}`;
   document.getElementById("mapSub").textContent=[M.desc(), t("mapSub")].filter(Boolean).join(" ");
-  paintMap(); drawLegend(); drawKPIs(); drawDetail(); drawDist(); drawProv(); drawRank(); writeHash();
+  document.getElementById("mapDl").innerHTML=dlMenu("map");
+  const cmpOn=st.tab==="compare";
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===st.tab));
+  document.getElementById("atlasNav").hidden=cmpOn; document.getElementById("atlasMain").hidden=cmpOn; document.getElementById("cmpMain").hidden=!cmpOn;
+  paintMap(); drawLegend(); drawKPIs(); drawDetail(); drawDist(); drawProv(); drawRank();
+  if(cmpOn) drawCompare();
+  writeHash();
 }
 drawBands();
 renderAll(true);
