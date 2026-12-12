@@ -807,6 +807,24 @@
               { label_key: "link.github", url: "https://github.com/quarcs-lab/indonesia514/blob/main/notebooks/ESDA_GDP_Indonesia514.ipynb", type: "github" },
             ],
           },
+          // SDG Atlas
+          {
+            id: "sdg-atlas",
+            type: "app",
+            title: "SDG Atlas of Indonesia's Districts",
+            title_id: "Atlas TPB/SDGs Kabupaten/Kota",
+            description: "Interactive atlas of the SDG indicators for 514 districts: goal tiles in the official SDG colours, maps of each indicator as a value or a 0\u2013100 score, goal scores and a provisional SDG Index: Indonesia District Level, district profiles, province summaries and rankings. Goals 1 (poverty) and 2 (hunger) so far. English and Bahasa Indonesia.",
+            description_id: "Atlas interaktif indikator TPB/SDGs untuk 514 kabupaten/kota: ubin goal berwarna resmi SDG, peta setiap indikator sebagai nilai atau skor 0\u2013100, skor goal dan Indeks Tujuan Pembangunan Berkelanjutan kabupaten/kota (sementara), profil wilayah, ringkasan provinsi, dan peringkat. Sejauh ini Goal 1 (kemiskinan) dan Goal 2 (kelaparan). Bahasa Indonesia dan Inggris.",
+            tags: ["app", "sdgs", "atlas", "interactive"],
+            color: "emerald",
+            icon: "MapIcon",
+            date: "2026-12-12",
+            pinned: true,
+            links: [
+              { label_key: "link.launchDashboard", url: "https://quarcs-lab.github.io/indonesia514/atlas/sdgs/", type: "app" },
+              { label_key: "link.sourceCode", url: "https://github.com/quarcs-lab/indonesia514/tree/main/atlas/sdgs", type: "github" },
+            ],
+          },
           // Placeholder App
           {
             id: "geoexplorer-placeholder",
@@ -971,6 +989,7 @@
           cyan:   { bg: "bg-cyan-950/50",   text: "text-cyan-400",   tagBg: "bg-cyan-950/30",   tagText: "text-cyan-300" },
           amber:  { bg: "bg-amber-950/50",  text: "text-amber-400",  tagBg: "bg-amber-950/30",  tagText: "text-amber-300" },
           violet: { bg: "bg-violet-950/50", text: "text-violet-400", tagBg: "bg-violet-950/30", tagText: "text-violet-300" },
+          emerald: { bg: "bg-emerald-950/50", text: "text-emerald-400", tagBg: "bg-emerald-950/30", tagText: "text-emerald-300" },
         };
 
         const ICON_MAP = { BookOpen, Database, Globe, MapIcon };
@@ -1373,6 +1392,7 @@
           cyan:   "hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-500/10",
           amber:  "hover:border-amber-500/40 hover:shadow-lg hover:shadow-amber-500/10",
           violet: "hover:border-violet-500/40 hover:shadow-lg hover:shadow-violet-500/10",
+          emerald: "hover:border-emerald-500/40 hover:shadow-lg hover:shadow-emerald-500/10",
         };
 
         const ContentCard = ({ item }) => {
