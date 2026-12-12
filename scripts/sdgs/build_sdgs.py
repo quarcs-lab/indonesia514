@@ -5,7 +5,7 @@ Run from the repository root:
     python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR \
         --pdrb-sector-file RAW_PDRB_SECTOR_FILE --rai-file RAW_RAI_FILE \
         --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE --ipm-file RAW_IPM_FILE \
-        --gini-file RAW_GINI_FILE
+        --gini-file RAW_GINI_FILE --household-file RAW_HOUSEHOLD_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -37,6 +37,14 @@ RAW_GINI_FILE (Goal 10): gini_kabkota_bpsprov_api.csv, the Gini ratio of distric
 the tables of the BPS provincial offices (one table per province domain, BPS Web API),
 written by BPS_API_Scrapper/script/fetch_gini_kabkota.py. Districts are listed by name
 only and matched within their province; see gini_ratio().
+
+RAW_HOUSEHOLD_FILE (Goals 6 and 7): air_sanitasi_listrik_kabkota_api.csv, BPS Web API
+district tables of households with improved drinking water (var 2830, 2020-2025), improved
+sanitation (var 2748, 2020-2025) and electric lighting (var 2832, 2021-2025), written by
+BPS_API_Scrapper/script/fetch_air_sanitasi_listrik_kabkota.py. In var 2832 the Papua
+districts of the 2022 split hold their 2021-2023 values under the old codes, and the
+regencies named like a city of the same province repeat the city value; see
+household_access().
 
 RAW_PDRB_SECTOR_FILE (Goal 9): pdrb_kabkota_sektor_adhk.csv, BPS GRDP by district,
 year and category A-U at constant 2010 prices, with the old BPS district code in
@@ -349,6 +357,84 @@ def rural_access(path):
     return df
 
 
+HOUSEHOLD_VARS = {   # BPS Web API var -> indicator, source
+    2830: ("drinking_water", "BPS WebAPI var 2830: Persentase Rumah Tangga yang Memiliki Akses terhadap "
+                             "Sumber Air Minum Layak menurut Kabupaten/Kota (Susenas)"),
+    2748: ("sanitation", "BPS WebAPI var 2748: Persentase rumah tangga yang memiliki akses terhadap "
+                         "sanitasi layak menurut kabupaten/kota (Susenas)"),
+    2832: ("electricity", "BPS WebAPI var 2832: Persentase Rumah Tangga yang menggunakan Listrik "
+                          "(PLN/Non PLN) (Susenas)"),
+}
+HOUSEHOLD_YEARS = {2830: range(2020, 2026), 2748: range(2020, 2026), 2832: range(2021, 2026)}
+CITY_COPY_VARS = {2832}   # tables whose regency rows repeat the city of the same name
+
+
+def city_name_pairs():
+    """(regency, city) districtIDs with the same name in the same province, e.g. Kupang."""
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID", "district_bahasa", "provinceID"])
+    # letters only, without NAME_ALIASES: Mempawah (formerly Pontianak) is not a same-name pair
+    ids["base"] = (ids["district_bahasa"].str.replace(r"^(Kota|Kabupaten)\s+", "", regex=True)
+                   .str.lower().str.replace(r"[^a-z]", "", regex=True))
+    ids["city"] = ids["districtID"] % 100 >= 71
+    pairs = ids[~ids["city"]].merge(ids[ids["city"]], on=["provinceID", "base"], suffixes=("_kab", "_kota"))
+    return list(zip(pairs["districtID_kab"], pairs["districtID_kota"]))
+
+
+def household_access(path):
+    """Households with improved drinking water (SDG 6.1.1 proxy), improved sanitation (6.2.1
+    proxy) and electric lighting (7.1.1 proxy), percent, from the BPS district tables.
+
+    Rows with level "kabkota" carry the current district code. In var 2832 the 26 Papua
+    districts of the 2022 split have no value for 2021-2023 under their new codes; the same
+    districts are listed by name under their old codes (level "kabkota_kode_lama") and
+    those values are used (they must agree where both exist).
+
+    In var 2832 each regency named like a city of the same province (Kupang, Bima, Sorong,
+    Solok and 21 more pairs) repeats the value of the city in every year, including
+    values such as Solok 2025 = 99.64 and Kupang 2021 = 99.97. These regency values are
+    removed (FLAG_REMOVED). A table in CITY_COPY_VARS must have such copies in every
+    year; the other tables must have none outside 100.0.
+    """
+    raw = pd.read_csv(path)
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
+    pairs = city_name_pairs()
+    out = []
+    for var, (indicator, source) in HOUSEHOLD_VARS.items():
+        part = raw[raw["var_id"] == var]
+        kab = part[part["level"] == "kabkota"]
+        if set(kab["domain_id"]) != set(ids) or kab.duplicated(["domain_id", "year"]).any():
+            sys.exit(f"{path}: var {var} does not list each of the {N_DISTRICTS} districts once a year")
+        v = kab.pivot(index="domain_id", columns="year", values="value")
+        old = part[part["level"] == "kabkota_kode_lama"]
+        if len(old):
+            names = kab.drop_duplicates("domain_id").set_index(kab.drop_duplicates("domain_id")["domain_name"].map(key))["domain_id"]
+            ov = old.assign(districtID=old["domain_name"].map(key).map(names))
+            if ov["districtID"].isna().any():
+                sys.exit(f"{path}: var {var} old-code names without a current district: "
+                         f"{sorted(ov.loc[ov['districtID'].isna(), 'domain_name'].unique())}")
+            ov = ov.pivot(index="districtID", columns="year", values="value").reindex(columns=v.columns)
+            both = v.reindex(ov.index).notna() & ov.notna()
+            if ((v.reindex(ov.index) - ov).abs()[both] > 1e-9).any().any():
+                sys.exit(f"{path}: var {var} new and old codes disagree")
+            v.loc[ov.index] = v.loc[ov.index].fillna(ov)
+        v = v.reindex(index=ids, columns=list(HOUSEHOLD_YEARS[var]))
+        copies = pd.DataFrame(False, index=v.index, columns=v.columns)
+        for k, c in pairs:
+            copies.loc[k] = (v.loc[k] - v.loc[c]).abs().lt(1e-9) & v.loc[k].notna()
+        if var in CITY_COPY_VARS:
+            if not copies.loc[[k for k, _ in pairs]].all().all():
+                sys.exit(f"{path}: var {var} no longer copies city values into regencies: check CITY_COPY_VARS")
+        elif (copies & v.lt(100)).any().any():
+            sys.exit(f"{path}: var {var} has regencies equal to their city below 100: check CITY_COPY_VARS")
+        removed = copies if var in CITY_COPY_VARS else copies & False
+        df = long_by_id(v.mask(removed), indicator, source)
+        hit = removed.stack()
+        hit = set(hit[hit].index)
+        df.loc[[(d, y) in hit for d, y in zip(df["districtID"], df["year"])], "flag"] = FLAG_REMOVED
+        out.append(df)
+    return pd.concat(out, ignore_index=True)
+
+
 def ipm_components(path):
     """Goals 3, 4 and 5 from the BPS IPM tables (Web API, domain 0000).
 
@@ -499,6 +585,8 @@ def main():
                         help="BPS IPM and its components, Web API (ipm_komponen_kabkota_api.csv)")
     parser.add_argument("--gini-file", required=True,
                         help="Gini ratio by district, BPS provincial tables (gini_kabkota_bpsprov_api.csv)")
+    parser.add_argument("--household-file", required=True,
+                        help="BPS drinking water, sanitation and electricity by district (air_sanitasi_listrik_kabkota_api.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -514,9 +602,9 @@ def main():
         sys.exit(f"Names that match no districtID: {unmatched} (add them to NAME_ALIASES)")
     named["districtID"] = named["districtID"].astype(int)
     named["flag"] = ""
-    # Tables that already carry a district code (Goals 3, 4, 5, 8, 9 and 11), or matched
+    # Tables that already carry a district code (Goals 3 to 9 and 11), or matched
     # within their province (Goal 10).
-    coded = [ipm_components(args.ipm_file), gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
+    coded = [ipm_components(args.ipm_file), household_access(args.household_file), gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
              rural_access(args.rai_file), pm25()]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 

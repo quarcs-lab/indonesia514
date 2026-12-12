@@ -2,13 +2,13 @@
 
 An interactive atlas of the SDGs indicators in [`sdgs/`](../../sdgs/README.md) for the 514 districts: maps, 0–100 scores, district profiles, province summaries and rankings, in Bahasa Indonesia and English, with a light and a dark theme.
 
-**Open it:** [`index.html`](index.html) is one self-contained file (about 2.6 MB). It works offline in any browser; only the web fonts need an internet connection.
+**Open it:** [`index.html`](index.html) is one self-contained file (about 2.7 MB). It works offline in any browser; only the web fonts need an internet connection.
 
 ## What it shows
 
 * **Goal tiles** in the official SDG colours. Goals with data can be opened; the others are pale until their data is added.
 * **SDG index** (provisional): the mean of the goal scores, for the years in which every goal in the atlas has data (now 2017–2024, Goals 1, 2, 4, 5, 9 and 11; 2025 has no index because PM2.5, Goal 11, ends in 2024). A district without a score in one of the goals has no index in that year (for example the Papua districts without a manufacturing share before 2023).
-* **Goal score**: the mean of the 0–100 scores of the goal's indicators. Indicators listed in `NOT_IN_INDEX` in `build_atlas.py` are shown but not scored: the Rural Access Index (Goal 9) exists only for 2014 and 2018–2020 and would make the Goal 9 score and the SDG index jump between 2020 and 2021 (median +2, up to +12 points). The Goal 9 score is therefore the manufacturing share score. GRDP per capita growth (Goal 8, 2021–2025) is also in `NOT_IN_INDEX`: counted, it would cut the index to 2021–2024. Life expectancy (Goal 3, SP2020 Long Form, 2020–2026) is in `NOT_IN_INDEX` for the same reason: counted, it would cut the index to 2020–2024. The Gini ratio (Goal 10) is in `NOT_IN_INDEX` because Aceh and Gorontalo have no district values: counted, their 29 districts would have no index in any year. Goals 3, 8 and 10 can be opened but have no goal score.
+* **Goal score**: the mean of the 0–100 scores of the goal's indicators. Indicators listed in `NOT_IN_INDEX` in `build_atlas.py` are shown but not scored: the Rural Access Index (Goal 9) exists only for 2014 and 2018–2020 and would make the Goal 9 score and the SDG index jump between 2020 and 2021 (median +2, up to +12 points). The Goal 9 score is therefore the manufacturing share score. GRDP per capita growth (Goal 8, 2021–2025) is also in `NOT_IN_INDEX`: counted, it would cut the index to 2021–2024. Life expectancy (Goal 3, SP2020 Long Form, 2020–2026) is in `NOT_IN_INDEX` for the same reason: counted, it would cut the index to 2020–2024. The Gini ratio (Goal 10) is in `NOT_IN_INDEX` because Aceh and Gorontalo have no district values: counted, their 29 districts would have no index in any year. Improved drinking water and sanitation (Goal 6, 2020–2025) and electric lighting (Goal 7, 2021–2025) are in `NOT_IN_INDEX` for the same reason: counted, they would cut the index to 2020–2024 or 2021–2024. Goals 3, 6, 7, 8 and 10 can be opened but have no goal score.
 * **Indicators**: each one as its value (quantile map in the goal colour) or as a 0–100 score. Hatched districts are those where the indicator does not apply (flag `not_applicable`, e.g. the Rural Access Index for cities without rural population); they are shown apart from "no data".
 * **Compare tab**: a scatter plot of any two measures (SDG index, goal scores or indicators) for one year, one dot per district coloured by island group, with the national medians as dashed lines, an OLS trend line and the Pearson correlation. Up to 4 districts can be highlighted (from the search box, by clicking a dot, or with "+ Compare" in the district profile); for them the tab also shows the SDG score profile (bars per goal, with the national and optionally the province median) and a table of all indicators with values, national ranks and scores. The year is the selected year or, when an indicator has no value that year, its latest earlier year.
 * **JPEG download**: the map and each chart of the Compare tab have a "Download JPEG" menu with three sizes for slides (16:9 at 1920×1080, 4:3 at 1600×1200, square at 1080×1080). The image has a plain white background, the SDG colour band, title, legend and a source line, also when the atlas is in the dark theme. It is drawn in the browser; nothing is sent to a server.
@@ -37,7 +37,7 @@ After `sdgs/sdgs.csv` changes (new indicator or new year):
 python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR \
     --pdrb-sector-file RAW_PDRB_SECTOR_FILE --rai-file RAW_RAI_FILE \
     --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE --ipm-file RAW_IPM_FILE \
-    --gini-file RAW_GINI_FILE
+    --gini-file RAW_GINI_FILE --household-file RAW_HOUSEHOLD_FILE
 python scripts/sdgs/build_atlas.py
 ```
 
