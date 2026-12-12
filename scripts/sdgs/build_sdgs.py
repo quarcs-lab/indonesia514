@@ -2,7 +2,8 @@
 
 Run from the repository root:
 
-    python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR
+    python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR \
+        --pdrb-sector-file RAW_PDRB_SECTOR_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -15,11 +16,17 @@ RAW_POU_DIR (Goal 2):
 
     Prevalensi Ketidakcukupan Konsumsi Pangan (Persen) Per Kabupaten_kota, <year>.csv   (PoU 2017 onwards)
 
-The BPS tables list districts by name only (no codes). Names are matched to
-districtID through `district_bahasa` in gdp/gdp.csv; the few old names are
-mapped in NAME_ALIASES. The script stops if a name does not match, if a
-district-year appears twice, if a value breaks P2 <= P1 <= P0, or if a
-percent value is outside 0-100.
+RAW_PDRB_SECTOR_FILE (Goal 9): pdrb_kabkota_sektor_adhk.csv, BPS GRDP by district,
+year and category A-U at constant 2010 prices, with the old BPS district code in
+domain_id (matched through `districtID_old` in gdp/gdp.csv).
+
+Goal 11 comes from a file already in this repository: pm25/pm25_annual.csv.gz (PM2.5).
+
+The BPS tables of Goals 1 and 2 list districts by name only (no codes). Names are
+matched to districtID through `district_bahasa` in gdp/gdp.csv; the few old names
+are mapped in NAME_ALIASES. The script stops if a name does not match, if a
+district-year appears twice, if a table does not have all 514 districts, if a
+value breaks P2 <= P1 <= P0, or if a percent value is outside 0-100.
 
 Output:
   sdgs/sdgs.csv            long: standard identifier columns, then year,
@@ -63,8 +70,13 @@ GOAL_FOLDERS = {
     16: "goal16_institutions", 17: "goal17_partnerships",
 }
 
-FLAG_MISSING = "not_in_source"   # no value in the BPS table (mostly districts not yet formed)
+FLAG_MISSING = "not_in_source"   # no value in the source table (mostly districts not yet formed)
 FLAG_REMOVED = "implausible_removed"
+FLAG_PRELIMINARY = "preliminary"  # value kept; BPS preliminary figure (angka sementara)
+
+# Goal 9: manufacturing share of GRDP (BPS sector table), see manufacturing_share().
+MANUF_YEARS = range(2015, 2026)
+MANUF_PRELIMINARY = {2024, 2025}
 
 
 def key(name):
@@ -142,10 +154,61 @@ def undernourishment(folder):
     return df
 
 
+def long_by_id(wide, indicator, source):
+    """Wide table (index districtID, one column per year) -> long rows with districtID, year, value."""
+    df = wide.rename_axis(index="districtID", columns=None).reset_index().melt(
+        id_vars="districtID", var_name="year", value_name="value")
+    df["year"] = df["year"].astype(int)
+    df["indicator"] = indicator
+    df["source"] = source
+    df["flag"] = ""
+    return df
+
+
+def manufacturing_share(path):
+    """Manufacturing value added (category C) as a percent of GRDP, constant 2010 prices (SDG 9.2.1).
+
+    `path` is the BPS sector table (pdrb_kabkota_sektor_adhk.csv): one row per district
+    (old BPS code in domain_id), year and category A-U. GRDP is the sum of the categories
+    of that district and year. A district-year without category C, or absent from the
+    table, is missing (FLAG_MISSING).
+    """
+    raw = pd.read_csv(path)
+    raw = raw[raw["year"].isin(MANUF_YEARS)]
+    if set(raw["adhb_adhk"]) != {"ADHK"}:
+        sys.exit(f"{path}: expected constant-price (ADHK) rows only")
+    if raw.duplicated(["domain_id", "year", "kategori"]).any():
+        sys.exit(f"{path}: duplicate (domain_id, year, kategori) rows")
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID", "districtID_old"])
+    old_to_new = dict(zip(ids["districtID_old"], ids["districtID"]))
+    unknown = sorted(set(raw["domain_id"]) - set(old_to_new))
+    if unknown:
+        sys.exit(f"{path}: domain_id without a districtID_old in gdp/gdp.csv: {unknown}")
+    raw["districtID"] = raw["domain_id"].map(old_to_new)
+    grdp = raw.groupby(["districtID", "year"])["value"].sum()
+    manuf = raw[raw["kategori"] == "C"].set_index(["districtID", "year"])["value"]
+    share = (100 * manuf / grdp).unstack("year")
+    share = share.reindex(index=ids["districtID"], columns=list(MANUF_YEARS))
+    df = long_by_id(share, "manufacturing_share", "BPS")
+    df.loc[df["year"].isin(MANUF_PRELIMINARY) & df["value"].notna(), "flag"] = FLAG_PRELIMINARY
+    return df
+
+
+def pm25():
+    """Annual mean PM2.5 (micrograms per m3), area mean over each district, from pm25/pm25_annual.csv.gz."""
+    raw = pd.read_csv("pm25/pm25_annual.csv.gz", usecols=["districtID", "year", "pm25_mean", "complete_year"])
+    if not raw["complete_year"].all():
+        sys.exit("pm25/pm25_annual.csv.gz: some district-years do not have 12 months")
+    wide = raw.pivot(index="districtID", columns="year", values="pm25_mean")
+    return long_by_id(wide, "air_pm25", "ACAG SatPM V6.GL.03 (Indonesia514 pm25/)")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--poverty-dir", required=True, help="folder with the BPS P0, P1 and P2 tables")
     parser.add_argument("--pou-dir", required=True, help="folder with the BPS prevalence of undernourishment tables")
+    parser.add_argument("--pdrb-sector-file", required=True,
+                        help="BPS GRDP by sector, constant 2010 prices (pdrb_kabkota_sektor_adhk.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -153,20 +216,28 @@ def main():
     if len(lookup) != N_DISTRICTS:
         sys.exit("district_bahasa in gdp/gdp.csv is not unique after normalising")
 
-    df = pd.concat([poverty(args.poverty_dir), undernourishment(args.pou_dir)], ignore_index=True)
-    df["districtID"] = df["name"].map(key).map(lookup)
-    unmatched = sorted(df.loc[df["districtID"].isna(), "name"].unique())
+    # BPS tables matched by district name (Goals 1 and 2).
+    named = pd.concat([poverty(args.poverty_dir), undernourishment(args.pou_dir)], ignore_index=True)
+    named["districtID"] = named["name"].map(key).map(lookup)
+    unmatched = sorted(named.loc[named["districtID"].isna(), "name"].unique())
     if unmatched:
         sys.exit(f"Names that match no districtID: {unmatched} (add them to NAME_ALIASES)")
-    df["districtID"] = df["districtID"].astype(int)
+    named["districtID"] = named["districtID"].astype(int)
+    named["flag"] = ""
+    # Tables that already carry a district code (Goals 9 and 11).
+    coded = [manufacturing_share(args.pdrb_sector_file), pm25()]
+    df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
+
+    unknown_ids = set(df["districtID"]) - set(ids["districtID"])
+    if unknown_ids:
+        sys.exit(f"districtID not in gdp/gdp.csv: {sorted(unknown_ids)}")
     if df.duplicated(["districtID", "year", "indicator"]).any():
         sys.exit("Duplicate (districtID, year, indicator) rows in the source tables")
     per_table = df.groupby(["indicator", "year"]).size()
     if (per_table != N_DISTRICTS).any():
         sys.exit(f"Tables without {N_DISTRICTS} districts:\n{per_table[per_table != N_DISTRICTS]}")
 
-    df["flag"] = ""
-    df.loc[df["value"].isna(), "flag"] = FLAG_MISSING
+    df.loc[df["value"].isna() & (df["flag"] == ""), "flag"] = FLAG_MISSING
     for (did, year, indicator), _reason in IMPLAUSIBLE.items():
         hit = (df["districtID"] == did) & (df["year"] == year) & (df["indicator"] == indicator)
         if hit.sum() != 1:
@@ -185,7 +256,7 @@ def main():
     if (percent & ~df["value"].between(0, 100) & df["value"].notna()).any():
         sys.exit("Some percent values are outside 0-100: check the source tables")
 
-    out = ids.merge(df.drop(columns="name"), on="districtID", how="right")[OUT_COLUMNS]
+    out = ids.merge(df, on="districtID", how="right")[OUT_COLUMNS]
     out = out.sort_values(["districtID", "year", "indicator"])
     out.to_csv("sdgs/sdgs.csv", index=False, lineterminator="\n")
     print(f"sdgs/sdgs.csv: {len(out):,} rows; {out['districtID'].nunique()} districts, "

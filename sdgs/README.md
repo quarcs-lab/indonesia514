@@ -19,14 +19,16 @@ sdgs/
 | --- | --- | --- | --- |
 | 1 No poverty | [`goal01_no_poverty/`](goal01_no_poverty/README.md) | Poverty P0 (SDG 1.2.1), P1, P2 | 2004–2026 |
 | 2 Zero hunger | [`goal02_zero_hunger/`](goal02_zero_hunger/README.md) | Prevalence of undernourishment (SDG 2.1.1) | 2017–2025 |
+| 9 Industry, innovation and infrastructure | [`goal09_industry/`](goal09_industry/README.md) | Manufacturing share of GRDP (SDG 9.2.1) | 2015–2025 |
+| 11 Sustainable cities and communities | [`goal11_cities/`](goal11_cities/README.md) | Annual mean PM2.5, district area mean (proxy for SDG 11.6.2) | 1998–2024 |
 
-Goal folders follow the names `goal03_health`, `goal04_education`, `goal05_gender`, `goal06_water_sanitation`, `goal07_energy`, `goal08_work_growth`, `goal09_industry`, `goal10_inequality`, `goal11_cities`, `goal12_consumption`, `goal13_climate`, `goal14_life_below_water`, `goal15_life_on_land`, `goal16_institutions`, `goal17_partnerships`. A folder is created when its first indicator is added.
+Goal folders follow the names `goal03_health`, `goal04_education`, `goal05_gender`, `goal06_water_sanitation`, `goal07_energy`, `goal08_work_growth`, `goal10_inequality`, `goal12_consumption`, `goal13_climate`, `goal14_life_below_water`, `goal15_life_on_land`, `goal16_institutions`, `goal17_partnerships`. A folder is created when its first indicator is added.
 
 ## Files
 
 | File | Content |
 | --- | --- |
-| `sdgs.csv` | All indicators in **long format**: one row per district, year and indicator (now 40,092 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment). Each indicator covers only the years its source publishes |
+| `sdgs.csv` | All indicators in **long format**: one row per district, year and indicator (now 59,624 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 11 years of manufacturing share and 27 years of PM2.5). Each indicator covers only the years its source publishes |
 | `indicators.csv` | One row per indicator: code, short code, goal, target, SDG code, English and Indonesian names, unit, direction, source and source URL, years |
 | `goalNN_*/<indicator>.csv` | The same values in **wide format**, one file per indicator in the folder of its goal: 514 rows, one column per year (`<short_code>_<year>`, e.g. `p0_2004`), like `gdp/gdp.csv`. Generated from `sdgs.csv`; no flags |
 
@@ -38,9 +40,9 @@ The file starts with the standard identifier columns (`districtID` … `nameID`,
 | --- | --- |
 | `year` | Year of the value |
 | `indicator` | Indicator code, described in `indicators.csv` (e.g. `poverty_p0`) |
-| `value` | The value, in the unit given in `indicators.csv`. Empty when there is no value |
+| `value` | The value, in the unit given in `indicators.csv` (`percent`, `index` or `ug/m3`). Empty when there is no value |
 | `source` | Short name of the source (e.g. `BPS`) |
-| `flag` | Empty for a normal value. `not_in_source`: the source table has no value (mostly districts not yet formed). `implausible_removed`: the source value is impossible and was removed (see the goal README). `preliminary` and `estimate` are reserved for later indicators |
+| `flag` | Empty for a normal value. `not_in_source`: the source table has no value (mostly districts not yet formed). `implausible_removed`: the source value is impossible and was removed (see the goal README). `preliminary`: the value is kept but is a BPS preliminary figure (*angka sementara*). `estimate` is reserved for later indicators |
 
 **Which file to use.** `sdgs.csv` is the main file: all indicators in one table, with flags, and the source for the GeoExplorer. The wide files are copies for spreadsheets and for merging with the other wide files in this repository. Both are written by [`scripts/sdgs/build_sdgs.py`](../scripts/sdgs/build_sdgs.py), and the validator checks that they hold the same values.
 
