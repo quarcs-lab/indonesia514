@@ -3,7 +3,8 @@
 Run from the repository root:
 
     python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR \
-        --pdrb-sector-file RAW_PDRB_SECTOR_FILE --rai-file RAW_RAI_FILE
+        --pdrb-sector-file RAW_PDRB_SECTOR_FILE --rai-file RAW_RAI_FILE \
+        --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -15,6 +16,13 @@ Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1)
 RAW_POU_DIR (Goal 2):
 
     Prevalensi Ketidakcukupan Konsumsi Pangan (Persen) Per Kabupaten_kota, <year>.csv   (PoU 2017 onwards)
+
+RAW_GDP_FILE and RAW_POPULATION_FILE (Goal 8), both from the BPS Web API:
+gdp_514_spending_real_long.csv, GRDP by expenditure at constant 2010 prices (rows with
+komponen "PDRB"; domain_id is the current district code, the same values as
+gdp/gdp.csv), and penduduk_kabkota_sp2020_api.csv, district population from the
+SP2020-based projection (rows with level "kabkota"), written by
+BPS_API_Scrapper/script/fetch_penduduk_kabkota.py.
 
 RAW_PDRB_SECTOR_FILE (Goal 9): pdrb_kabkota_sektor_adhk.csv, BPS GRDP by district,
 year and category A-U at constant 2010 prices, with the old BPS district code in
@@ -83,6 +91,11 @@ FLAG_NOT_APPLICABLE = "not_applicable"  # the indicator is not defined for this 
 # Goal 9: manufacturing share of GRDP (BPS sector table), see manufacturing_share().
 MANUF_YEARS = range(2015, 2026)
 MANUF_PRELIMINARY = {2024, 2025}
+
+# Goal 8: real GRDP per capita growth, see gdp_pc_growth(). Population (SP2020 projection)
+# starts in 2020, so growth starts in 2021.
+GROWTH_YEARS = range(2021, 2026)
+GDP_PRELIMINARY = {2024, 2025}   # BPS: 2024 angka sementara, 2025 angka sangat sementara
 
 # Goal 9: Rural Access Index (Table A1 of Wahyuni et al. 2022), see rural_access().
 RAI_YEARS = [2014, 2018, 2019, 2020]
@@ -206,6 +219,40 @@ def manufacturing_share(path):
     return df
 
 
+def gdp_pc_growth(gdp_path, population_path):
+    """Annual growth of real GRDP per capita, percent (SDG 8.1.1).
+
+    GRDP per capita = GRDP at constant 2010 prices / population, both from the BPS Web API.
+    Growth in year t = 100 * (per capita t / per capita t-1 - 1). A growth that uses a
+    preliminary GRDP (GDP_PRELIMINARY) gets FLAG_PRELIMINARY.
+    """
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
+    years = list(range(GROWTH_YEARS[0] - 1, GROWTH_YEARS[-1] + 1))
+    gdp = pd.read_csv(gdp_path)
+    gdp = gdp[(gdp["komponen"] == "PDRB") & gdp["year"].isin(years)]
+    if set(gdp["adhb_adhk"]) != {"ADHK"}:
+        sys.exit(f"{gdp_path}: expected constant-price (ADHK) rows only")
+    coded = gdp["districtID"].notna()
+    if (gdp.loc[coded, "districtID"] != gdp.loc[coded, "domain_id"]).any():
+        sys.exit(f"{gdp_path}: domain_id is not the current district code")
+    pop = pd.read_csv(population_path)
+    pop = pop[(pop["level"] == "kabkota") & pop["year"].isin(years)]
+    tables = {}
+    for name, df, col in [("GRDP", gdp, "value"), ("population", pop, "penduduk")]:
+        if df.duplicated(["domain_id", "year"]).any():
+            sys.exit(f"{name}: duplicate (domain_id, year) rows")
+        wide = df.pivot(index="domain_id", columns="year", values=col)
+        if set(wide.index) != set(ids) or list(wide.columns) != years or wide.isna().any().any() or (wide <= 0).any().any():
+            sys.exit(f"{name}: expected a positive value for all {N_DISTRICTS} districts in {years[0]}-{years[-1]}")
+        tables[name] = wide
+    per_capita = tables["GRDP"] / tables["population"]
+    growth = 100 * (per_capita / per_capita.shift(axis=1) - 1)
+    growth = growth[list(GROWTH_YEARS)].reindex(ids)
+    df = long_by_id(growth, "gdp_pc_growth", "BPS WebAPI (PDRB ADHK 2010; population SP2020 projection)")
+    df.loc[df["year"].isin(GDP_PRELIMINARY), "flag"] = FLAG_PRELIMINARY
+    return df
+
+
 def rural_access(path):
     """Rural Access Index (SDG 9.1.1): percent of the rural population within 2 km of an
     all-season national or provincial road, from Table A1 of Wahyuni et al. (2022).
@@ -267,6 +314,10 @@ def main():
     parser.add_argument("--pou-dir", required=True, help="folder with the BPS prevalence of undernourishment tables")
     parser.add_argument("--pdrb-sector-file", required=True,
                         help="BPS GRDP by sector, constant 2010 prices (pdrb_kabkota_sektor_adhk.csv)")
+    parser.add_argument("--gdp-file", required=True,
+                        help="BPS GRDP by expenditure, constant 2010 prices (gdp_514_spending_real_long.csv)")
+    parser.add_argument("--population-file", required=True,
+                        help="BPS district population, SP2020 projection (penduduk_kabkota_sp2020_api.csv)")
     parser.add_argument("--rai-file", required=True,
                         help="Rural Access Index, Table A1 of Wahyuni et al. 2022 (rai_wahyuni2022_tableA1.csv)")
     args = parser.parse_args()
@@ -284,8 +335,9 @@ def main():
         sys.exit(f"Names that match no districtID: {unmatched} (add them to NAME_ALIASES)")
     named["districtID"] = named["districtID"].astype(int)
     named["flag"] = ""
-    # Tables that already carry a district code (Goals 9 and 11).
-    coded = [manufacturing_share(args.pdrb_sector_file), rural_access(args.rai_file), pm25()]
+    # Tables that already carry a district code (Goals 8, 9 and 11).
+    coded = [gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
+             rural_access(args.rai_file), pm25()]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
     unknown_ids = set(df["districtID"]) - set(ids["districtID"])
