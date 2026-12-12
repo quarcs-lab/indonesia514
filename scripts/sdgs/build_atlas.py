@@ -19,7 +19,8 @@ Scores (0-100), following the SDSN SDG Index and the SDG Atlas of Bolivia:
     all district-years of that indicator, so scores are comparable over time
     and a few extreme values do not set the scale. Values beyond the bounds
     are capped at 0 or 100.
-  * A goal score is the mean of the scores of its indicators in that year.
+  * A goal score is the mean of the scores of its indicators in that year,
+    leaving out the indicators in NOT_IN_INDEX (shown, but not scored).
   * The SDG index is the mean of the goal scores, for the years in which every
     goal in the atlas has a score. A district without a score in one of the
     goals has no index in that year.
@@ -67,6 +68,11 @@ SHORT = {
     "manufacturing_share": ("Manufacturing share", "Porsi industri pengolahan"),
     "air_pm25": ("PM2.5 concentration", "Konsentrasi PM2.5"),
 }
+# Indicators shown in the atlas but left out of goal scores and the SDG index, because
+# their years are too sparse: in the years they exist they would shift the goal score.
+NOT_IN_INDEX = {
+    "rural_access": ("only 2014 and 2018-2020", "hanya 2014 dan 2018-2020"),
+}
 UNIT = {"percent": ("%", "%"), "percent_change": ("%", "%"), "index": ("index", "indeks"),
         "ug/m3": ("µg/m³", "µg/m³")}
 
@@ -113,6 +119,7 @@ def main():
             "years": [int(y) for y in wide.columns],
             "best": round(float(best), 2), "worst": round(float(worst), 2),
             # Districts for which the indicator is not defined (flag not_applicable), by position.
+            "inIndex": m["indicator"] not in NOT_IN_INDEX,
             "na": [order.index(d) for d in sorted(set(part.loc[part["flag"] == "not_applicable", "districtID"]))],
         })
         values[m["indicator"]] = {int(y): rnd(v[:, i], decimals) for i, y in enumerate(wide.columns)}
@@ -120,8 +127,8 @@ def main():
 
     # Goal scores: mean of the indicator scores of the goal, per year.
     goal_scores, goal_years = {}, {}
-    for g in sorted({i["goal"] for i in indicators}):
-        keys = [i["key"] for i in indicators if i["goal"] == g]
+    for g in sorted({i["goal"] for i in indicators if i["inIndex"]}):
+        keys = [i["key"] for i in indicators if i["goal"] == g and i["inIndex"]]
         years = sorted({y for k in keys for y in scores[k]})
         goal_scores[g] = {}
         for y in years:
@@ -138,6 +145,7 @@ def main():
     for n, color, en, id_ in GOALS:
         goals.append({"n": n, "color": color, "name": {"en": en, "id": id_},
                       "indicators": [i["key"] for i in indicators if i["goal"] == n],
+                      "scored": [i["key"] for i in indicators if i["goal"] == n and i["inIndex"]],
                       "years": goal_years.get(n, [])})
 
     data = {
