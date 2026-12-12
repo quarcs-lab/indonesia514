@@ -73,6 +73,9 @@ SHORT = {
     "rural_access": ("Rural access (RAI)", "Akses perdesaan (RAI)"),
     "manufacturing_share": ("Manufacturing share", "Porsi industri pengolahan"),
     "gini_ratio": ("Gini ratio", "Rasio Gini"),
+    "drinking_water": ("Improved drinking water", "Air minum layak"),
+    "sanitation": ("Improved sanitation", "Sanitasi layak"),
+    "electricity": ("Electric lighting", "Penerangan listrik"),
     "air_pm25": ("PM2.5 concentration", "Konsentrasi PM2.5"),
 }
 # Indicators shown in the atlas but left out of goal scores and the SDG index, because
@@ -86,6 +89,12 @@ NOT_IN_INDEX = {
                         "hanya 2020-2026 (Long Form SP2020): di indeks, indeks tinggal 2020-2024"),
     "gini_ratio": ("no district values for Aceh and Gorontalo: counted, their 29 districts would have no index",
                    "tidak ada untuk Aceh dan Gorontalo: di indeks, 29 kab/kotanya tidak punya indeks"),
+    "drinking_water": ("only 2020-2025: in the index it would cut the index to 2020-2024",
+                       "hanya 2020-2025: di indeks, indeks tinggal 2020-2024"),
+    "sanitation": ("only 2020-2025: in the index it would cut the index to 2020-2024",
+                   "hanya 2020-2025: di indeks, indeks tinggal 2020-2024"),
+    "electricity": ("only 2021-2025: in the index it would cut the index to 2021-2024",
+                    "hanya 2021-2025: di indeks, indeks tinggal 2021-2024"),
 }
 # Indicators whose best value is fixed rather than the upper percentile: for the ratio of
 # female to male schooling, parity (1) is the best; a ratio above 1 also scores 100.
