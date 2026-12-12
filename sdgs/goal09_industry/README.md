@@ -46,6 +46,8 @@ For both, higher is read as better, as in the SDG targets. A high manufacturing 
    All-zero rows in Papua and West Papua (Mappi, Asmat, Mamberamo Raya, Nduga, Puncak, Intan Jaya) are kept: these remote districts have almost no national or provincial roads.
 3. The other values are kept as printed. Some cities change a lot between 2014 or 2018 and 2019 (Pangkal Pinang 0.2 → 85.4, Parepare 6.9 → 73.3, Sorong City 88.2 → 31.8), probably because of changes in the road map or the urban classification.
 
+In the [SDG atlas](../../atlas/sdgs/README.md) the RAI is shown as an indicator but is not part of the Goal 9 score or the SDG index: with only four years it would make the index jump between 2020 and 2021.
+
 ## Manufacturing share (9.2.1)
 
 ### Source
