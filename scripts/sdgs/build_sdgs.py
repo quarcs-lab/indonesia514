@@ -4,7 +4,7 @@ Run from the repository root:
 
     python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR \
         --pdrb-sector-file RAW_PDRB_SECTOR_FILE --rai-file RAW_RAI_FILE \
-        --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE
+        --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE --ipm-file RAW_IPM_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -23,6 +23,14 @@ komponen "PDRB"; domain_id is the current district code, the same values as
 gdp/gdp.csv), and penduduk_kabkota_sp2020_api.csv, district population from the
 SP2020-based projection (rows with level "kabkota"), written by
 BPS_API_Scrapper/script/fetch_penduduk_kabkota.py.
+
+RAW_IPM_FILE (Goals 3, 4 and 5): ipm_komponen_kabkota_api.csv, the Human Development
+Index (IPM, new method) and its components from the BPS Web API, written by
+BPS_API_Scrapper/script/fetch_ipm_komponen_kabkota.py: life expectancy at birth from the
+SP2020 Long Form (var 2206), mean years of schooling (var 415), expected years of schooling
+(var 417) and mean years of schooling by sex (var 459). The 26 Papua districts of the 2022
+split are also listed under their old codes (level "kabkota_kode_lama"), the only codes
+with values before 2022. See ipm_components().
 
 RAW_PDRB_SECTOR_FILE (Goal 9): pdrb_kabkota_sektor_adhk.csv, BPS GRDP by district,
 year and category A-U at constant 2010 prices, with the old BPS district code in
@@ -96,6 +104,15 @@ MANUF_PRELIMINARY = {2024, 2025}
 # starts in 2020, so growth starts in 2021.
 GROWTH_YEARS = range(2021, 2026)
 GDP_PRELIMINARY = {2024, 2025}   # BPS: 2024 angka sementara, 2025 angka sangat sementara
+
+# Goals 3, 4 and 5: IPM components (BPS Web API), see ipm_components().
+IPM_VARS = {
+    2206: ("life_expectancy", "BPS WebAPI var 2206 (UHH, Long Form SP2020)"),
+    415: ("mean_schooling", "BPS WebAPI var 415 (RLS, IPM new method)"),
+    417: ("expected_schooling", "BPS WebAPI var 417 (HLS, IPM new method)"),
+}
+RLS_BY_SEX_VAR = 459
+RLS_RATIO_SOURCE = "BPS WebAPI var 459 (RLS by sex), female / male"
 
 # Goal 9: Rural Access Index (Table A1 of Wahyuni et al. 2022), see rural_access().
 RAI_YEARS = [2014, 2018, 2019, 2020]
@@ -299,6 +316,59 @@ def rural_access(path):
     return df
 
 
+def ipm_components(path):
+    """Goals 3, 4 and 5 from the BPS IPM tables (Web API, domain 0000).
+
+    * life_expectancy (Goal 3): life expectancy at birth, years, from the SP2020 Long Form
+      (var 2206, 2020 onwards). The older series (var 414) is not used: it is on another
+      basis and 2.9 years lower on average in 2020-2024, so the two cannot be joined.
+    * mean_schooling (Goal 4): mean years of schooling of people aged 25 and over (var 415).
+    * expected_schooling (Goal 4): expected years of schooling at age 7 (var 417).
+    * gender_schooling_ratio (Goal 5): mean years of schooling, female / male (var 459).
+      BPS publishes 2016 only for provinces (FLAG_MISSING). A 0.00 for one sex is an empty
+      cell, not a measurement (e.g. Cirebon 2010, female 0.00, male 6.36): FLAG_REMOVED.
+
+    Rows with level "kabkota_kode_lama" (old codes of the 26 Papua districts split in 2022)
+    are matched through `districtID_old` in gdp/gdp.csv. A value listed under both codes
+    must be the same.
+    """
+    raw = pd.read_csv(path)
+    raw = raw[raw["level"].isin(["kabkota", "kabkota_kode_lama"])
+              & raw["var_id"].isin(list(IPM_VARS) + [RLS_BY_SEX_VAR])].dropna(subset=["value"])
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID", "districtID_old"])
+    old_to_new = dict(zip(ids["districtID_old"], ids["districtID"]))
+    old = raw["level"] == "kabkota_kode_lama"
+    unknown = sorted(set(raw.loc[old, "domain_id"]) - set(old_to_new)) + \
+        sorted(set(raw.loc[~old, "domain_id"]) - set(ids["districtID"]))
+    if unknown:
+        sys.exit(f"{path}: domain_id not in gdp/gdp.csv (districtID or districtID_old): {unknown}")
+    raw["districtID"] = raw["domain_id"].where(~old, raw["domain_id"].map(old_to_new)).astype(int)
+    keys = ["districtID", "var_id", "jenis_kelamin", "year"]
+    if (raw.groupby(keys)["value"].nunique() > 1).any():
+        sys.exit(f"{path}: a Papua district has different values under its old and new code")
+    raw = raw.drop_duplicates(keys)
+
+    frames = []
+    for var, (indicator, source) in IPM_VARS.items():
+        part = raw[(raw["var_id"] == var) & (raw["jenis_kelamin"] == "total")]
+        years = range(part["year"].min(), part["year"].max() + 1)
+        wide = part.pivot(index="districtID", columns="year", values="value")
+        frames.append(long_by_id(wide.reindex(index=ids["districtID"], columns=years), indicator, source))
+
+    sex = raw[raw["var_id"] == RLS_BY_SEX_VAR].pivot_table(
+        index=["districtID", "year"], columns="jenis_kelamin", values="value")
+    female, male = sex["perempuan"], sex["laki-laki"]
+    empty = (female == 0) | (male == 0)
+    ratio = (female / male).mask(empty).unstack("year")
+    years = range(sex.index.get_level_values("year").min(), sex.index.get_level_values("year").max() + 1)
+    df = long_by_id(ratio.reindex(index=ids["districtID"], columns=years), "gender_schooling_ratio",
+                    RLS_RATIO_SOURCE)
+    removed = set(empty[empty].index)
+    df.loc[[(d, y) in removed for d, y in zip(df["districtID"], df["year"])], "flag"] = FLAG_REMOVED
+    frames.append(df)
+    return pd.concat(frames, ignore_index=True)
+
+
 def pm25():
     """Annual mean PM2.5 (micrograms per m3), area mean over each district, from pm25/pm25_annual.csv.gz."""
     raw = pd.read_csv("pm25/pm25_annual.csv.gz", usecols=["districtID", "year", "pm25_mean", "complete_year"])
@@ -320,6 +390,8 @@ def main():
                         help="BPS district population, SP2020 projection (penduduk_kabkota_sp2020_api.csv)")
     parser.add_argument("--rai-file", required=True,
                         help="Rural Access Index, Table A1 of Wahyuni et al. 2022 (rai_wahyuni2022_tableA1.csv)")
+    parser.add_argument("--ipm-file", required=True,
+                        help="BPS IPM and its components, Web API (ipm_komponen_kabkota_api.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -335,8 +407,8 @@ def main():
         sys.exit(f"Names that match no districtID: {unmatched} (add them to NAME_ALIASES)")
     named["districtID"] = named["districtID"].astype(int)
     named["flag"] = ""
-    # Tables that already carry a district code (Goals 8, 9 and 11).
-    coded = [gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
+    # Tables that already carry a district code (Goals 3, 4, 5, 8, 9 and 11).
+    coded = [ipm_components(args.ipm_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
              rural_access(args.rai_file), pm25()]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 

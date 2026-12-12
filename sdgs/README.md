@@ -19,17 +19,20 @@ sdgs/
 | --- | --- | --- | --- |
 | 1 No poverty | [`goal01_no_poverty/`](goal01_no_poverty/README.md) | Poverty P0 (SDG 1.2.1), P1, P2 | 2004–2026 |
 | 2 Zero hunger | [`goal02_zero_hunger/`](goal02_zero_hunger/README.md) | Prevalence of undernourishment (SDG 2.1.1) | 2017–2025 |
+| 3 Good health and well-being | [`goal03_health/`](goal03_health/README.md) | Life expectancy at birth, SP2020 Long Form (supporting) | 2020–2026 |
+| 4 Quality education | [`goal04_education/`](goal04_education/README.md) | Mean years of schooling, age 25+; expected years of schooling, age 7 (supporting) | 2010–2026 |
+| 5 Gender equality | [`goal05_gender/`](goal05_gender/README.md) | Ratio of female to male mean years of schooling (supporting) | 2010–2025, without 2016 |
 | 8 Decent work and economic growth | [`goal08_work_growth/`](goal08_work_growth/README.md) | Growth of real GRDP per capita (SDG 8.1.1) | 2021–2025 |
 | 9 Industry, innovation and infrastructure | [`goal09_industry/`](goal09_industry/README.md) | Rural Access Index (SDG 9.1.1); manufacturing share of GRDP (SDG 9.2.1) | 2014, 2018–2020; 2015–2025 |
 | 11 Sustainable cities and communities | [`goal11_cities/`](goal11_cities/README.md) | Annual mean PM2.5, district area mean (proxy for SDG 11.6.2) | 1998–2024 |
 
-Goal folders follow the names `goal03_health`, `goal04_education`, `goal05_gender`, `goal06_water_sanitation`, `goal07_energy`, `goal10_inequality`, `goal12_consumption`, `goal13_climate`, `goal14_life_below_water`, `goal15_life_on_land`, `goal16_institutions`, `goal17_partnerships`. A folder is created when its first indicator is added.
+Goal folders follow the names `goal06_water_sanitation`, `goal07_energy`, `goal10_inequality`, `goal12_consumption`, `goal13_climate`, `goal14_life_below_water`, `goal15_life_on_land`, `goal16_institutions`, `goal17_partnerships`. A folder is created when its first indicator is added.
 
 ## Files
 
 | File | Content |
 | --- | --- |
-| `sdgs.csv` | All indicators in **long format**: one row per district, year and indicator (now 64,250 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 5 years of GRDP per capita growth, 4 years of the Rural Access Index, 11 years of manufacturing share and 27 years of PM2.5). Each indicator covers only the years its source publishes |
+| `sdgs.csv` | All indicators in **long format**: one row per district, year and indicator (now 93,548 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 7 years of life expectancy, 17 years each of mean and expected schooling, 16 years of the female/male schooling ratio, 5 years of GRDP per capita growth, 4 years of the Rural Access Index, 11 years of manufacturing share and 27 years of PM2.5). Each indicator covers only the years its source publishes |
 | `indicators.csv` | One row per indicator: code, short code, goal, target, SDG code, English and Indonesian names, unit, direction, source and source URL, years |
 | `goalNN_*/<indicator>.csv` | The same values in **wide format**, one file per indicator in the folder of its goal: 514 rows, one column per year (`<short_code>_<year>`, e.g. `p0_2004`), like `gdp/gdp.csv`. Generated from `sdgs.csv`; no flags |
 
@@ -41,7 +44,7 @@ The file starts with the standard identifier columns (`districtID` … `nameID`,
 | --- | --- |
 | `year` | Year of the value |
 | `indicator` | Indicator code, described in `indicators.csv` (e.g. `poverty_p0`) |
-| `value` | The value, in the unit given in `indicators.csv` (`percent`, `percent_change`, `index` or `ug/m3`). Empty when there is no value |
+| `value` | The value, in the unit given in `indicators.csv` (`percent`, `percent_change`, `index`, `years`, `ratio` or `ug/m3`). Empty when there is no value |
 | `source` | Short name of the source (e.g. `BPS`) |
 | `flag` | Empty for a normal value. `not_in_source`: the source table has no value (mostly districts not yet formed). `implausible_removed`: the source value is impossible and was removed (see the goal README). `not_applicable`: the indicator is not defined for this district (e.g. the Rural Access Index for a city without rural population); not the same as missing data. `preliminary`: the value is kept but is a BPS preliminary figure (*angka sementara*). `estimate` is reserved for later indicators |
 

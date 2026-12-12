@@ -349,7 +349,7 @@ const T = {
     kMedian:"Median nasional",kN:"Kab/kota berdata",kMean:"Rata-rata",kBest:"Terbaik",kWorst:"Terburuk",vs:"vs",
     kab:"Kabupaten",kota:"Kota",noData:"Tidak ada data",notApp:"Tidak berlaku",notAppTip:"Tidak berlaku: kota tanpa penduduk perdesaan",
     mapSub:"Klik wilayah atau pilih dari tabel. Batas wilayah: 514 kab/kota (Indonesia514, disederhanakan).",
-    quantile:"Kuantil (5 kelas)",scoreLeg:"Skor",higherWorse:"Nilai lebih tinggi = lebih buruk",higherBetter:"Nilai lebih tinggi = lebih baik",scoreDir:"0 = terburuk, 100 = terbaik",
+    quantile:"Kuantil (5 kelas)",scoreLeg:"Skor",higherWorse:"Nilai lebih tinggi = lebih buruk",parityBetter:"Mendekati 1 (paritas) = lebih baik",higherBetter:"Nilai lebih tinggi = lebih baik",scoreDir:"0 = terburuk, 100 = terbaik",
     detailTitle:"Profil wilayah",detailEmpty:"Pilih satu kabupaten/kota untuk melihat profilnya.",
     detailHow:["Klik wilayah di peta, atau","ketik nama di kotak “Cari kab/kota”, atau","klik baris di tabel peringkat."],
     rank:(r,n)=>`Peringkat <b>${r}</b> dari ${n} kab/kota pada indikator ini (1 = terbaik).`,
@@ -376,7 +376,7 @@ const T = {
     kMedian:"National median",kN:"Districts with data",kMean:"Mean",kBest:"Best",kWorst:"Worst",vs:"vs",
     kab:"Regency",kota:"City",noData:"No data",notApp:"Not applicable",notAppTip:"Not applicable: city without rural population",
     mapSub:"Click a district or pick one from the table. Boundaries: 514 districts (Indonesia514, simplified).",
-    quantile:"Quantiles (5 classes)",scoreLeg:"Score",higherWorse:"Higher value = worse",higherBetter:"Higher value = better",scoreDir:"0 = worst, 100 = best",
+    quantile:"Quantiles (5 classes)",scoreLeg:"Score",higherWorse:"Higher value = worse",higherBetter:"Higher value = better",parityBetter:"Closer to 1 (parity) = better",scoreDir:"0 = worst, 100 = best",
     detailTitle:"District profile",detailEmpty:"Select a district to see its profile.",
     detailHow:["Click a district on the map,","type its name in “Find a district”, or","click a row in the ranking table."],
     rank:(r,n)=>`Ranked <b>${r}</b> of ${n} districts on this indicator (1 = best).`,
@@ -463,7 +463,7 @@ function measure(key, mode){
     short:{id:T.id.scoreOf(ind.short.id),en:T.en.scoreOf(ind.short.en)}, unit:"0–100", years:ind.years, hib:true, dec:1, score:true,
     desc:()=>t("descScore"), get:(i,y)=>{ const a=arr(D.scores[key],y); return a?a[i]:null; }};
   return {key, kind:"ind", ind, goal:ind.goal, color:g.color, label:ind.label, short:ind.short, unit:L(ind.unit), years:ind.years,
-    hib:ind.higherIsBetter, dec:ind.decimals??2, score:false, desc:()=>"",
+    hib:ind.higherIsBetter, target:ind.bestFixed?ind.best:null, dec:ind.decimals??2, score:false, desc:()=>"",
     get:(i,y)=>{ const a=arr(D.values[key],y); return a?a[i]:null; }};
 }
 let M = null;
@@ -479,6 +479,8 @@ const NA = new Map(IND.map(i=>[i.key,new Set(i.na||[])]));
 const isNA = (i,m=M) => m.kind==="ind" && NA.get(m.key).has(i);
 const prevYear = (y,m=M) => { const k=m.years.indexOf(y); return k>0?m.years[k-1]:null; };
 const better = d => d==null||d===0 ? "" : ((d>0)===M.hib ? "good":"bad");
+// Best first. An indicator with a fixed best value (target, e.g. parity 1) ranks by distance to it.
+const cmpBest = (a,b,m=M) => m.target!=null ? Math.abs(a-m.target)-Math.abs(b-m.target) : (m.hib ? b-a : a-b);
 
 /* ---------- colour scale ---------- */
 let scale=null;
@@ -492,7 +494,9 @@ function buildScale(){
   } else {
     const vs=ALL.map(i=>val(i)).filter(v=>v!=null).sort(d3.ascending);
     const br=[.2,.4,.6,.8].map(p=>d3.quantile(vs,p)); const cols=ramp(M.color);
-    const lab=[`< ${fmt(br[0],1)}`,`${fmt(br[0],1)} – ${fmt(br[1],1)}`,`${fmt(br[1],1)} – ${fmt(br[2],1)}`,`${fmt(br[2],1)} – ${fmt(br[3],1)}`,`≥ ${fmt(br[3],1)}`];
+    // One decimal, or two when one decimal would print two equal class bounds (e.g. ratios near 1).
+    const ld=br.some((b,k)=>k>0&&fmt(b,1)===fmt(br[k-1],1))?2:1;
+    const lab=[`< ${fmt(br[0],ld)}`,`${fmt(br[0],ld)} – ${fmt(br[1],ld)}`,`${fmt(br[1],ld)} – ${fmt(br[2],ld)}`,`${fmt(br[2],ld)} – ${fmt(br[3],ld)}`,`≥ ${fmt(br[3],ld)}`];
     const binOf=v=>v==null?null:(v<br[0]?0:v<br[1]?1:v<br[2]?2:v<br[3]?3:4);
     scale={type:"quantile",bins:cols.map((c,k)=>({key:k,label:lab[k],color:c})),bin:i=>binOf(val(i)),color:i=>{const b=binOf(val(i));return b==null?null:cols[b];}};
   }
@@ -566,7 +570,7 @@ function drawLegend(){
   let nNA=0;
   ALL.forEach(i=>{ if(st.prov!=="all"&&dProv(i)!==st.prov) return; const b=scale.bin(i); if(b==null&&isNA(i)){ nNA++; return; } counts.set(b,(counts.get(b)||0)+1); });
   const ttl=scale.type==="score"?t("scoreLeg"):t("quantile");
-  const dir=scale.type==="score"?t("scoreDir"):(M.hib?t("higherBetter"):t("higherWorse"));
+  const dir=scale.type==="score"?t("scoreDir"):(M.target!=null?t("parityBetter"):M.hib?t("higherBetter"):t("higherWorse"));
   el.innerHTML=`<span class="ttl">${ttl}</span>`+scale.bins.map(b=>`<button type="button" class="li" data-k="${b.key}" aria-pressed="${st.cls===b.key}"><span class="sw" style="background:${b.color}"></span>${b.label}<span class="n">${counts.get(b.key)||0}</span></button>`).join("")
     +((counts.get(null)||0)?`<span class="li" style="cursor:default"><span class="sw" style="background:var(--nodata)"></span>${t("noData")}<span class="n">${counts.get(null)}</span></span>`:"")
     +(nNA?`<span class="li" style="cursor:default" title="${t("notAppTip")}"><span class="sw na"></span>${t("notApp")}<span class="n">${nNA}</span></span>`:"")
@@ -581,7 +585,7 @@ function drawKPIs(){
   const ids=scopeIds(), d=M.dec, pairs=ids.map(i=>[i,val(i)]).filter(p=>p[1]!=null), el=document.getElementById("kpis");
   if(!pairs.length){ el.innerHTML=kpi(L(M.short),"–",t("noData")); return; }
   const med=median(pairs.map(p=>p[1]));
-  const sorted=pairs.slice().sort((a,b)=>M.hib?b[1]-a[1]:a[1]-b[1]); const best=sorted[0], worst=sorted[sorted.length-1];
+  const sorted=pairs.slice().sort((a,b)=>cmpBest(a[1],b[1])); const best=sorted[0], worst=sorted[sorted.length-1];
   const scope=st.prov==="all"?"Indonesia":pName(st.prov); let sub=scope; const p=prevYear(st.year);
   if(p!=null){ const pm=median(ids.map(i=>val(i,p))); if(pm!=null){ const dd=med-pm; sub+=` · <span class="${better(dd)}">${fmtS(dd,d)}</span> ${t("vs")} ${p}`; } }
   const u=uSfx();
@@ -593,7 +597,7 @@ function drawKPIs(){
 }
 
 /* ---------- detail ---------- */
-function rankOf(i,m=M,y=st.year){ const a=ALL.map(j=>[j,val(j,y,m)]).filter(p=>p[1]!=null).sort((x,z)=>m.hib?z[1]-x[1]:x[1]-z[1]); return [a.findIndex(p=>p[0]===i)+1,a.length]; }
+function rankOf(i,m=M,y=st.year){ const a=ALL.map(j=>[j,val(j,y,m)]).filter(p=>p[1]!=null).sort((x,z)=>cmpBest(x[1],z[1],m)); return [a.findIndex(p=>p[0]===i)+1,a.length]; }
 function drawDetail(){
   const el=document.getElementById("detail"), i=st.sel;
   if(i==null){ el.innerHTML=`<h2>${t("detailTitle")}</h2><div class="empty"><p>${t("detailEmpty")}</p><ol>${t("detailHow").map(x=>`<li>${x}</li>`).join("")}</ol></div>`; return; }
@@ -652,7 +656,8 @@ function drawDist(){
   const bins=d3.bin().domain(x.domain()).thresholds(x.ticks(30)).value(p=>p[1])(all);
   const y=d3.scaleLinear().domain([0,d3.max(bins,b=>b.length)]).nice().range([h-m.b,m.t]);
   const s=d3.select(el).append("svg").attr("viewBox",`0 0 ${w} ${h}`);
-  s.append("g").attr("class","ax").attr("transform",`translate(0,${h-m.b})`).call(d3.axisBottom(x).ticks(8).tickSizeOuter(0).tickFormat(v=>fmt(v,0)));
+  const tk=x.ticks(8), step=tk.length>1?tk[1]-tk[0]:1, td=step>=1?0:step>=0.1?1:2;  // tick decimals
+  s.append("g").attr("class","ax").attr("transform",`translate(0,${h-m.b})`).call(d3.axisBottom(x).ticks(8).tickSizeOuter(0).tickFormat(v=>fmt(v,td)));
   s.append("g").attr("class","ax").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(w-m.l-m.r))).call(g=>g.select(".domain").remove()).call(g=>g.selectAll(".tick line").attr("stroke","var(--line)"));
   const g=s.append("g");
   bins.forEach(b=>{ const bw=Math.max(1,x(b.x1)-x(b.x0)-2); const on=st.prov!=="all"?b.filter(p=>dProv(p[0])===st.prov).length:0;
@@ -679,7 +684,7 @@ function drawProv(){
 }
 function drawRank(){
   const d=M.dec, p=prevYear(st.year), q=st.q.trim().toLowerCase();
-  const order=ALL.map(i=>[i,val(i)]).filter(x=>x[1]!=null).sort((a,b)=>M.hib?b[1]-a[1]:a[1]-b[1]);
+  const order=ALL.map(i=>[i,val(i)]).filter(x=>x[1]!=null).sort((a,b)=>cmpBest(a[1],b[1]));
   const rk=new Map(order.map((x,k)=>[x[0],k+1]));
   let rows=ALL.filter(inFilter).map(i=>{ const v=val(i), pv=p!=null?val(i,p):null; return {i,n:dName(i),p:pName(dProv(i)),val:v,chg:v!=null&&pv!=null?v-pv:null,rk:rk.get(i)??null}; });
   if(q) rows=rows.filter(r=>r.n.toLowerCase().includes(q)||r.p.toLowerCase().includes(q));
@@ -706,7 +711,7 @@ function drawCover(){
 function drawNotes(){
   const b=D.bounds, src=IND.map(i=>`<li><a href="${i.source.url}" target="_blank" rel="noopener">${L(i.short)}</a>: ${i.source.name} (${yrs(i.years)})</li>`).join("");
   const iy=yrs(D.indexYears);
-  const bnd=IND.map(i=>`<li>${L(i.short)}: ${st.lang==="id"?"terbaik":"best"} ${fmt(i.best,2)}, ${st.lang==="id"?"terburuk":"worst"} ${fmt(i.worst,2)}</li>`).join("");
+  const bnd=IND.map(i=>`<li>${L(i.short)}: ${st.lang==="id"?"terbaik":"best"} ${fmt(i.best,2)}${i.bestFixed?(st.lang==="id"?" (paritas, tetap; rasio di atas 1 juga skor 100)":" (parity, fixed; a ratio above 1 also scores 100)"):""}, ${st.lang==="id"?"terburuk":"worst"} ${fmt(i.worst,2)}</li>`).join("");
   const n = st.lang==="id" ? [
     {h:"Cara membaca skor",html:`<p>Setiap indikator diubah ke skala <b>0–100</b>: 0 = kinerja kab/kota terburuk, 100 = terbaik. Batasnya persentil ke-${fmt(b.lower_pct,1)} dan ke-${fmt(b.upper_pct,1)} seluruh kab/kota dan tahun, sehingga skor bisa dibandingkan antar-tahun; nilai di luar batas dipotong ke 0 atau 100.</p><ul>${bnd}</ul><p><b>Skor goal</b> = rata-rata skor indikatornya. Indikator yang tahunnya masih terlalu sedikit (${UNSCORED_IND.map(i=>`${L(i.short)}: ${yrs(i.years)}`).join("; ")}) tetap ditampilkan, tetapi tidak dihitung dalam skor goal dan indeks, agar indeks tidak melompat antar-tahun atau kehilangan tahun. <b>Indeks TPB</b> = rata-rata skor goal, hanya untuk tahun ketika semua goal tersedia (${iy}). Metode mengikuti SDG Index SDSN dan Atlas ODS Bolivia, tetapi di sini 100 berarti kinerja kab/kota terbaik, bukan target 2030.</p><p><b>Indeks masih sementara</b>: baru ${AVAIL.length} dari 17 goal, sehingga belum menggambarkan seluruh TPB.</p>`},
     {h:"Sumber data",html:`<ul>${src}</ul><p>Semua data dari folder <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> di repositori Indonesia514 (berkas <span class="mono">sdgs.csv</span>). Kab/kota dipadankan ke kode BPS terbaru (514 kab/kota). Batas wilayah dari Indonesia514, disederhanakan untuk web. Nilai kosong berarti tidak ada di tabel sumber (misalnya kab/kota belum terbentuk) atau dihapus karena seri sumbernya putus atau tidak konsisten (lihat README tiap goal). Arsiran berarti indikator tidak berlaku, misalnya Indeks Akses Perdesaan untuk kota tanpa penduduk perdesaan; skor goal kota tersebut dihitung dari indikator lain. Data mentah, skrip, dan catatan pengolahan ada di repositori GitHub.</p><p>Desain menggabungkan Atlas Ketahanan Pangan regio28 dan <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`},
