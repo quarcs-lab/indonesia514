@@ -409,7 +409,7 @@ const provEn = new Map(D.districts.provId.map((p,i)=>[p,D.districts.provEn[i]]))
 // Short tile labels, in the spirit of the official SDG icons.
 const TILE = [["NO POVERTY","TANPA KEMISKINAN"],["ZERO HUNGER","TANPA KELAPARAN"],["GOOD HEALTH","KESEHATAN"],["QUALITY EDUCATION","PENDIDIKAN"],
   ["GENDER EQUALITY","KESETARAAN GENDER"],["CLEAN WATER","AIR & SANITASI"],["CLEAN ENERGY","ENERGI BERSIH"],["DECENT WORK","PEKERJAAN LAYAK"],
-  ["INDUSTRY","INDUSTRI & INOVASI"],["LESS INEQUALITY","KESENJANGAN"],["CITIES","KOTA & PERMUKIMAN"],["CONSUMPTION","KONSUMSI & PRODUKSI"],
+  ["INDUSTRY","INDUSTRI & INOVASI"],["LESS INEQUALITY","KESEN\u00ADJANGAN"],["CITIES","PERKOTAAN"],["CONSUMPTION","KONSUMSI & PRODUKSI"],
   ["CLIMATE ACTION","PERUBAHAN IKLIM"],["LIFE BELOW WATER","EKOSISTEM LAUT"],["LIFE ON LAND","EKOSISTEM DARAT"],["PEACE & JUSTICE","KEADILAN"],
   ["PARTNERSHIPS","KEMITRAAN"]].map(([en,id])=>({en,id}));
 const SCOL = ["#C0392B","#E8833A","#F2C14E","#9CC55A","#3D9A50"];
@@ -429,6 +429,10 @@ const t = k => T[st.lang][k];
 const L = o => (o && typeof o==="object") ? (o[st.lang] ?? o.id) : o;
 const loc = () => st.lang==="id"?"id-ID":"en-GB";
 const fmt = (v,d=2) => v==null||isNaN(v) ? "–" : v.toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d});
+// Year list as ranges, e.g. [2017,2018,2019,2021,2022] -> "2017–2019, 2021–2022".
+const yrs = ys => { const out=[]; let a=ys[0], b=ys[0]; for(const y of ys.slice(1).concat([null])){ if(y===b+1){ b=y; continue; } out.push(a===b?`${a}`:`${a}–${b}`); a=b=y; } return out.join(", "); };
+// Unit after a value: none for scores and index units.
+const uSfx = () => M.score||/^ind/.test(M.unit) ? "" : " "+M.unit;
 const fmtS = (v,d=2) => v==null||isNaN(v) ? "–" : (v>0?"+":v<0?"−":"±")+fmt(Math.abs(v),d);
 const dName = i => st.lang==="id"?D.districts.id[i]:D.districts.en[i];
 const pName = p => st.lang==="id"?p:(provEn.get(p)||p);
@@ -443,7 +447,7 @@ const arr = (obj,y) => (obj && obj[y]) || null;
 function measure(key, mode){
   if(key==="index") return {key, kind:"index", goal:0, color:"#2F5F96", label:{id:T.id.indexLong,en:T.en.indexLong},
     short:{id:T.id.indexTile,en:T.en.indexTile}, unit:"0–100", years:D.indexYears, hib:true, dec:1, score:true,
-    desc:()=>T[st.lang].descIndex(AVAIL.length, `${D.indexYears[0]}–${D.indexYears[D.indexYears.length-1]}`),
+    desc:()=>T[st.lang].descIndex(AVAIL.length, yrs(D.indexYears)),
     get:(i,y)=>{ const a=arr(D.index,y); return a?a[i]:null; }};
   if(key.startsWith("goal")){ const n=+key.slice(4), g=goalOf(n);
     return {key, kind:"goal", goal:n, color:g.color, label:{id:T.id.goalScoreLong(n,g.name.id),en:T.en.goalScoreLong(n,g.name.en)},
@@ -530,7 +534,7 @@ function showTip(e,i){
   if(i==null){hideTip();return;}
   const v=val(i), c=scale.color(i);
   tip.innerHTML=`<b>${dName(i)}</b><br><span class="m">${pName(dProv(i))} · ${typeLabel(i)}</span><br>`+
-    `${c?`<span class="sw" style="background:${c}"></span>`:""}${L(M.short)} ${st.year}: <b>${fmt(v,M.dec)}</b>${v!=null&&!M.score&&M.unit==="%"?" %":""}`+
+    `${c?`<span class="sw" style="background:${c}"></span>`:""}${L(M.short)} ${st.year}: <b>${fmt(v,M.dec)}</b>${v!=null?uSfx():""}`+
     (v==null?`<br><span class="m">${t("noData")}</span>`:"");
   const r=mapbox.getBoundingClientRect(); let x=e.clientX-r.left+14, y=e.clientY-r.top+14;
   tip.style.opacity=1; const tw=tip.offsetWidth, th=tip.offsetHeight;
@@ -567,7 +571,7 @@ function drawKPIs(){
   const sorted=pairs.slice().sort((a,b)=>M.hib?b[1]-a[1]:a[1]-b[1]); const best=sorted[0], worst=sorted[sorted.length-1];
   const scope=st.prov==="all"?"Indonesia":pName(st.prov); let sub=scope; const p=prevYear(st.year);
   if(p!=null){ const pm=median(ids.map(i=>val(i,p))); if(pm!=null){ const dd=med-pm; sub+=` · <span class="${better(dd)}">${fmtS(dd,d)}</span> ${t("vs")} ${p}`; } }
-  const u=M.score?"":(M.unit==="%"?" %":"");
+  const u=uSfx();
   let h=kpi(st.prov==="all"?t("kMedian"):"Median",fmt(med,d)+`<span style="font-size:16px;color:var(--ink-3)">${u}</span>`,sub);
   h+=kpi(t("kN"),`${pairs.length} <span style="font-size:16px;color:var(--ink-3)">/ ${ids.length}</span>`,`${t("kMean")}: ${fmt(d3.mean(pairs,q=>q[1]),d)}`);
   h+=kpi(t("kBest"),dName(best[0]),`${pName(dProv(best[0]))} · ${fmt(best[1],d)}`,true);
@@ -682,22 +686,22 @@ function drawRank(){
 function drawCover(){
   const el=document.getElementById("cover");
   el.innerHTML=GOALS.map(g=>{ const ok=g.indicators.length>0;
-    const li=g.indicators.map(k=>{ const ind=indByKey.get(k); return `<li>${L(ind.short)}${ind.sdg?` (${ind.sdg})`:""} <span class="y">${ind.years[0]}–${ind.years[ind.years.length-1]}</span></li>`; }).join("");
+    const li=g.indicators.map(k=>{ const ind=indByKey.get(k); return `<li>${L(ind.short)}${ind.sdg?` (${ind.sdg})`:""} <span class="y">${yrs(ind.years)}</span></li>`; }).join("");
     return `<div class="cv" data-g="${g.n}" aria-disabled="${!ok}"><span class="no" style="background:${g.color}">${g.n}</span><div><div class="t">${L(g.name)}</div>${ok?`<ul>${li}</ul>`:`<div class="soon">${t("soon")}</div>`}</div></div>`; }).join("");
   el.querySelectorAll(".cv").forEach(c=>c.onclick=()=>{ if(c.getAttribute("aria-disabled")==="true") return; pickGoal(+c.dataset.g); window.scrollTo({top:0,behavior:"smooth"}); });
 }
 function drawNotes(){
-  const b=D.bounds, src=IND.map(i=>`<li><a href="${i.source.url}" target="_blank" rel="noopener">${L(i.short)}</a>: ${i.source.name} (${i.years[0]}–${i.years[i.years.length-1]})</li>`).join("");
-  const iy=`${D.indexYears[0]}–${D.indexYears[D.indexYears.length-1]}`;
+  const b=D.bounds, src=IND.map(i=>`<li><a href="${i.source.url}" target="_blank" rel="noopener">${L(i.short)}</a>: ${i.source.name} (${yrs(i.years)})</li>`).join("");
+  const iy=yrs(D.indexYears);
   const bnd=IND.map(i=>`<li>${L(i.short)}: ${st.lang==="id"?"terbaik":"best"} ${fmt(i.best,2)}, ${st.lang==="id"?"terburuk":"worst"} ${fmt(i.worst,2)}</li>`).join("");
   const n = st.lang==="id" ? [
     {h:"Cara membaca skor",html:`<p>Setiap indikator diubah ke skala <b>0–100</b>: 0 = kinerja kab/kota terburuk, 100 = terbaik. Batasnya persentil ke-${fmt(b.lower_pct,1)} dan ke-${fmt(b.upper_pct,1)} seluruh kab/kota dan tahun, sehingga skor bisa dibandingkan antar-tahun; nilai di luar batas dipotong ke 0 atau 100.</p><ul>${bnd}</ul><p><b>Skor goal</b> = rata-rata skor indikatornya. <b>Indeks TPB</b> = rata-rata skor goal, hanya untuk tahun ketika semua goal tersedia (${iy}). Metode mengikuti SDG Index SDSN dan Atlas ODS Bolivia, tetapi di sini 100 berarti kinerja kab/kota terbaik, bukan target 2030.</p><p><b>Indeks masih sementara</b>: baru ${AVAIL.length} dari 17 goal, sehingga belum menggambarkan seluruh TPB.</p>`},
-    {h:"Sumber data",html:`<ul>${src}</ul><p>Semua data dari folder <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> di repositori Indonesia514 (berkas <span class="mono">sdgs.csv</span>). Kab/kota dipadankan ke kode BPS terbaru (514 kab/kota). Batas wilayah dari Indonesia514, disederhanakan untuk web. Nilai kosong berarti tidak ada di tabel sumber (misalnya kab/kota belum terbentuk). Data mentah, skrip, dan catatan pengolahan ada di repositori GitHub.</p><p>Desain menggabungkan Atlas Ketahanan Pangan regio28 dan <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`},
-    {h:"Cara mengutip",html:`<p>Atlas ini bagian dari proyek Indonesia514. Kutip sebagai:</p><p class="cite">Mendez, C., Abdulah, R., Arvianto, B., &amp; Leiva, F. (2026). <i>Indonesia514: A data science repository to study regional development in Indonesia</i>. GitHub. <a href="https://github.com/quarcs-lab/indonesia514" target="_blank" rel="noopener">https://github.com/quarcs-lab/indonesia514</a></p><p>Atlas: <a href="https://quarcs-lab.github.io/indonesia514/atlas/sdgs/" target="_blank" rel="noopener">quarcs-lab.github.io/indonesia514/atlas/sdgs</a>. Sebutkan juga sumber datanya (BPS).</p>`}
+    {h:"Sumber data",html:`<ul>${src}</ul><p>Semua data dari folder <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> di repositori Indonesia514 (berkas <span class="mono">sdgs.csv</span>). Kab/kota dipadankan ke kode BPS terbaru (514 kab/kota). Batas wilayah dari Indonesia514, disederhanakan untuk web. Nilai kosong berarti tidak ada di tabel sumber (misalnya kab/kota belum terbentuk) atau dihapus karena seri sumbernya putus atau tidak konsisten (lihat README tiap goal). Data mentah, skrip, dan catatan pengolahan ada di repositori GitHub.</p><p>Desain menggabungkan Atlas Ketahanan Pangan regio28 dan <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`},
+    {h:"Cara mengutip",html:`<p>Atlas ini bagian dari proyek Indonesia514. Kutip sebagai:</p><p class="cite">Mendez, C., Abdulah, R., Arvianto, B., &amp; Leiva, F. (2026). <i>Indonesia514: A data science repository to study regional development in Indonesia</i>. GitHub. <a href="https://github.com/quarcs-lab/indonesia514" target="_blank" rel="noopener">https://github.com/quarcs-lab/indonesia514</a></p><p>Atlas: <a href="https://quarcs-lab.github.io/indonesia514/atlas/sdgs/" target="_blank" rel="noopener">quarcs-lab.github.io/indonesia514/atlas/sdgs</a>. Sebutkan juga sumber datanya (BPS; untuk PM2.5: ACAG, Shen dkk. 2024).</p>`}
   ] : [
     {h:"How to read the scores",html:`<p>Each indicator is rescaled to <b>0–100</b>: 0 = the worst district performance, 100 = the best. The bounds are the ${fmt(b.lower_pct,1)}th and ${fmt(b.upper_pct,1)}th percentiles of all districts and years, so scores are comparable over time; values beyond the bounds are capped at 0 or 100.</p><ul>${bnd}</ul><p>A <b>goal score</b> is the mean of its indicator scores. The <b>SDG index</b> is the mean of the goal scores, only for years in which every goal has data (${iy}). The method follows the SDSN SDG Index and the SDG Atlas of Bolivia, but here 100 means the best district performance, not the 2030 target.</p><p><b>The index is provisional</b>: it covers ${AVAIL.length} of 17 goals so far, so it does not yet describe the SDGs as a whole.</p>`},
-    {h:"Data sources",html:`<ul>${src}</ul><p>All data come from the <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> folder of the Indonesia514 repository (<span class="mono">sdgs.csv</span>). Districts are matched to current BPS codes (514 districts). Boundaries from Indonesia514, simplified for the web. Empty values are missing from the source table (e.g. districts not yet formed). Raw data, scripts and processing notes are in the GitHub repository.</p><p>The design combines the regio28 Food Security Atlas and the <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`},
-    {h:"How to cite",html:`<p>This atlas is part of the Indonesia514 project. Cite it as:</p><p class="cite">Mendez, C., Abdulah, R., Arvianto, B., &amp; Leiva, F. (2026). <i>Indonesia514: A data science repository to study regional development in Indonesia</i>. GitHub. <a href="https://github.com/quarcs-lab/indonesia514" target="_blank" rel="noopener">https://github.com/quarcs-lab/indonesia514</a></p><p>Atlas: <a href="https://quarcs-lab.github.io/indonesia514/atlas/sdgs/" target="_blank" rel="noopener">quarcs-lab.github.io/indonesia514/atlas/sdgs</a>. Please also cite the data source (BPS).</p>`}
+    {h:"Data sources",html:`<ul>${src}</ul><p>All data come from the <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> folder of the Indonesia514 repository (<span class="mono">sdgs.csv</span>). Districts are matched to current BPS codes (514 districts). Boundaries from Indonesia514, simplified for the web. Empty values are missing from the source table (e.g. districts not yet formed) or were removed because the source series breaks or is inconsistent (see the README of each goal). Raw data, scripts and processing notes are in the GitHub repository.</p><p>The design combines the regio28 Food Security Atlas and the <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`},
+    {h:"How to cite",html:`<p>This atlas is part of the Indonesia514 project. Cite it as:</p><p class="cite">Mendez, C., Abdulah, R., Arvianto, B., &amp; Leiva, F. (2026). <i>Indonesia514: A data science repository to study regional development in Indonesia</i>. GitHub. <a href="https://github.com/quarcs-lab/indonesia514" target="_blank" rel="noopener">https://github.com/quarcs-lab/indonesia514</a></p><p>Atlas: <a href="https://quarcs-lab.github.io/indonesia514/atlas/sdgs/" target="_blank" rel="noopener">quarcs-lab.github.io/indonesia514/atlas/sdgs</a>. Please also cite the data source (BPS; for PM2.5: ACAG, Shen et al. 2024).</p>`}
   ];
   document.getElementById("notes").innerHTML=n.map(s=>`<div><h3>${s.h}</h3>${s.html}</div>`).join("");
 }

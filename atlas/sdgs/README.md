@@ -2,12 +2,12 @@
 
 An interactive atlas of the SDGs indicators in [`sdgs/`](../../sdgs/README.md) for the 514 districts: maps, 0–100 scores, district profiles, province summaries and rankings, in Bahasa Indonesia and English, with a light and a dark theme.
 
-**Open it:** [`index.html`](index.html) is one self-contained file (about 1.7 MB). It works offline in any browser; only the web fonts need an internet connection.
+**Open it:** [`index.html`](index.html) is one self-contained file (about 2.1 MB). It works offline in any browser; only the web fonts need an internet connection.
 
 ## What it shows
 
 * **Goal tiles** in the official SDG colours. Goals with data can be opened; the others are pale until their data is added.
-* **SDG index** (provisional): the mean of the goal scores, for the years in which every goal in the atlas has data (now 2017–2025, Goals 1 and 2).
+* **SDG index** (provisional): the mean of the goal scores, for the years in which every goal in the atlas has data (now 2017–2024, Goals 1, 2, 9 and 11; 2025 has no index because PM2.5, Goal 11, ends in 2024). A district without a score in one of the goals has no index in that year (for example the Papua districts without a manufacturing share before 2023).
 * **Goal score**: the mean of the 0–100 scores of the goal's indicators.
 * **Indicators**: each one as its value (quantile map in the goal colour) or as a 0–100 score.
 * **Controls**: year slider, province filter, district search, and legend classes that filter the map. The data are in [`sdgs/`](../../sdgs/README.md). The state is kept in the URL (e.g. `index.html#g=1&k=poverty_p0&y=2026&d=9403&lang=en`), so a view can be shared as a link.
@@ -32,11 +32,12 @@ Because most districts are close to the best values, the score distributions are
 After `sdgs/sdgs.csv` changes (new indicator or new year):
 
 ```bash
-python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR
+python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR \
+    --pdrb-sector-file RAW_PDRB_SECTOR_FILE
 python scripts/sdgs/build_atlas.py
 ```
 
-A new indicator needs a short label in `SHORT` in [`scripts/sdgs/build_atlas.py`](../../scripts/sdgs/build_atlas.py); its goal tile then becomes active on its own.
+A new indicator needs a short label in `SHORT` in [`scripts/sdgs/build_atlas.py`](../../scripts/sdgs/build_atlas.py), and a new unit an entry in `UNIT`; its goal tile then becomes active on its own. A year in which an indicator has no value at all is left out of that indicator.
 
 ## Citation
 
@@ -44,7 +45,7 @@ The atlas is part of the Indonesia514 project. Cite it as:
 
 Mendez, C., Abdulah, R., Arvianto, B., & Leiva, F. (2026). *Indonesia514: A data science repository to study regional development in Indonesia*. GitHub. https://github.com/quarcs-lab/indonesia514
 
-and the data source (BPS). The atlas itself is at https://quarcs-lab.github.io/indonesia514/atlas/sdgs/.
+and the data sources (BPS; for PM2.5, ACAG and Shen et al. 2024). The atlas itself is at https://quarcs-lab.github.io/indonesia514/atlas/sdgs/.
 
 ## Design
 

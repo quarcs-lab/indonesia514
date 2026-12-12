@@ -21,7 +21,8 @@ Scores (0-100), following the SDSN SDG Index and the SDG Atlas of Bolivia:
     are capped at 0 or 100.
   * A goal score is the mean of the scores of its indicators in that year.
   * The SDG index is the mean of the goal scores, for the years in which every
-    goal in the atlas has a score.
+    goal in the atlas has a score. A district without a score in one of the
+    goals has no index in that year.
 """
 
 import json
@@ -62,8 +63,11 @@ SHORT = {
     "poverty_p1": ("Poverty gap P1", "Kedalaman kemiskinan P1"),
     "poverty_p2": ("Poverty severity P2", "Keparahan kemiskinan P2"),
     "food_pou": ("Undernourishment (PoU)", "Ketidakcukupan pangan (PoU)"),
+    "manufacturing_share": ("Manufacturing share", "Porsi industri pengolahan"),
+    "air_pm25": ("PM2.5 concentration", "Konsentrasi PM2.5"),
 }
-UNIT = {"percent": ("%", "%"), "index": ("index", "indeks")}
+UNIT = {"percent": ("%", "%"), "percent_change": ("%", "%"), "index": ("index", "indeks"),
+        "ug/m3": ("µg/m³", "µg/m³")}
 
 
 def rnd(values, decimals):
@@ -86,6 +90,7 @@ def main():
     for _, m in meta.iterrows():
         part = long[long["indicator"] == m["indicator"]]
         wide = part.pivot(index="districtID", columns="year", values="value").reindex(order)
+        wide = wide.dropna(axis=1, how="all")  # a year without any value (e.g. a series break) is left out
         v = wide.to_numpy(dtype=float)
         lo, hi = np.nanpercentile(v, LOWER_PCT), np.nanpercentile(v, UPPER_PCT)
         if m["direction"] == "lower_better":
