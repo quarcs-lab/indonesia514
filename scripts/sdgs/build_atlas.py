@@ -63,6 +63,7 @@ SHORT = {
     "poverty_p1": ("Poverty gap P1", "Kedalaman kemiskinan P1"),
     "poverty_p2": ("Poverty severity P2", "Keparahan kemiskinan P2"),
     "food_pou": ("Undernourishment (PoU)", "Ketidakcukupan pangan (PoU)"),
+    "rural_access": ("Rural access (RAI)", "Akses perdesaan (RAI)"),
     "manufacturing_share": ("Manufacturing share", "Porsi industri pengolahan"),
     "air_pm25": ("PM2.5 concentration", "Konsentrasi PM2.5"),
 }
@@ -81,7 +82,8 @@ def main():
     order = ids["districtID"].tolist()
 
     meta = pd.read_csv("sdgs/indicators.csv")
-    long = pd.read_csv("sdgs/sdgs.csv", usecols=["districtID", "year", "indicator", "value"])
+    long = pd.read_csv("sdgs/sdgs.csv", usecols=["districtID", "year", "indicator", "value", "flag"],
+                       keep_default_na=False, na_values=[""])
     missing = set(long["indicator"]) - set(SHORT)
     if missing:
         sys.exit(f"Add short labels to SHORT in build_atlas.py for: {sorted(missing)}")
@@ -110,6 +112,8 @@ def main():
             "source": {"name": m["source"], "url": m["source_url"]},
             "years": [int(y) for y in wide.columns],
             "best": round(float(best), 2), "worst": round(float(worst), 2),
+            # Districts for which the indicator is not defined (flag not_applicable), by position.
+            "na": [order.index(d) for d in sorted(set(part.loc[part["flag"] == "not_applicable", "districtID"]))],
         })
         values[m["indicator"]] = {int(y): rnd(v[:, i], decimals) for i, y in enumerate(wide.columns)}
         scores[m["indicator"]] = {int(y): s[:, i] for i, y in enumerate(wide.columns)}

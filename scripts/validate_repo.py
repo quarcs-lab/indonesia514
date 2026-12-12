@@ -69,7 +69,8 @@ ID_COLUMNS = ["districtID", "provinceID", "islandID"]
 PANEL_TIME_COLUMNS = ["year", "month_year"]   # a CSV with one of these is a panel (long) file
 INDICATOR_COLUMN = "indicator"                  # a panel with this column holds several indicators (long format)
 METADATA_CSVS = {os.path.join("sdgs", "indicators.csv")}   # metadata, not district data
-SDGS_FLAGS = {"not_in_source", "implausible_removed", "preliminary", "estimate"}
+SDGS_FLAGS = {"not_in_source", "implausible_removed", "not_applicable", "preliminary", "estimate"}
+SDGS_EMPTY_FLAGS = {"not_in_source", "implausible_removed", "not_applicable"}   # flags of a missing value
 NAME_COLUMNS = ["district", "province", "island"]
 
 failures = []
@@ -174,6 +175,8 @@ def check_sdgs():
     check(flags <= SDGS_FLAGS, f"sdgs/sdgs.csv: unknown flags {sorted(flags - SDGS_FLAGS)}")
     unflagged = (data["value"].isna() & data["flag"].isna()).sum()
     check(not unflagged, f"sdgs/sdgs.csv: {unflagged} missing values without a flag")
+    filled = (data["value"].notna() & data["flag"].isin(SDGS_EMPTY_FLAGS)).sum()
+    check(not filled, f"sdgs/sdgs.csv: {filled} values with a flag for missing values")
 
     if "short_code" in meta.columns:
         check(meta["short_code"].is_unique, "sdgs/indicators.csv: duplicate short_code")

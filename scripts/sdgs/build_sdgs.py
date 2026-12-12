@@ -3,7 +3,7 @@
 Run from the repository root:
 
     python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR \
-        --pdrb-sector-file RAW_PDRB_SECTOR_FILE
+        --pdrb-sector-file RAW_PDRB_SECTOR_FILE --rai-file RAW_RAI_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -19,6 +19,11 @@ RAW_POU_DIR (Goal 2):
 RAW_PDRB_SECTOR_FILE (Goal 9): pdrb_kabkota_sektor_adhk.csv, BPS GRDP by district,
 year and category A-U at constant 2010 prices, with the old BPS district code in
 domain_id (matched through `districtID_old` in gdp/gdp.csv).
+
+RAW_RAI_FILE (Goal 9): rai_wahyuni2022_tableA1.csv, the Rural Access Index of Table A1
+in Wahyuni, Ikhsan, Damayanti & Khoirunurrofik (2022), Economies 10(9): 229
+(CC BY 4.0), copied from the article PDF as printed: code (old BPS district code),
+rai_2014, rai_2018, rai_2019, rai_2020. See rural_access() for the flags.
 
 Goal 11 comes from a file already in this repository: pm25/pm25_annual.csv.gz (PM2.5).
 
@@ -73,10 +78,17 @@ GOAL_FOLDERS = {
 FLAG_MISSING = "not_in_source"   # no value in the source table (mostly districts not yet formed)
 FLAG_REMOVED = "implausible_removed"
 FLAG_PRELIMINARY = "preliminary"  # value kept; BPS preliminary figure (angka sementara)
+FLAG_NOT_APPLICABLE = "not_applicable"  # the indicator is not defined for this district
 
 # Goal 9: manufacturing share of GRDP (BPS sector table), see manufacturing_share().
 MANUF_YEARS = range(2015, 2026)
 MANUF_PRELIMINARY = {2024, 2025}
+
+# Goal 9: Rural Access Index (Table A1 of Wahyuni et al. 2022), see rural_access().
+RAI_YEARS = [2014, 2018, 2019, 2020]
+RAI_SOURCE = "Wahyuni et al. (2022), Economies 10(9):229, Table A1"
+RAI_LATER_VALUE = 10.0       # a 0.0 followed by a value >= this is taken as "not computed"
+RAI_GENUINE_ZERO_PROVINCES = {91, 94}  # Papua and West Papua (old codes): all-zero rows kept
 
 
 def key(name):
@@ -194,6 +206,52 @@ def manufacturing_share(path):
     return df
 
 
+def rural_access(path):
+    """Rural Access Index (SDG 9.1.1): percent of the rural population within 2 km of an
+    all-season national or provincial road, from Table A1 of Wahyuni et al. (2022).
+
+    Codes are old BPS codes, matched through `districtID_old` in gdp/gdp.csv. Flags:
+      * A city (kota) absent from the table: FLAG_NOT_APPLICABLE. The RAI counts rural
+        people only and the paper removes urban areas, so a city without rural
+        population has no RAI (it is not 100).
+      * A regency absent from the table: FLAG_MISSING.
+      * A printed 0.0 that is not a measurement: FLAG_REMOVED. That is (a) a 0.0
+        followed in a later year by a value of RAI_LATER_VALUE or more (the district
+        was not yet in the maps used, e.g. Gorontalo city 0.0 in 2014 and 2018,
+        99.6 in 2019), and (b) a row with 0.0 in all four years outside Papua and
+        West Papua (new or recoded districts such as North Kalimantan, and the cities
+        Cilegon and Makassar). All-zero rows in Papua and West Papua are kept: remote
+        districts without national or provincial roads.
+    """
+    raw = pd.read_csv(path)
+    cols = [f"rai_{y}" for y in RAI_YEARS]
+    if list(raw.columns[:5]) != ["code"] + cols or raw["code"].duplicated().any():
+        sys.exit(f"{path}: expected unique codes and columns code, {', '.join(cols)}")
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID", "districtID_old"])
+    old_to_new = dict(zip(ids["districtID_old"], ids["districtID"]))
+    unknown = sorted(set(raw["code"]) - set(old_to_new))
+    if unknown:
+        sys.exit(f"{path}: codes without a districtID_old in gdp/gdp.csv: {unknown}")
+    v = raw.set_index("code")[cols]
+    v.columns = RAI_YEARS
+    zero = v == 0
+    later = v.iloc[:, ::-1].cummax(axis=1).iloc[:, ::-1].shift(-1, axis=1)  # max of the later years
+    removed = zero & (later >= RAI_LATER_VALUE)
+    all_zero = zero.all(axis=1) & ~(v.index.to_series() // 100).isin(RAI_GENUINE_ZERO_PROVINCES)
+    removed = removed | pd.DataFrame({y: all_zero for y in RAI_YEARS})
+    v.index = v.index.map(old_to_new)
+    removed.index = v.index
+    v = v.mask(removed).reindex(ids["districtID"])
+    df = long_by_id(v, "rural_access", RAI_SOURCE)
+    hit = removed.stack()
+    hit = set(hit[hit].index)
+    df.loc[[(d, y) in hit for d, y in zip(df["districtID"], df["year"])], "flag"] = FLAG_REMOVED
+    absent = ~df["districtID"].isin(removed.index)  # not in Table A1
+    df.loc[absent & (df["districtID"] % 100 >= 71), "flag"] = FLAG_NOT_APPLICABLE
+    df.loc[absent & (df["districtID"] % 100 < 71), "flag"] = FLAG_MISSING
+    return df
+
+
 def pm25():
     """Annual mean PM2.5 (micrograms per m3), area mean over each district, from pm25/pm25_annual.csv.gz."""
     raw = pd.read_csv("pm25/pm25_annual.csv.gz", usecols=["districtID", "year", "pm25_mean", "complete_year"])
@@ -209,6 +267,8 @@ def main():
     parser.add_argument("--pou-dir", required=True, help="folder with the BPS prevalence of undernourishment tables")
     parser.add_argument("--pdrb-sector-file", required=True,
                         help="BPS GRDP by sector, constant 2010 prices (pdrb_kabkota_sektor_adhk.csv)")
+    parser.add_argument("--rai-file", required=True,
+                        help="Rural Access Index, Table A1 of Wahyuni et al. 2022 (rai_wahyuni2022_tableA1.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -225,7 +285,7 @@ def main():
     named["districtID"] = named["districtID"].astype(int)
     named["flag"] = ""
     # Tables that already carry a district code (Goals 9 and 11).
-    coded = [manufacturing_share(args.pdrb_sector_file), pm25()]
+    coded = [manufacturing_share(args.pdrb_sector_file), rural_access(args.rai_file), pm25()]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
     unknown_ids = set(df["districtID"]) - set(ids["districtID"])
