@@ -26,7 +26,7 @@ For both, higher is read as better, as in the SDG targets. A high manufacturing 
 
 * **Paper:** Wahyuni, R. N. T., Ikhsan, M., Damayanti, A., & Khoirunurrofik, K. (2022). Inter-District Road Infrastructure and Spatial Inequality in Rural Indonesia. *Economies*, 10(9), 229. https://doi.org/10.3390/economies10090229. Values from Table A1 (*Indonesian RAI using the national road network map, WorldPop, and Podes by district*), pages 13–16.
 * **Method (from the paper):** rural population within 2 km of a national or provincial road passable all year, divided by the rural population. Population from WorldPop, roads from the Directorate General of Highways, urban areas removed with the BPS urban–rural classification (Podes). District roads are not included, so the index understates access where district roads matter.
-* **Licence:** CC BY 4.0 (stated on the article). Cite the paper when you use these data.
+* **Licence:** CC BY 4.0 (stated on the article; https://creativecommons.org/licenses/by/4.0/). The values may be shared and adapted with credit. Cite the paper when you use these data. Changes made here: district codes mapped to `districtID`, 72 printed zeros removed and cities without rural population flagged (see Processing).
 
 ### Coverage
 

@@ -31,6 +31,7 @@ REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/v2026.12"
 
 - **Monthly NTL panel is now the core file (27 MB → 9 MB).** `ntl/viirs-like_monthly_district_panel_1992_2024.csv.gz` was above the 25 MB limit in `DATA_POLICY.md`. It keeps the same name and rows (514 districts × 393 months), with 24 of the 65 columns: the identifiers, `polygon_id`, `month_year`, the raw aggregates (`mean`, `median`, `sd`, `sum`, `count`, `min`, `max`) and `log_sum`, `log_sum_sa_common`, `log_sum_sa_regime`. Values are unchanged. New column `modelled` is `True` for April 1992 to March 2012, when values are reconstructed from DMSP rather than observed by VIIRS. The smoothed series (HP, Kalman, rolling median, Epanechnikov and their `_valid` flags) are dropped from GitHub; the full file will go to Zenodo and is available at tag `v2026.12` until then. Built with `scripts/ntl/make_monthly_core.py`.
 - **`scripts/validate_repo.py`** now fails if a data file is larger than 25 MB.
+- **`sdgs/goal09_industry/README.md`** links the CC BY 4.0 licence of the Rural Access Index and lists the changes made to the published table, as the licence asks.
 
 ### Fixed
 
