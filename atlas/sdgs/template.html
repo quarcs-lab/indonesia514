@@ -126,6 +126,7 @@ section.block{margin:16px 0}
 #map:active{cursor:grabbing}
 #map path.d{stroke:var(--stroke);stroke-width:.35;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:opacity .15s}
 #map path.d.dim{opacity:.16}
+.sw.na{background:repeating-linear-gradient(45deg,var(--nodata) 0 2px,var(--mapbg) 2px 4px)!important}
 #map path.d:hover{stroke:var(--head);stroke-width:1.2}
 #map path.prov{fill:none;stroke:var(--stroke);stroke-width:1.1;vector-effect:non-scaling-stroke;pointer-events:none}
 #map path.sel{fill:none;stroke:var(--head);stroke-width:2.4;vector-effect:non-scaling-stroke;pointer-events:none}
@@ -346,7 +347,7 @@ const T = {
     indicator:"Indikator",show:"Tampilkan",mValue:"Nilai",mScore:"Skor 0–100",year:"Tahun",province:"Provinsi",find:"Cari kab/kota",reset:"Atur ulang",
     allProv:"Semua provinsi",maphint:"Gulir/cubit untuk zoom · klik untuk detail",
     kMedian:"Median nasional",kN:"Kab/kota berdata",kMean:"Rata-rata",kBest:"Terbaik",kWorst:"Terburuk",vs:"vs",
-    kab:"Kabupaten",kota:"Kota",noData:"Tidak ada data",
+    kab:"Kabupaten",kota:"Kota",noData:"Tidak ada data",notApp:"Tidak berlaku",notAppTip:"Tidak berlaku: kota tanpa penduduk perdesaan",
     mapSub:"Klik wilayah atau pilih dari tabel. Batas wilayah: 514 kab/kota (Indonesia514, disederhanakan).",
     quantile:"Kuantil (5 kelas)",scoreLeg:"Skor",higherWorse:"Nilai lebih tinggi = lebih buruk",higherBetter:"Nilai lebih tinggi = lebih baik",scoreDir:"0 = terburuk, 100 = terbaik",
     detailTitle:"Profil wilayah",detailEmpty:"Pilih satu kabupaten/kota untuk melihat profilnya.",
@@ -373,7 +374,7 @@ const T = {
     indicator:"Indicator",show:"Show",mValue:"Value",mScore:"Score 0–100",year:"Year",province:"Province",find:"Find a district",reset:"Reset",
     allProv:"All provinces",maphint:"Scroll/pinch to zoom · click for detail",
     kMedian:"National median",kN:"Districts with data",kMean:"Mean",kBest:"Best",kWorst:"Worst",vs:"vs",
-    kab:"Regency",kota:"City",noData:"No data",
+    kab:"Regency",kota:"City",noData:"No data",notApp:"Not applicable",notAppTip:"Not applicable: city without rural population",
     mapSub:"Click a district or pick one from the table. Boundaries: 514 districts (Indonesia514, simplified).",
     quantile:"Quantiles (5 classes)",scoreLeg:"Score",higherWorse:"Higher value = worse",higherBetter:"Higher value = better",scoreDir:"0 = worst, 100 = best",
     detailTitle:"District profile",detailEmpty:"Select a district to see its profile.",
@@ -470,6 +471,9 @@ function setMeasure(){
   if(!M.years.includes(st.year)) st.year=M.years[M.years.length-1];
 }
 const val = (i,y=st.year,m=M) => { const v=m.get(i,y); return v==null?null:v; };
+// Districts for which the shown indicator is not defined (flag not_applicable in sdgs.csv).
+const NA = new Map(IND.map(i=>[i.key,new Set(i.na||[])]));
+const isNA = (i,m=M) => m.kind==="ind" && NA.get(m.key).has(i);
 const prevYear = (y,m=M) => { const k=m.years.indexOf(y); return k>0?m.years[k-1]:null; };
 const better = d => d==null||d===0 ? "" : ((d>0)===M.hib ? "good":"bad");
 
@@ -509,6 +513,10 @@ const W=960,H=400;
 const svg=d3.select("#map");
 const proj=d3.geoMercator().fitExtent([[8,8],[W-8,H-8]],fc);
 const path=d3.geoPath(proj);
+// Hatch for districts where the indicator is not applicable.
+svg.append("defs").append("pattern").attr("id","naHatch").attr("patternUnits","userSpaceOnUse").attr("width",4).attr("height",4)
+  .attr("patternTransform","rotate(45)").call(p=>{ p.append("rect").attr("width",4).attr("height",4).attr("fill","var(--mapbg)");
+    p.append("rect").attr("width",2).attr("height",4).attr("fill","var(--nodata)"); });
 const gZoom=svg.append("g"), gD=gZoom.append("g");
 const provMesh=topojson.mesh(TOPO,TOPO.objects[objName],(a,b)=>{ const i=pos.get(String(a.id)), j=pos.get(String(b.id)); return a!==b&&i!=null&&j!=null&&dProv(i)!==dProv(j); });
 gD.selectAll("path.d").data(fc.features,d=>d.id).join("path")
@@ -535,7 +543,7 @@ function showTip(e,i){
   const v=val(i), c=scale.color(i);
   tip.innerHTML=`<b>${dName(i)}</b><br><span class="m">${pName(dProv(i))} · ${typeLabel(i)}</span><br>`+
     `${c?`<span class="sw" style="background:${c}"></span>`:""}${L(M.short)} ${st.year}: <b>${fmt(v,M.dec)}</b>${v!=null?uSfx():""}`+
-    (v==null?`<br><span class="m">${t("noData")}</span>`:"");
+    (v==null?`<br><span class="m">${isNA(i)?t("notAppTip"):t("noData")}</span>`:"");
   const r=mapbox.getBoundingClientRect(); let x=e.clientX-r.left+14, y=e.clientY-r.top+14;
   tip.style.opacity=1; const tw=tip.offsetWidth, th=tip.offsetHeight;
   if(x+tw>r.width-6) x=e.clientX-r.left-tw-14; if(y+th>r.height-6) y=e.clientY-r.top-th-14;
@@ -544,7 +552,7 @@ function showTip(e,i){
 function hideTip(){ tip.style.opacity=0; }
 function inFilter(i){ if(st.prov!=="all"&&dProv(i)!==st.prov) return false; if(st.cls!=null&&scale.bin(i)!==st.cls) return false; return true; }
 function paintMap(){
-  gD.selectAll("path.d").attr("fill",d=>{ const i=pos.get(String(d.id)); return (i!=null&&scale.color(i))||"var(--nodata)"; })
+  gD.selectAll("path.d").attr("fill",d=>{ const i=pos.get(String(d.id)); return (i!=null&&scale.color(i))||(i!=null&&isNA(i)?"url(#naHatch)":"var(--nodata)"); })
     .classed("dim",d=>{ const i=pos.get(String(d.id)); return i!=null&&!inFilter(i); });
   const f=st.sel!=null&&featByI.get(st.sel); selPath.attr("d",f?path(f):null);
 }
@@ -552,11 +560,13 @@ function paintMap(){
 /* ---------- legend ---------- */
 function drawLegend(){
   const el=document.getElementById("legend"), counts=new Map();
-  ALL.forEach(i=>{ if(st.prov!=="all"&&dProv(i)!==st.prov) return; const b=scale.bin(i); counts.set(b,(counts.get(b)||0)+1); });
+  let nNA=0;
+  ALL.forEach(i=>{ if(st.prov!=="all"&&dProv(i)!==st.prov) return; const b=scale.bin(i); if(b==null&&isNA(i)){ nNA++; return; } counts.set(b,(counts.get(b)||0)+1); });
   const ttl=scale.type==="score"?t("scoreLeg"):t("quantile");
   const dir=scale.type==="score"?t("scoreDir"):(M.hib?t("higherBetter"):t("higherWorse"));
   el.innerHTML=`<span class="ttl">${ttl}</span>`+scale.bins.map(b=>`<button type="button" class="li" data-k="${b.key}" aria-pressed="${st.cls===b.key}"><span class="sw" style="background:${b.color}"></span>${b.label}<span class="n">${counts.get(b.key)||0}</span></button>`).join("")
     +((counts.get(null)||0)?`<span class="li" style="cursor:default"><span class="sw" style="background:var(--nodata)"></span>${t("noData")}<span class="n">${counts.get(null)}</span></span>`:"")
+    +(nNA?`<span class="li" style="cursor:default" title="${t("notAppTip")}"><span class="sw na"></span>${t("notApp")}<span class="n">${nNA}</span></span>`:"")
     +`<span class="dir">${dir}</span>`;
   el.querySelectorAll("button.li").forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; st.cls=(st.cls===k)?null:k; renderAll(false); });
 }
@@ -696,12 +706,12 @@ function drawNotes(){
   const bnd=IND.map(i=>`<li>${L(i.short)}: ${st.lang==="id"?"terbaik":"best"} ${fmt(i.best,2)}, ${st.lang==="id"?"terburuk":"worst"} ${fmt(i.worst,2)}</li>`).join("");
   const n = st.lang==="id" ? [
     {h:"Cara membaca skor",html:`<p>Setiap indikator diubah ke skala <b>0–100</b>: 0 = kinerja kab/kota terburuk, 100 = terbaik. Batasnya persentil ke-${fmt(b.lower_pct,1)} dan ke-${fmt(b.upper_pct,1)} seluruh kab/kota dan tahun, sehingga skor bisa dibandingkan antar-tahun; nilai di luar batas dipotong ke 0 atau 100.</p><ul>${bnd}</ul><p><b>Skor goal</b> = rata-rata skor indikatornya. <b>Indeks TPB</b> = rata-rata skor goal, hanya untuk tahun ketika semua goal tersedia (${iy}). Metode mengikuti SDG Index SDSN dan Atlas ODS Bolivia, tetapi di sini 100 berarti kinerja kab/kota terbaik, bukan target 2030.</p><p><b>Indeks masih sementara</b>: baru ${AVAIL.length} dari 17 goal, sehingga belum menggambarkan seluruh TPB.</p>`},
-    {h:"Sumber data",html:`<ul>${src}</ul><p>Semua data dari folder <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> di repositori Indonesia514 (berkas <span class="mono">sdgs.csv</span>). Kab/kota dipadankan ke kode BPS terbaru (514 kab/kota). Batas wilayah dari Indonesia514, disederhanakan untuk web. Nilai kosong berarti tidak ada di tabel sumber (misalnya kab/kota belum terbentuk) atau dihapus karena seri sumbernya putus atau tidak konsisten (lihat README tiap goal). Data mentah, skrip, dan catatan pengolahan ada di repositori GitHub.</p><p>Desain menggabungkan Atlas Ketahanan Pangan regio28 dan <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`},
-    {h:"Cara mengutip",html:`<p>Atlas ini bagian dari proyek Indonesia514. Kutip sebagai:</p><p class="cite">Mendez, C., Abdulah, R., Arvianto, B., &amp; Leiva, F. (2026). <i>Indonesia514: A data science repository to study regional development in Indonesia</i>. GitHub. <a href="https://github.com/quarcs-lab/indonesia514" target="_blank" rel="noopener">https://github.com/quarcs-lab/indonesia514</a></p><p>Atlas: <a href="https://quarcs-lab.github.io/indonesia514/atlas/sdgs/" target="_blank" rel="noopener">quarcs-lab.github.io/indonesia514/atlas/sdgs</a>. Sebutkan juga sumber datanya (BPS; untuk PM2.5: ACAG, Shen dkk. 2024).</p>`}
+    {h:"Sumber data",html:`<ul>${src}</ul><p>Semua data dari folder <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> di repositori Indonesia514 (berkas <span class="mono">sdgs.csv</span>). Kab/kota dipadankan ke kode BPS terbaru (514 kab/kota). Batas wilayah dari Indonesia514, disederhanakan untuk web. Nilai kosong berarti tidak ada di tabel sumber (misalnya kab/kota belum terbentuk) atau dihapus karena seri sumbernya putus atau tidak konsisten (lihat README tiap goal). Arsiran berarti indikator tidak berlaku, misalnya Indeks Akses Perdesaan untuk kota tanpa penduduk perdesaan; skor goal kota tersebut dihitung dari indikator lain. Data mentah, skrip, dan catatan pengolahan ada di repositori GitHub.</p><p>Desain menggabungkan Atlas Ketahanan Pangan regio28 dan <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`},
+    {h:"Cara mengutip",html:`<p>Atlas ini bagian dari proyek Indonesia514. Kutip sebagai:</p><p class="cite">Mendez, C., Abdulah, R., Arvianto, B., &amp; Leiva, F. (2026). <i>Indonesia514: A data science repository to study regional development in Indonesia</i>. GitHub. <a href="https://github.com/quarcs-lab/indonesia514" target="_blank" rel="noopener">https://github.com/quarcs-lab/indonesia514</a></p><p>Atlas: <a href="https://quarcs-lab.github.io/indonesia514/atlas/sdgs/" target="_blank" rel="noopener">quarcs-lab.github.io/indonesia514/atlas/sdgs</a>. Sebutkan juga sumber datanya (BPS; untuk Indeks Akses Perdesaan: Wahyuni dkk. 2022; untuk PM2.5: ACAG, Shen dkk. 2024).</p>`}
   ] : [
     {h:"How to read the scores",html:`<p>Each indicator is rescaled to <b>0–100</b>: 0 = the worst district performance, 100 = the best. The bounds are the ${fmt(b.lower_pct,1)}th and ${fmt(b.upper_pct,1)}th percentiles of all districts and years, so scores are comparable over time; values beyond the bounds are capped at 0 or 100.</p><ul>${bnd}</ul><p>A <b>goal score</b> is the mean of its indicator scores. The <b>SDG index</b> is the mean of the goal scores, only for years in which every goal has data (${iy}). The method follows the SDSN SDG Index and the SDG Atlas of Bolivia, but here 100 means the best district performance, not the 2030 target.</p><p><b>The index is provisional</b>: it covers ${AVAIL.length} of 17 goals so far, so it does not yet describe the SDGs as a whole.</p>`},
-    {h:"Data sources",html:`<ul>${src}</ul><p>All data come from the <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> folder of the Indonesia514 repository (<span class="mono">sdgs.csv</span>). Districts are matched to current BPS codes (514 districts). Boundaries from Indonesia514, simplified for the web. Empty values are missing from the source table (e.g. districts not yet formed) or were removed because the source series breaks or is inconsistent (see the README of each goal). Raw data, scripts and processing notes are in the GitHub repository.</p><p>The design combines the regio28 Food Security Atlas and the <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`},
-    {h:"How to cite",html:`<p>This atlas is part of the Indonesia514 project. Cite it as:</p><p class="cite">Mendez, C., Abdulah, R., Arvianto, B., &amp; Leiva, F. (2026). <i>Indonesia514: A data science repository to study regional development in Indonesia</i>. GitHub. <a href="https://github.com/quarcs-lab/indonesia514" target="_blank" rel="noopener">https://github.com/quarcs-lab/indonesia514</a></p><p>Atlas: <a href="https://quarcs-lab.github.io/indonesia514/atlas/sdgs/" target="_blank" rel="noopener">quarcs-lab.github.io/indonesia514/atlas/sdgs</a>. Please also cite the data source (BPS; for PM2.5: ACAG, Shen et al. 2024).</p>`}
+    {h:"Data sources",html:`<ul>${src}</ul><p>All data come from the <a href="https://github.com/quarcs-lab/indonesia514/tree/main/sdgs" target="_blank" rel="noopener">sdgs/</a> folder of the Indonesia514 repository (<span class="mono">sdgs.csv</span>). Districts are matched to current BPS codes (514 districts). Boundaries from Indonesia514, simplified for the web. Empty values are missing from the source table (e.g. districts not yet formed) or were removed because the source series breaks or is inconsistent (see the README of each goal). Hatching means the indicator does not apply, e.g. the Rural Access Index for cities without rural population; their goal score uses the other indicators. Raw data, scripts and processing notes are in the GitHub repository.</p><p>The design combines the regio28 Food Security Atlas and the <a href="https://atlasods.sdsnbolivia.org/" target="_blank" rel="noopener">Atlas de los ODS en Bolivia</a> (SDSN Bolivia).</p>`},
+    {h:"How to cite",html:`<p>This atlas is part of the Indonesia514 project. Cite it as:</p><p class="cite">Mendez, C., Abdulah, R., Arvianto, B., &amp; Leiva, F. (2026). <i>Indonesia514: A data science repository to study regional development in Indonesia</i>. GitHub. <a href="https://github.com/quarcs-lab/indonesia514" target="_blank" rel="noopener">https://github.com/quarcs-lab/indonesia514</a></p><p>Atlas: <a href="https://quarcs-lab.github.io/indonesia514/atlas/sdgs/" target="_blank" rel="noopener">quarcs-lab.github.io/indonesia514/atlas/sdgs</a>. Please also cite the data source (BPS; for the Rural Access Index: Wahyuni et al. 2022; for PM2.5: ACAG, Shen et al. 2024).</p>`}
   ];
   document.getElementById("notes").innerHTML=n.map(s=>`<div><h3>${s.h}</h3>${s.html}</div>`).join("");
 }
