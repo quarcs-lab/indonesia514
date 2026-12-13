@@ -436,12 +436,15 @@ const T = {
     cmpSub:"Pilih dua indikator untuk sumbu X dan Y: setiap titik adalah satu kab/kota. Tambahkan hingga 4 kab/kota untuk ditonjolkan di grafik dan dibandingkan profilnya.",
     cmpAddPh:"Tambah kab/kota…",cmpMax:"Maksimal 4 kab/kota",bNat:"Median nasional",bProv:"Median provinsi (kab/kota pertama)",remove:"Hapus",swap:"Tukar sumbu X dan Y",
     fitLine:"Garis tren (OLS)",scEach:"Setiap titik = satu kab/kota, warna = pulau.",scNoYear:"Kedua indikator tidak punya tahun yang sama.",
-    scYearNote:y=>`Tahun ${y} dipakai karena itu tahun terakhir yang tersedia untuk kedua indikator.`,
+    scYearBefore:(c,y)=>`Kedua indikator tidak punya data pada ${c}; dipakai ${y}, tahun terakhir sebelumnya yang tersedia untuk keduanya.`,
+    scYearAfter:(c,y)=>`Kedua indikator tidak punya data bersama sampai ${c}; dipakai ${y}, tahun pertama yang tersedia untuk keduanya.`,
     scNote:"Arahkan kursor ke titik untuk melihat namanya; klik titik untuk menambah atau menghapusnya dari perbandingan. Garis putus-putus = median nasional; r = korelasi Pearson. Korelasi bukan sebab-akibat.",
     cmpEmpty:"Belum ada kab/kota yang dipilih. Ketik nama di kotak “Tambah kab/kota”, klik titik di grafik, atau klik “+ Bandingkan” di profil wilayah pada tab Peta & peringkat.",
     cmpExample:"Coba contoh: Kota Surabaya, Sampang, Kota Jayapura",
-    cmpProfile:"Profil skor TPB",cmpProfileSub:"Skor 0–100 per goal dan Indeks TPB (100 = kinerja kab/kota terbaik), tahun indeks terakhir yang tidak melewati tahun terpilih.",
-    cmpTable:"Tabel indikator",cmpTableSub:y=>`Nilai pada ${y}, atau tahun terakhir sebelumnya bila indikator tidak ada pada tahun itu (kolom Tahun). #n = peringkat nasional (1 = terbaik). Batang = skor 0–100. Sel berwarna = terbaik di antara kab/kota terpilih.`,
+    cmpProfile:"Profil skor TPB",cmpProfileSub:"Skor 0–100 per goal dan Indeks TPB (100 = kinerja kab/kota terbaik).",
+    profBefore:(c,y)=>`Indeks TPB belum ada untuk ${c}; ditampilkan ${y}, tahun indeks terakhir sebelumnya.`,
+    profAfter:(c,y)=>`Indeks TPB baru tersedia mulai ${y}; ditampilkan ${y}, bukan ${c}.`,
+    cmpTable:"Tabel indikator",cmpTableSub:y=>`Nilai pada ${y}, atau tahun terakhir sebelumnya bila indikator tidak ada pada tahun itu (kolom Tahun); kosong bila indikator belum ada sampai ${y}. #n = peringkat nasional (1 = terbaik). Batang = skor 0–100. Sel berwarna = terbaik di antara kab/kota terpilih.`,
     cInd:"Indikator",dl:"Unduh JPEG",dlHead:"Gambar untuk presentasi",dlSize:{"16:9":"Slide 16:9","4:3":"Slide 4:3","1:1":"Persegi"},
     srcLine:"Sumber: Atlas TPB/SDGs Kabupaten/Kota, Indonesia514 (quarcs-lab.github.io/indonesia514/atlas/sdgs). Data: BPS dan sumber lain yang tercantum di catatan atlas.",
     addCmp:"+ Bandingkan",provMed:p=>`Median ${p}`,nDist:"514 kab/kota"},
@@ -477,12 +480,15 @@ const T = {
     cmpSub:"Pick two indicators for the X and Y axes: each dot is one district. Add up to 4 districts to highlight them in the chart and compare their profiles.",
     cmpAddPh:"Add a district…",cmpMax:"Up to 4 districts",bNat:"National median",bProv:"Province median (first district)",remove:"Remove",swap:"Swap X and Y",
     fitLine:"Trend line (OLS)",scEach:"Each dot = one district, colour = island group.",scNoYear:"The two indicators have no year in common.",
-    scYearNote:y=>`${y} is used because it is the latest year available for both indicators.`,
+    scYearBefore:(c,y)=>`The two indicators have no data for ${c}; ${y} is used, the latest earlier year with both.`,
+    scYearAfter:(c,y)=>`The two indicators have no common data up to ${c}; ${y} is used, the first year with both.`,
     scNote:"Hover over a dot to see its name; click a dot to add it to or remove it from the comparison. Dashed lines = national median; r = Pearson correlation. Correlation is not causation.",
     cmpEmpty:"No district selected yet. Type a name in “Add a district”, click a dot in the chart, or click “+ Compare” in the district profile on the Map & ranking tab.",
     cmpExample:"Try an example: Surabaya City, Sampang, Jayapura City",
-    cmpProfile:"SDG score profile",cmpProfileSub:"0–100 score per goal and the SDG Index (100 = best district performance), latest index year not after the selected year.",
-    cmpTable:"Indicator table",cmpTableSub:y=>`Values in ${y}, or the latest earlier year when the indicator has no value that year (Year column). #n = national rank (1 = best). Bar = 0–100 score. Shaded cell = best among the chosen districts.`,
+    cmpProfile:"SDG score profile",cmpProfileSub:"0–100 score per goal and the SDG Index (100 = best district performance).",
+    profBefore:(c,y)=>`There is no SDG Index for ${c}; ${y} is shown, the latest earlier index year.`,
+    profAfter:(c,y)=>`The SDG Index starts in ${y}; ${y} is shown instead of ${c}.`,
+    cmpTable:"Indicator table",cmpTableSub:y=>`Values in ${y}, or the latest earlier year when the indicator has no value that year (Year column); empty when the indicator has no value up to ${y}. #n = national rank (1 = best). Bar = 0–100 score. Shaded cell = best among the chosen districts.`,
     cInd:"Indicator",dl:"Download JPEG",dlHead:"Image for presentations",dlSize:{"16:9":"Slide 16:9","4:3":"Slide 4:3","1:1":"Square"},
     srcLine:"Source: SDGs Atlas of Indonesia's 514 Districts, Indonesia514 (quarcs-lab.github.io/indonesia514/atlas/sdgs). Data: BPS and other sources listed in the atlas notes.",
     addCmp:"+ Compare",provMed:p=>`Median ${p}`,nDist:"514 districts"}
@@ -867,13 +873,15 @@ function pearson(p){ if(p.length<3) return null; const mx=d3.mean(p,q=>q.x), my=
   p.forEach(q=>{ const a=q.x-mx,b=q.y-my; sxy+=a*b; sxx+=a*a; syy+=b*b; }); return sxx&&syy?{r:sxy/Math.sqrt(sxx*syy),b:sxy/sxx,a:my-sxy/sxx*mx}:null; }
 function scatterData(){
   const mx=measure(st.sx,"value"), my=measure(st.sy,"value"), ys=mx.years.filter(y=>my.years.includes(y));
-  let y=ys.filter(v=>v<=st.cy).pop(); if(y==null) y=ys.length?ys[0]:null;
+  // Latest common year not after the selected one; if there is none, the first common year.
+  let y=ys.filter(v=>v<=st.cy).pop(), how=y===st.cy?"exact":"before";
+  if(y==null){ y=ys.length?ys[0]:null; how="after"; }
   const pts=y==null?[]:ALL.map(i=>({i,x:val(i,y,mx),y:val(i,y,my)})).filter(p=>p.x!=null&&p.y!=null);
-  return {mx,my,y,pts,fit:pearson(pts)};
+  return {mx,my,y,how,pts,fit:pearson(pts)};
 }
 const axisLab = m => `${L(m.short)} (${m.score||m.kind!=="ind"?"0–100":m.unit})`;
 const scTitle = S => `${L(S.my.short)} × ${L(S.mx.short)} · ${S.y??"–"}`;
-const scSub = S => S.pts.length ? `${t("scEach")} n = ${S.pts.length}${S.fit?`, r = ${fmt(S.fit.r,2)}`:""}.${S.y!==st.cy&&S.y!=null?" "+t("scYearNote")(S.y):""}` : t("scNoYear");
+const scSub = S => S.pts.length ? `${t("scEach")} n = ${S.pts.length}${S.fit?`, r = ${fmt(S.fit.r,2)}`:""}.${S.y==null||S.how==="exact"?"":" "+t(S.how==="after"?"scYearAfter":"scYearBefore")(st.cy,S.y)}` : t("scNoYear");
 function scatterSVG(w,h,P,s,S,screen){
   const {mx,my,pts}=S;
   if(!pts.length) return tx(w/2,h/2,t("scNoYear"),{size:16*s,fill:P.ink3,anchor:"middle",font:P.sans});
@@ -1042,7 +1050,7 @@ const EXPORTS={
     if(st.bNat) leg.push({shape:"line",dash:true,color:BCOL.nat,label:t("kMedian")}); if(st.fit&&S.fit) leg.push({shape:"line",color:PAL_PRINT.head,label:t("fitLine")});
     return exportJPEG({title:scTitle(S),sub:scSub(S),legend:leg,body:(w,h,P,s)=>scatterSVG(w,h,P,s,S,false)},W,H,`atlas-sdgs_scatter_${st.sy}_${st.sx}_${S.y}`); },
   profile:(W,H)=>{ const ents=cmpEnts(), py=profYear();
-    return exportJPEG({title:`${t("cmpProfile")} · ${py}`,sub:t("cmpProfileSub"),legend:entLegend(ents),body:(w,h,P,s)=>profileSVG(w,h,P,s,ents,py)},W,H,`atlas-sdgs_profil_${py}`); },
+    return exportJPEG({title:`${t("cmpProfile")} · ${py}`,sub:profSub(py),legend:entLegend(ents),body:(w,h,P,s)=>profileSVG(w,h,P,s,ents,py)},W,H,`atlas-sdgs_profil_${py}`); },
   table:(W,H)=>{ const ents=cmpEnts(), rows=cmpRows(ents,st.cy);
     return exportJPEG({title:`${t("cmpTable")} · ${st.cy}`,sub:t("cmpTableSub")(st.cy),legend:null,body:(w,h,P,s)=>tableSVG(w,h,P,s,ents,rows)},W,H,`atlas-sdgs_tabel_${st.cy}`); }
 };
@@ -1054,6 +1062,8 @@ document.addEventListener("click",e=>{
 
 /* compare tab */
 const profYear = () => { const y=D.indexYears.filter(v=>v<=st.cy).pop(); return y??D.indexYears[0]; };
+// Subtitle of the profile: says which index year is shown when it is not the selected year.
+const profSub = py => t("cmpProfileSub")+(py===st.cy?"":" "+t(py>st.cy?"profAfter":"profBefore")(st.cy,py));
 function addCmp(i){ if(i==null) return; if(st.cmp.includes(i)) return; if(st.cmp.length>=4) st.cmp.shift(); st.cmp.push(i); }
 function findD(v){ v=String(v||"").trim(); let i=ALL.find(i=>`${dName(i)} — ${pName(dProv(i))}`===v); if(i==null) i=ALL.find(i=>dName(i).toLowerCase()===v.toLowerCase()); return i; }
 function drawCompare(){
@@ -1074,7 +1084,7 @@ function drawCompare(){
     <div class="svgbox" id="scBox" style="position:relative"><svg viewBox="0 0 900 540" role="img" aria-label="${esc(scTitle(S))}">${scatterSVG(900,540,PAL_SCREEN,1,S,true)}</svg><div class="tip" id="scTip" role="status"></div></div>
     <div class="note">${t("scNote")}</div></section>`;
   if(st.cmp.length){ const py=profYear(), pr=profileRows(), ph=Math.round(28+pr.length*(ents.length*11+14));
-    h+=`<section class="block card"><div class="cardhead"><div><h2>${t("cmpProfile")} · ${py}</h2><p class="sub">${t("cmpProfileSub")}</p></div>${dlMenu("profile")}</div>
+    h+=`<section class="block card"><div class="cardhead"><div><h2>${t("cmpProfile")} · ${py}</h2><p class="sub">${esc(profSub(py))}</p></div>${dlMenu("profile")}</div>
       <div class="cleg">${ents.map(e=>`<span class="k"><span class="sw" style="background:${e.color}"></span>${esc(e.name)}</span>`).join("")}</div>
       <div class="svgbox"><svg viewBox="0 0 900 ${ph}" role="img">${profileSVG(900,ph,PAL_SCREEN,1,ents,py)}</svg></div></section>`;
     h+=`<section class="block card"><div class="cardhead"><div><h2>${t("cmpTable")} · ${st.cy}</h2><p class="sub">${t("cmpTableSub")(st.cy)}</p></div>${dlMenu("table")}</div>
