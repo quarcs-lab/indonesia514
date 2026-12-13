@@ -66,16 +66,23 @@ SHORT = {
     "poverty_p2": ("Poverty severity P2", "Keparahan kemiskinan P2"),
     "food_pou": ("Undernourishment (PoU)", "Ketidakcukupan pangan (PoU)"),
     "life_expectancy": ("Life expectancy", "Umur harapan hidup"),
+    "births_outside_facility": ("Births outside a health facility", "Persalinan di luar faskes"),
+    "first_birth_before_20": ("First birth before age 20", "Melahirkan pertama < 20 th"),
     "mean_schooling": ("Mean years of schooling", "Rata-rata lama sekolah"),
     "expected_schooling": ("Expected years of schooling", "Harapan lama sekolah"),
     "gender_schooling_ratio": ("Schooling ratio female/male", "Rasio lama sekolah P/L"),
+    "women_parliament": ("Women in the DPRD", "Perempuan di DPRD"),
+    "gender_inequality_index": ("Gender inequality index (IKG)", "Indeks ketimpangan gender (IKG)"),
+    "lfpr_ratio": ("Labour force participation ratio F/M", "Rasio TPAK P/L"),
     "gdp_pc_growth": ("GRDP per capita growth", "Pertumbuhan PDRB per kapita"),
+    "unemployment": ("Open unemployment rate", "Tingkat pengangguran terbuka"),
     "rural_access": ("Rural access (RAI)", "Akses perdesaan (RAI)"),
     "manufacturing_share": ("Manufacturing share", "Porsi industri pengolahan"),
     "gini_ratio": ("Gini ratio", "Rasio Gini"),
     "drinking_water": ("Improved drinking water", "Air minum layak"),
     "sanitation": ("Improved sanitation", "Sanitasi layak"),
     "electricity": ("Electric lighting", "Penerangan listrik"),
+    "adequate_housing": ("Adequate housing", "Hunian layak"),
     "air_pm25": ("PM2.5 concentration", "Konsentrasi PM2.5"),
 }
 # Indicators shown in the atlas but left out of goal scores and the SDG index, because
@@ -95,10 +102,24 @@ NOT_IN_INDEX = {
                    "hanya 2020-2025: di indeks, indeks tinggal 2020-2024"),
     "electricity": ("only 2021-2025: in the index it would cut the index to 2021-2024",
                     "hanya 2021-2025: di indeks, indeks tinggal 2021-2024"),
+    "unemployment": ("lower in poorer, agrarian districts where most work is informal (rank correlation "
+                     "with poverty P0 -0.34): counted, it would lift poor districts in the index",
+                     "lebih rendah di kab/kota miskin dan agraris yang kerjanya banyak informal (korelasi "
+                     "peringkat dengan P0 -0,34): di indeks, kab/kota miskin terangkat"),
+    "adequate_housing": ("only 2020-2025: in the index it would cut the index to 2020-2024",
+                         "hanya 2020-2025: di indeks, indeks tinggal 2020-2024"),
+    "gender_inequality_index": ("only 2018-2025: in the index it would cut the index to 2018-2024",
+                                "hanya 2018-2025: di indeks, indeks tinggal 2018-2024"),
+    "lfpr_ratio": ("only 2018-2025: in the index it would cut the index to 2018-2024",
+                   "hanya 2018-2025: di indeks, indeks tinggal 2018-2024"),
+    "births_outside_facility": ("only 2018-2024: in the index it would cut the index to 2018-2024",
+                                "hanya 2018-2024: di indeks, indeks tinggal 2018-2024"),
+    "first_birth_before_20": ("only 2018-2025: in the index it would cut the index to 2018-2024",
+                              "hanya 2018-2025: di indeks, indeks tinggal 2018-2024"),
 }
 # Indicators whose best value is fixed rather than the upper percentile: for the ratio of
 # female to male schooling, parity (1) is the best; a ratio above 1 also scores 100.
-BEST_FIXED = {"gender_schooling_ratio": 1.0}
+BEST_FIXED = {"gender_schooling_ratio": 1.0, "lfpr_ratio": 1.0}
 UNIT = {"percent": ("%", "%"), "percent_change": ("%", "%"), "index": ("index", "indeks"),
         "ug/m3": ("µg/m³", "µg/m³"), "years": ("years", "tahun"), "ratio": ("ratio", "rasio")}
 
