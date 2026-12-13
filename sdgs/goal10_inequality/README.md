@@ -8,7 +8,7 @@ District inequality indicator for Goal 10 (*reduce inequality within and among c
 | --- | --- |
 | `gini_ratio.csv` | Gini ratio in wide format: 514 rows, identifier columns, then `gini_2010` … `gini_2026` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicator `gini_ratio`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicator `gini_ratio`).
 
 ## Indicators
 

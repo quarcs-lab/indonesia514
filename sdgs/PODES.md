@@ -1,6 +1,6 @@
 # Podes indicators: villages by district, 2024 and 2025
 
-Seven SDG indicators in [`sdgs.csv`](sdgs.csv) come from the village potential census (*Potensi Desa*, Podes) of BPS Statistics Indonesia: Podes 2024 and its 2025 update (*Pemutakhiran Podes 2025*). Each one is a **percent of villages** (*desa* and *kelurahan*, including the few UPT/SPT settlement units) in the district, not a percent of people or households.
+Seven SDG indicators in [`sdgs.csv.gz`](sdgs.csv.gz) come from the village potential census (*Potensi Desa*, Podes) of BPS Statistics Indonesia: Podes 2024 and its 2025 update (*Pemutakhiran Podes 2025*). Each one is a **percent of villages** (*desa* and *kelurahan*, including the few UPT/SPT settlement units) in the district, not a percent of people or households.
 
 | Code | Goal | Target | Indicator | Direction |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ The PDFs, the scripts that read them and the intermediate tables are kept by the
 
 ## Gaps
 
-Missing values carry the flag `not_in_source` in `sdgs.csv`.
+Missing values carry the flag `not_in_source` in `sdgs.csv.gz`.
 
 | Indicator | Year | Province (districts) | Reason |
 | --- | --- | --- | --- |

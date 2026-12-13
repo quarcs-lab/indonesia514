@@ -11,7 +11,7 @@ District indicators for Goal 6 (*ensure availability and sustainable management 
 | `handwashing.csv` | Correct handwashing habit: `cuci_2018` |
 | `village_water_pollution.csv` | Villages with water pollution (Podes): `cemarair_2024`, `cemarair_2025` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `drinking_water`, `sanitation`, `handwashing` and `village_water_pollution`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicators `drinking_water`, `sanitation`, `handwashing` and `village_water_pollution`).
 
 ## Indicators
 

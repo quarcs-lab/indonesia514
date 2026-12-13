@@ -9,7 +9,7 @@ District indicators for Goal 7 (*ensure access to affordable, reliable, sustaina
 | `electricity.csv` | Electric lighting in wide format: 514 rows, identifier columns, then `elec_2021` … `elec_2025` |
 | `village_clean_cooking.csv` | Villages cooking with clean fuel (Podes): `masakbersih_2024`, `masakbersih_2025` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `electricity` and `village_clean_cooking`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicators `electricity` and `village_clean_cooking`).
 
 ## Indicators
 

@@ -1,4 +1,4 @@
-"""Build sdgs/sdgs.csv (long format) from the raw source tables.
+"""Build sdgs/sdgs.csv.gz (long format, gzip-compressed CSV) from the raw source tables.
 
 Run from the repository root:
 
@@ -88,7 +88,7 @@ district-year appears twice, if a table does not have all 514 districts, if a
 value breaks P2 <= P1 <= P0, or if a percent value is outside 0-100.
 
 Output:
-  sdgs/sdgs.csv            long: standard identifier columns, then year,
+  sdgs/sdgs.csv.gz         long, gzip-compressed (pandas reads it directly): standard identifier columns, then year,
                            indicator, value, source, flag (the main file)
   sdgs/<goal folder>/<indicator>.csv
                            wide, one file per indicator in the folder of its
@@ -816,8 +816,10 @@ def main():
 
     out = ids.merge(df, on="districtID", how="right")[OUT_COLUMNS]
     out = out.sort_values(["districtID", "year", "indicator"])
-    out.to_csv("sdgs/sdgs.csv", index=False, lineterminator="\n")
-    print(f"sdgs/sdgs.csv: {len(out):,} rows; {out['districtID'].nunique()} districts, "
+    # gzip with a fixed time stamp, so that the same data give the same bytes (no change in git).
+    out.to_csv("sdgs/sdgs.csv.gz", index=False, lineterminator="\n",
+               compression={"method": "gzip", "compresslevel": 9, "mtime": 0})
+    print(f"sdgs/sdgs.csv.gz: {len(out):,} rows; {out['districtID'].nunique()} districts, "
           f"{out['year'].min()}-{out['year'].max()}, indicators {sorted(out['indicator'].unique())}")
     print(out["flag"].replace("", "(none)").value_counts().to_string())
 

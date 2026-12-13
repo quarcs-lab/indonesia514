@@ -9,7 +9,7 @@ District schooling indicators for Goal 4 (*ensure inclusive and equitable qualit
 | `mean_schooling.csv` | Mean years of schooling in wide format: 514 rows, identifier columns, then `rls_2010` … `rls_2026` |
 | `expected_schooling.csv` | Expected years of schooling in wide format: 514 rows, identifier columns, then `hls_2010` … `hls_2026` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz).
 
 ## Indicators
 

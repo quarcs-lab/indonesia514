@@ -13,7 +13,7 @@ District indicators for Goal 3 (*ensure healthy lives and promote well-being for
 | `infant_mortality.csv` | Infant mortality, SUPAS 2025: `akb_2025` |
 | `smoking.csv` | Tobacco use, age 15 and over: `rokok_2024` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz).
 
 ## Indicators
 

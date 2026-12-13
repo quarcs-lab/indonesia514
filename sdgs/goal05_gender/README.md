@@ -11,7 +11,7 @@ District indicators for Goal 5 (*achieve gender equality and empower all women a
 | `lfpr_ratio.csv` | Ratio of female to male labour force participation: `tpakratio_2018` … `tpakratio_2025` |
 | `gender_inequality_index.csv` | Gender inequality index (IKG): `ikg_2018` … `ikg_2025` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz).
 
 ## Indicators
 

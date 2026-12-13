@@ -9,7 +9,7 @@ District indicators for Goal 8 (*promote sustained, inclusive and sustainable ec
 | `gdp_pc_growth.csv` | Growth of real GRDP per capita in wide format: 514 rows, identifier columns, then `gdppcg_2021` … `gdppcg_2025` |
 | `unemployment.csv` | Open unemployment rate: `tpt_2017` … `tpt_2025` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `gdp_pc_growth` and `unemployment`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicators `gdp_pc_growth` and `unemployment`).
 
 ## Indicators
 

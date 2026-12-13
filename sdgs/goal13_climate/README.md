@@ -9,7 +9,7 @@ District indicators for Goal 13 (*take urgent action to combat climate change an
 | `village_natural_disaster.csv` | Villages hit by a natural disaster (Podes) in wide format: 514 rows, identifier columns, then `bencana_2024`, `bencana_2025` |
 | `village_early_warning.csv` | Villages with a natural disaster early warning system (Podes): `peringatan_2024`, `peringatan_2025` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `village_natural_disaster` and `village_early_warning`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicators `village_natural_disaster` and `village_early_warning`).
 
 ## Indicators
 

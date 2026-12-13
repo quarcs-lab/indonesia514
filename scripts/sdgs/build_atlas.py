@@ -1,11 +1,11 @@
-"""Build the district SDG atlas (atlas/sdgs/index.html) from sdgs/sdgs.csv.
+"""Build the district SDG atlas (atlas/sdgs/index.html) from sdgs/sdgs.csv.gz.
 
 Run from the repository root, after scripts/sdgs/build_sdgs.py:
 
     python scripts/sdgs/build_atlas.py
 
 Inputs:
-  sdgs/sdgs.csv, sdgs/indicators.csv   the SDGs data (long) and indicator list
+  sdgs/sdgs.csv.gz, sdgs/indicators.csv   the SDGs data (long, gzip) and indicator list
   gdp/gdp.csv                          district names (English and Indonesian)
   atlas/sdgs/template.html             page layout, style and code
   atlas/sdgs/map514.topo.json          simplified district boundaries (TopoJSON, 514 districts)
@@ -155,7 +155,7 @@ def main():
     order = ids["districtID"].tolist()
 
     meta = pd.read_csv("sdgs/indicators.csv")
-    long = pd.read_csv("sdgs/sdgs.csv", usecols=["districtID", "year", "indicator", "value", "flag"],
+    long = pd.read_csv("sdgs/sdgs.csv.gz", usecols=["districtID", "year", "indicator", "value", "flag"],
                        keep_default_na=False, na_values=[""])
     missing = set(long["indicator"]) - set(SHORT)
     if missing:

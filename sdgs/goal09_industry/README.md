@@ -10,7 +10,7 @@ District indicators for SDG target 9.1 (*develop quality, reliable, sustainable 
 | `manufacturing_share.csv` | Manufacturing share of GRDP in wide format: 514 rows, identifier columns, then `manuf_2015` … `manuf_2025` |
 | `village_4g_signal.csv` | Villages with a 4G/5G signal (Podes): `sinyal4g_2024`, `sinyal4g_2025` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `rural_access`, `manufacturing_share` and `village_4g_signal`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicators `rural_access`, `manufacturing_share` and `village_4g_signal`).
 
 ## Indicators
 
@@ -95,7 +95,7 @@ m = pd.read_csv(f"{URL}/sdgs/goal09_industry/manufacturing_share.csv")
 m.nlargest(10, "manuf_2025")[["districtID", "district", "manuf_2025"]]
 
 # RAI with its flags (not_applicable for cities without rural population)
-s = pd.read_csv(f"{URL}/sdgs/sdgs.csv", keep_default_na=False, na_values=[""])
+s = pd.read_csv(f"{URL}/sdgs/sdgs.csv.gz", keep_default_na=False, na_values=[""])
 rai = s[s["indicator"] == "rural_access"]
 rai.groupby("year")["flag"].value_counts()
 ```

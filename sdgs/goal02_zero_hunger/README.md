@@ -8,7 +8,7 @@ District food-security indicators for SDG target 2.1 (*by 2030, end hunger and e
 | --- | --- |
 | `food_pou.csv` | Prevalence of undernourishment in wide format: 514 rows, identifier columns, then `pou_2017` … `pou_2025` |
 
-The same values are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicator `food_pou`).
+The same values are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicator `food_pou`).
 
 ## Indicators (target 2.1)
 
@@ -31,12 +31,12 @@ Lower is better.
 
 ## Processing
 
-[`scripts/sdgs/build_sdgs.py`](../../scripts/sdgs/build_sdgs.py) builds `sdgs/sdgs.csv` from the BPS tables as downloaded:
+[`scripts/sdgs/build_sdgs.py`](../../scripts/sdgs/build_sdgs.py) builds `sdgs/sdgs.csv.gz` from the BPS tables as downloaded:
 
 1. Reads the yearly tables. They list districts only, by name, with no codes and no province rows.
 2. Matches districts by name with `district_bahasa` in `gdp/gdp.csv`, after removing case, spaces and punctuation. All 514 districts match in every year.
 3. Stops if a district appears twice in a year, if a year does not have 514 districts, or if a value is outside 0–100.
-4. Writes the long file (`sdgs/sdgs.csv`), then the wide file in this folder. Values are unchanged.
+4. Writes the long file (`sdgs/sdgs.csv.gz`), then the wide file in this folder. Values are unchanged.
 
 ## Not included
 
