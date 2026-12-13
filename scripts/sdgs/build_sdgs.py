@@ -5,7 +5,8 @@ Run from the repository root:
     python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR \
         --pdrb-sector-file RAW_PDRB_SECTOR_FILE --rai-file RAW_RAI_FILE \
         --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE --ipm-file RAW_IPM_FILE \
-        --gini-file RAW_GINI_FILE --household-file RAW_HOUSEHOLD_FILE
+        --gini-file RAW_GINI_FILE --household-file RAW_HOUSEHOLD_FILE \
+        --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -45,6 +46,14 @@ BPS_API_Scrapper/script/fetch_air_sanitasi_listrik_kabkota.py. In var 2832 the P
 districts of the 2022 split hold their 2021-2023 values under the old codes, and the
 regencies named like a city of the same province repeat the city value; see
 household_access().
+
+RAW_WORK_GENDER_HOUSING_FILE (Goals 3, 5, 8 and 11): kerja_gender_hunian_kabkota_api.csv,
+BPS Web API district tables of open unemployment (var 2824, 2017-2025), women in the
+DPRD (var 464, 2010-2025 without 2016), adequate housing (var 2699, 2020-2025), the
+gender inequality index IKG (var 2196, 2018-2025), labour force participation by sex
+(var 2200, 2018-2025) and two birth tables (vars 2197, 2018-2024, and 2198, 2018-2025),
+written by BPS_API_Scrapper/script/fetch_kerja_gender_hunian_kabkota.py. See
+work_gender_housing().
 
 RAW_PDRB_SECTOR_FILE (Goal 9): pdrb_kabkota_sektor_adhk.csv, BPS GRDP by district,
 year and category A-U at constant 2010 prices, with the old BPS district code in
@@ -94,6 +103,8 @@ NAME_ALIASES = {"pontianak": "mempawah", "mahakamhulu": "mahakamulu"}
 # (districtID, year, indicator): reason
 IMPLAUSIBLE = {
     (9202, 2004, "poverty_p1"): "Sorong 2004: P1 = 117.7 in the BPS table, above P0 = 53.7; P1 cannot exceed P0",
+    (1872, 2010, "women_parliament"): "Metro City 2010: 84% women in the DPRD, 28% in 2011 and 24-32% after",
+    (7204, 2019, "women_parliament"): "Poso 2019: 80% women in the DPRD, 13.33% in 2018 and 20% in 2020",
 }
 
 # One folder per goal inside sdgs/, named like the raw-data folders.
@@ -435,6 +446,82 @@ def household_access(path):
     return pd.concat(out, ignore_index=True)
 
 
+WGH_VARS = {   # BPS Web API var -> indicator, turvar label, scale, source (full titles in indicators.csv)
+    2824: ("unemployment", "Jumlah", 1, "BPS WebAPI var 2824: Tingkat Pengangguran Terbuka, total (Sakernas)"),
+    464: ("women_parliament", "Tidak ada", 1, "BPS WebAPI var 464: Keterlibatan Perempuan di Parlemen (IDG)"),
+    2699: ("adequate_housing", "Tidak ada", 1, "BPS WebAPI var 2699: Hunian Yang Layak (Susenas)"),
+    2196: ("gender_inequality_index", "Tidak ada", 1, "BPS WebAPI var 2196: Indeks Ketimpangan Gender (IKG)"),
+    2197: ("births_outside_facility", "Tidak ada", 100,
+           "BPS WebAPI var 2197: Melahirkan Tidak di Fasilitas Kesehatan (Susenas), x 100"),
+    2198: ("first_birth_before_20", "Tidak ada", 100,
+           "BPS WebAPI var 2198: Melahirkan Anak Pertama Berumur < 20 Tahun (Susenas), x 100"),
+}
+LFPR_VAR = 2200
+LFPR_SOURCE = "BPS WebAPI var 2200: TPAK menurut Jenis Kelamin (Sakernas), female / male"
+
+
+def bps_district_wide(part, path, label):
+    """One variable and category of a BPS domain-0000 table -> wide table (districtID x year).
+
+    Rows of level "kabkota" with a current code must list each of the 514 districts once a
+    year. Rows under any other code fill the gaps: the old codes of the Papua districts
+    split in 2022 (level "kabkota_kode_lama"), and in var 464 also North Kalimantan under
+    East Kalimantan codes (6406 Malinau ... 6473 Tarakan). They are matched through
+    `districtID_old` in gdp/gdp.csv, otherwise by name, and must agree with the current
+    code where both have a value.
+    """
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID", "districtID_old", "district_bahasa"])
+    rows = part[part["level"].isin(["kabkota", "kabkota_kode_lama"])]
+    current = (rows["level"] == "kabkota") & rows["domain_id"].isin(ids["districtID"])
+    cur, other = rows[current], rows[~current].dropna(subset=["value"])
+    if set(cur["domain_id"]) != set(ids["districtID"]) or cur.duplicated(["domain_id", "year"]).any():
+        sys.exit(f"{path}: {label} does not list each of the {N_DISTRICTS} districts once a year")
+    wide = cur.pivot(index="domain_id", columns="year", values="value")
+    if len(other):
+        by_old = dict(zip(ids["districtID_old"], ids["districtID"]))
+        by_name = dict(zip(ids["district_bahasa"].map(key), ids["districtID"]))
+        did = other["domain_id"].map(by_old).fillna(other["domain_name"].map(key).map(by_name))
+        if did.isna().any():
+            sys.exit(f"{path}: {label}: codes with no current district: "
+                     f"{sorted(other.loc[did.isna(), 'domain_name'].unique())}")
+        other = other.assign(districtID=did.astype(int))
+        if (other.groupby(["districtID", "year"])["value"].nunique() > 1).any():
+            sys.exit(f"{path}: {label}: two old codes give different values for one district")
+        fill = other.pivot_table(index="districtID", columns="year", values="value", aggfunc="first")
+        fill = fill.reindex(columns=wide.columns)
+        both = wide.reindex(fill.index).notna() & fill.notna()
+        if ((wide.reindex(fill.index) - fill).abs()[both] > 1e-9).any().any():
+            sys.exit(f"{path}: {label}: current and old codes disagree")
+        wide = wide.combine_first(fill)
+    years = range(int(wide.columns.min()), int(wide.columns.max()) + 1)
+    return wide.reindex(index=ids["districtID"], columns=years)
+
+
+def work_gender_housing(path):
+    """Goals 3, 5, 8 and 11 from the BPS district tables of the Web API (domain 0000).
+
+    * unemployment (Goal 8, SDG 8.5.2): open unemployment rate, percent, Sakernas August.
+    * women_parliament (Goal 5, SDG 5.5.1(b)): share of women in the district parliament
+      (DPRD), percent. BPS writes 0.01 for a DPRD without women in some years (the IDG
+      formula cannot take 0) and 0 in others; values are kept as published. No 2016 table.
+    * adequate_housing (Goal 11, SDG 11.1.1(a)): households with adequate housing, percent.
+    * gender_inequality_index (Goal 5, supporting): IKG, 0 = equal.
+    * births_outside_facility (Goal 3, proxy for 3.1.2) and first_birth_before_20 (Goal 3,
+      supporting for 3.7): proportions of ever-married women aged 15-49, times 100.
+    * lfpr_ratio (Goal 5, supporting): labour force participation rate, female / male.
+    """
+    raw = pd.read_csv(path)
+    frames = []
+    for var, (indicator, category, scale, source) in WGH_VARS.items():
+        part = raw[(raw["var_id"] == var) & (raw["kategori"].str.strip() == category)]
+        wide = (bps_district_wide(part, path, f"var {var}") * scale).round(6)   # 0.218 * 100 -> 21.8
+        frames.append(long_by_id(wide, indicator, source))
+    sex = {c: bps_district_wide(raw[(raw["var_id"] == LFPR_VAR) & (raw["kategori"].str.strip() == c)],
+                                path, f"var {LFPR_VAR} {c}") for c in ("Perempuan", "Laki-laki")}
+    frames.append(long_by_id((sex["Perempuan"] / sex["Laki-laki"]).round(4), "lfpr_ratio", LFPR_SOURCE))
+    return pd.concat(frames, ignore_index=True)
+
+
 def ipm_components(path):
     """Goals 3, 4 and 5 from the BPS IPM tables (Web API, domain 0000).
 
@@ -585,6 +672,9 @@ def main():
                         help="BPS IPM and its components, Web API (ipm_komponen_kabkota_api.csv)")
     parser.add_argument("--gini-file", required=True,
                         help="Gini ratio by district, BPS provincial tables (gini_kabkota_bpsprov_api.csv)")
+    parser.add_argument("--work-gender-housing-file", required=True,
+                        help="BPS unemployment, women in DPRD, housing, IKG, LFPR and births by district "
+                             "(kerja_gender_hunian_kabkota_api.csv)")
     parser.add_argument("--household-file", required=True,
                         help="BPS drinking water, sanitation and electricity by district (air_sanitasi_listrik_kabkota_api.csv)")
     args = parser.parse_args()
@@ -604,7 +694,8 @@ def main():
     named["flag"] = ""
     # Tables that already carry a district code (Goals 3 to 9 and 11), or matched
     # within their province (Goal 10).
-    coded = [ipm_components(args.ipm_file), household_access(args.household_file), gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
+    coded = [ipm_components(args.ipm_file), household_access(args.household_file),
+             work_gender_housing(args.work_gender_housing_file), gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
              rural_access(args.rai_file), pm25()]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
