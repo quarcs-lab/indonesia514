@@ -40,6 +40,7 @@ REPO_URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/v2026.12"
 
 ### Fixed
 
+- **Atlas, Compare tab: the year notes.** When the selected year had no data, the scatter plot and the SDG score profile moved to a later year (for example 2014 for the Rural Access Index and 2017 for the SDG index when 2007 was selected) but still said they used the latest earlier year. Each card now says which year it shows and why: the latest earlier year with data, or the first year with data when there is none before. The indicator table says that an indicator is empty when it has no value up to the selected year.
 - **District 9103 is now named Teluk Wondama.** The English `district` column called it Teluk Bintuni, the same name as 9104, in every data CSV and every map file. `district_bahasa`, `nameID`, the IDs and the geometry were already correct, so merges on `districtID` are not affected; labels in tables, charts and maps were. Code that selects 9103 or 9104 by the English name needs updating.
 - **`scripts/validate_repo.py`** now fails if a district code has more than one name, or if two districts share a name (`district` and `district_bahasa`).
 
