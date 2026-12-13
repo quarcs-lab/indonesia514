@@ -95,6 +95,8 @@ SHORT = {
     "village_pollution": ("Villages with any pollution", "Desa dengan pencemaran"),
     "village_natural_disaster": ("Villages hit by a natural disaster", "Desa yang mengalami bencana alam"),
     "village_early_warning": ("Villages with disaster early warning", "Desa dengan peringatan dini bencana"),
+    "forest_primary": ("Primary forest (% of land)", "Hutan primer (% daratan)"),
+    "tree_cover": ("Tree cover (% of land)", "Tutupan pohon (% daratan)"),
 }
 # Indicators shown in the atlas but left out of goal scores and the SDG index, because
 # their years or districts are too sparse: counted, they would shift the goal score in
@@ -136,6 +138,14 @@ NOT_IN_INDEX = {
 NOT_IN_INDEX.update({k: ("only 2024 and 2025 (Podes)", "hanya 2024 dan 2025 (Podes)") for k in [
     "village_water_pollution", "village_clean_cooking", "village_4g_signal", "village_air_pollution",
     "village_pollution", "village_natural_disaster", "village_early_warning"]})
+# Goal 15: forest depends on geography first (cities and most of Java have almost none),
+# and more forest goes with more poverty (rank correlation with P0 in 2023: +0.30 for
+# primary forest, +0.37 for tree cover).
+NOT_IN_INDEX.update({k: ("larger in remote, poorer districts (rank correlation with poverty P0 +0.30 to "
+                         "+0.37) and near zero in cities: counted, it would lift poor districts in the index",
+                         "lebih besar di kab/kota terpencil dan miskin (korelasi peringkat dengan P0 +0,30 "
+                         "sampai +0,37) dan hampir nol di kota: di indeks, kab/kota miskin terangkat")
+                     for k in ["forest_primary", "tree_cover"]})
 # Indicators whose best value is fixed rather than the upper percentile: for the ratio of
 # female to male schooling, parity (1) is the best; a ratio above 1 also scores 100.
 BEST_FIXED = {"gender_schooling_ratio": 1.0, "lfpr_ratio": 1.0}

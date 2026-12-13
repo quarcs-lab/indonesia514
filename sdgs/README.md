@@ -1,6 +1,6 @@
 # Sustainable Development Goals (SDGs) indicators
 
-District-level indicators for the 17 Sustainable Development Goals (*Tujuan Pembangunan Berkelanjutan*, TPB) for the 514 districts. Goals are added as their district data is collected (see [`ROADMAP.md`](../ROADMAP.md), section 5). Seven indicators, marked *Podes*, are percents of villages from the village potential census; they are described in [`PODES.md`](PODES.md).
+District-level indicators for the 17 Sustainable Development Goals (*Tujuan Pembangunan Berkelanjutan*, TPB) for the 514 districts. Goals are added as their district data is collected (see [`ROADMAP.md`](../ROADMAP.md), section 5). Seven indicators, marked *Podes*, are percents of villages from the village potential census; they are described in [`PODES.md`](PODES.md). The two Goal 15 indicators are computed from satellite forest maps in Google Earth Engine; see [`goal15_life_on_land/`](goal15_life_on_land/README.md).
 
 ## Folder layout
 
@@ -30,14 +30,15 @@ sdgs/
 | 10 Reduced inequalities | [`goal10_inequality/`](goal10_inequality/README.md) | Gini ratio of expenditure per capita, from the BPS provincial offices (supporting; no values for Aceh and Gorontalo) | 2010–2026 |
 | 11 Sustainable cities and communities | [`goal11_cities/`](goal11_cities/README.md) | Households with adequate housing (SDG 11.1.1, national 11.1.1.(a)); annual mean PM2.5, district area mean (proxy for SDG 11.6.2); villages with air pollution and with any pollution, Podes (supporting) | 2020–2025; 1998–2024; 2024–2025 |
 | 13 Climate action | [`goal13_climate/`](goal13_climate/README.md) | Villages hit by a natural disaster and villages with a disaster early warning system, Podes (supporting, target 13.1) | 2024–2025 |
+| 15 Life on land | [`goal15_life_on_land/`](goal15_life_on_land/README.md) | Primary forest as a percent of land area, satellite (proxy for SDG 15.1.1; below the official KLHK figure); tree cover as a percent of land area (supporting; tree cover is not forest) | 2001–2025; 2000–2025 |
 
-Goal folders follow the names `goal12_consumption`, `goal13_climate`, `goal14_life_below_water`, `goal15_life_on_land`, `goal16_institutions`, `goal17_partnerships`. A folder is created when its first indicator is added.
+Folders for the remaining goals will follow the names `goal12_consumption`, `goal14_life_below_water`, `goal16_institutions`, `goal17_partnerships`. A folder is created when its first indicator is added.
 
 ## Files
 
 | File | Content |
 | --- | --- |
-| `sdgs.csv.gz` | All indicators in **long format**, gzip-compressed CSV (until December 2026 the uncompressed `sdgs.csv`): one row per district, year and indicator (now 152,144 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 7 years of life expectancy, 7 years of births outside a health facility, 8 years of first births before 20, 1 year each of under-five and infant mortality, tobacco use and handwashing, 17 years each of mean and expected schooling, 16 years each of the female/male schooling ratio and of women in the DPRD, 8 years each of the female/male labour force participation ratio and the IKG, 6 years each of improved drinking water and sanitation, 5 years of electric lighting, 5 years of GRDP per capita growth, 9 years of open unemployment, 4 years of the Rural Access Index, 11 years of manufacturing share, 17 years of the Gini ratio, 6 years of adequate housing, 27 years of PM2.5, and 2 years (2024, 2025) each of the seven Podes indicators). Each indicator covers only the years its source publishes |
+| `sdgs.csv.gz` | All indicators in **long format**, gzip-compressed CSV (until December 2026 the uncompressed `sdgs.csv`): one row per district, year and indicator (now 178,358 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 7 years of life expectancy, 7 years of births outside a health facility, 8 years of first births before 20, 1 year each of under-five and infant mortality, tobacco use and handwashing, 17 years each of mean and expected schooling, 16 years each of the female/male schooling ratio and of women in the DPRD, 8 years each of the female/male labour force participation ratio and the IKG, 6 years each of improved drinking water and sanitation, 5 years of electric lighting, 5 years of GRDP per capita growth, 9 years of open unemployment, 4 years of the Rural Access Index, 11 years of manufacturing share, 17 years of the Gini ratio, 6 years of adequate housing, 27 years of PM2.5, 2 years (2024, 2025) each of the seven Podes indicators, 25 years of primary forest and 26 years of tree cover). Each indicator covers only the years its source publishes |
 | `indicators.csv` | One row per indicator: code, short code, goal, target, SDG code, English and Indonesian names, unit, direction, source and source URL, years |
 | `goalNN_*/<indicator>.csv` | The same values in **wide format**, one file per indicator in the folder of its goal: 514 rows, one column per year (`<short_code>_<year>`, e.g. `p0_2004`), like `gdp/gdp.csv`. Generated from `sdgs.csv.gz`; no flags |
 

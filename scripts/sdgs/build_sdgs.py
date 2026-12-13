@@ -7,7 +7,7 @@ Run from the repository root:
         --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE --ipm-file RAW_IPM_FILE \
         --gini-file RAW_GINI_FILE --household-file RAW_HOUSEHOLD_FILE \
         --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE --health-file RAW_HEALTH_FILE \
-        --podes-file RAW_PODES_FILE
+        --podes-file RAW_PODES_FILE --forest-dir RAW_FOREST_DIR
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -78,6 +78,12 @@ read from the PDFs (OCR for four scanned publications) and checked against the p
 totals; the processing is described in sdgs/PODES.md. The file has the identifier columns
 of gdp/gdp.csv and one column <code>_<year> per indicator and year (2024, 2025). See
 podes_villages().
+
+RAW_FOREST_DIR (Goal 15): the 14 CSV files exported from Google Earth Engine by
+scripts/satellite/gee_forest_cover.py, kept as exported: hansen_forest_kabkota_island<ID>.csv
+and primary_palm_kabkota_island<ID>.csv for the 7 islandID values. They hold areas in km2
+by district (land, tree cover in 2000, primary forest in 2001 and the yearly loss of each).
+See forest_cover().
 
 Goal 11 comes from a file already in this repository: pm25/pm25_annual.csv.gz (PM2.5).
 
@@ -603,6 +609,65 @@ def podes_villages(path):
     return pd.concat(frames, ignore_index=True)
 
 
+FOREST_LAST_YEAR = 2025   # last loss year in Hansen Global Forest Change v1.13
+FOREST_ISLANDS = 7
+FOREST_SOURCE = {
+    "forest_primary": "UMD GLAD Primary Humid Tropical Forests 2001 (Turubanova et al. 2018) minus "
+                      "Hansen Global Forest Change v1.13 loss, Google Earth Engine",
+    "tree_cover": "Hansen Global Forest Change v1.13 (tree canopy >= 30% in 2000 minus loss), Google Earth Engine",
+}
+
+
+def forest_cover(folder):
+    """Primary forest and tree cover as a percent of land area (Goal 15), from the GEE exports in `folder`.
+
+    * forest_primary (proxy for SDG 15.1.1), 2001-2025: primary humid tropical forest in
+      2001 minus the primary forest lost in 2002 to year t (Hansen lossyear).
+    * tree_cover (supporting), 2000-2025: land with tree canopy of 30% or more in 2000,
+      minus the tree cover lost in 2001 to year t.
+    Both count gross loss only: Hansen has no yearly gain, so a value never rises.
+    Land area is the Hansen land mask (datamask = 1) inside the district boundary of
+    maps/mapIndonesia514. The areas are sums over the native Hansen grid (0.00025 degree).
+    """
+    def read(prefix, columns):
+        paths = sorted(glob.glob(os.path.join(folder, f"{prefix}_kabkota_island*.csv")))
+        if len(paths) != FOREST_ISLANDS:
+            sys.exit(f"{folder}: expected {FOREST_ISLANDS} files {prefix}_kabkota_island*.csv, found {len(paths)}")
+        df = pd.concat([pd.read_csv(p) for p in paths], ignore_index=True)
+        if len(df) != N_DISTRICTS or df["districtID"].nunique() != N_DISTRICTS:
+            sys.exit(f"{folder}: {prefix} files do not have {N_DISTRICTS} distinct districts")
+        missing = [c for c in columns if c not in df.columns]
+        if missing or df[columns].isna().any().any() or (df[columns] < 0).any().any():
+            sys.exit(f"{folder}: {prefix} files miss columns {missing} or have empty or negative values")
+        return df.set_index("districtID")[columns]
+
+    years = range(2001, FOREST_LAST_YEAR + 1)
+    tree = read("hansen_forest", ["land_km2", "forest2000_km2"] + [f"loss_{y}" for y in years])
+    prim = read("primary_palm", ["primary2001_km2"] + [f"ploss_{y}" for y in years[1:]])
+    land = tree["land_km2"]
+    if (land <= 0).any():
+        sys.exit(f"{folder}: districts without land area")
+
+    def share(start, losses, first_year):
+        """Percent of land: area in first_year, then minus the cumulative loss of each later year."""
+        cover = pd.DataFrame({first_year: start})
+        cum = losses.cumsum(axis=1)
+        for i, y in enumerate(range(first_year + 1, FOREST_LAST_YEAR + 1)):
+            cover[y] = start - cum.iloc[:, i]
+        if (cover < -1e-6).any().any() or (cover.sub(land, axis=0) > 1e-6).any().any():
+            sys.exit(f"{folder}: forest area below zero or above land area")
+        return (100 * cover.clip(lower=0).div(land, axis=0)).clip(upper=100).round(3)
+
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
+    frames = []
+    for indicator, start, losses, first in [
+            ("tree_cover", tree["forest2000_km2"], tree[[f"loss_{y}" for y in years]], 2000),
+            ("forest_primary", prim["primary2001_km2"], prim[[f"ploss_{y}" for y in years[1:]]], 2001)]:
+        wide = share(start, losses, first).reindex(ids)
+        frames.append(long_by_id(wide, indicator, FOREST_SOURCE[indicator]))
+    return pd.concat(frames, ignore_index=True)
+
+
 def ipm_components(path):
     """Goals 3, 4 and 5 from the BPS IPM tables (Web API, domain 0000).
 
@@ -763,6 +828,9 @@ def main():
     parser.add_argument("--podes-file", required=True,
                         help="percent of villages by district, Podes 2024 and 2025, from the BPS provincial "
                              "publications (podes_kabkota.csv)")
+    parser.add_argument("--forest-dir", required=True,
+                        help="folder with the 14 Google Earth Engine exports of Goal 15 "
+                             "(hansen_forest_kabkota_island*.csv, primary_palm_kabkota_island*.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -778,12 +846,13 @@ def main():
         sys.exit(f"Names that match no districtID: {unmatched} (add them to NAME_ALIASES)")
     named["districtID"] = named["districtID"].astype(int)
     named["flag"] = ""
-    # Tables that already carry a district code (Goals 3 to 9, 11 and 13), or matched
+    # Tables that already carry a district code (Goals 3 to 9, 11, 13 and 15), or matched
     # within their province (Goal 10).
     coded = [ipm_components(args.ipm_file), household_access(args.household_file),
              work_gender_housing(args.work_gender_housing_file), health_single_year(args.health_file),
              gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
-             rural_access(args.rai_file), pm25(), podes_villages(args.podes_file)]
+             rural_access(args.rai_file), pm25(), podes_villages(args.podes_file),
+             forest_cover(args.forest_dir)]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
     unknown_ids = set(df["districtID"]) - set(ids["districtID"])
