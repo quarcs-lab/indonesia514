@@ -1113,7 +1113,7 @@ function fillControls(){
 function syncControls(){
   document.getElementById("modeCtl").style.display=M.kind==="ind"?"":"none";
   document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===st.mode));
-  const r=document.getElementById("yearRange"); r.max=M.years.length-1; r.value=M.years.indexOf(st.year);
+  const r=document.getElementById("yearRange"); r.max=M.years.length-1; r.value=M.years.indexOf(st.year); r.disabled=M.years.length<2;  // one-year indicators
   document.getElementById("yearOut").textContent=st.year;
   document.getElementById("yPrev").disabled=M.years.indexOf(st.year)<=0; document.getElementById("yNext").disabled=M.years.indexOf(st.year)>=M.years.length-1;
 }

@@ -8,8 +8,9 @@ District indicators for Goal 6 (*ensure availability and sustainable management 
 | --- | --- |
 | `drinking_water.csv` | Improved drinking water in wide format: 514 rows, identifier columns, then `water_2020` … `water_2025` |
 | `sanitation.csv` | Improved sanitation in wide format: 514 rows, identifier columns, then `sanit_2020` … `sanit_2025` |
+| `handwashing.csv` | Correct handwashing habit: `cuci_2018` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `drinking_water` and `sanitation`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `drinking_water`, `sanitation` and `handwashing`).
 
 ## Indicators
 
@@ -17,8 +18,9 @@ The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv)
 | --- | --- | --- | --- | --- |
 | `drinking_water` | Households with access to an improved source of drinking water. *Persentase rumah tangga yang memiliki akses terhadap sumber air minum layak* | percent of households | 6.1 (proxy for 6.1.1) | 2020–2025 |
 | `sanitation` | Households with access to improved sanitation. *Persentase rumah tangga yang memiliki akses terhadap sanitasi layak* | percent of households | 6.2 (proxy for 6.2.1) | 2020–2025 |
+| `handwashing` | Population with the correct handwashing habit. *Proporsi populasi yang mempunyai kebiasaan cuci tangan yang benar* | percent | 6.2 (proxy for 6.2.1(b)) | 2018 |
 
-Both follow the national definitions of *layak* (improved). The global indicators SDG 6.1.1 and 6.2.1 count *safely managed* services, a stricter level. BPS publishes the safely managed shares (Web API var 2741 for drinking water, var 2749 for sanitation) for provinces only, so the improved shares are used here as proxies. Higher is better.
+Both follow the national definitions of *layak* (improved). The global indicators SDG 6.1.1 and 6.2.1 count *safely managed* services, a stricter level. BPS publishes the safely managed shares (Web API var 2741 for drinking water, var 2749 for sanitation) for provinces only, so the improved shares are used here as proxies. SDG 6.2.1(b) counts the population with a handwashing facility with soap and water at home; the handwashing table counts the habit of washing hands correctly, and BPS publishes it for districts for 2018 only. Higher is better.
 
 ## Source
 
@@ -26,6 +28,7 @@ Both follow the national definitions of *layak* (improved). The global indicator
   * var 2830, *Persentase Rumah Tangga yang Memiliki Akses terhadap Sumber Air Minum Layak menurut Kabupaten/Kota*;
   * var 2748, *Persentase rumah tangga yang memiliki akses terhadap sanitasi layak menurut kabupaten/kota*.
 * BPS computes both from the National Socio-Economic Survey (Susenas), March round.
+* var 1813, *Proporsi Populasi yang Mempunyai Kebiasaan Cuci Tangan yang Benar menurut Wilayah*, subject *Tujuan Pembangunan Berkelanjutan Edisi I*, 2018. Downloaded on 13 December 2026 (file `kesehatan_kabkota_api.csv`, which also holds Goal 3 tables).
 * Downloaded by the maintainers on 12 December 2026 (file `air_sanitasi_listrik_kabkota_api.csv`, which also holds the electricity table of [Goal 7](../goal07_energy/README.md)).
 * **Licence:** BPS terms of use. Cite BPS when you use these data.
 
@@ -37,6 +40,7 @@ All 514 districts are listed under their current codes, including the six Papua 
 | --- | --- | --- |
 | `drinking_water` | 512–514 | Central Mamberamo 2020–2022 and 2024; Lanny Jaya 2024–2025 |
 | `sanitation` | 509–513 | 20 district-years in the Papua highlands: Central Mamberamo, Deiyai, Intan Jaya, Lanny Jaya, Paniai, Puncak, Tolikara and Yalimo |
+| `handwashing` | 514 (2018 only) | none |
 
 ## Processing
 
@@ -51,11 +55,13 @@ All 514 districts are listed under their current codes, including the six Papua 
 * **Drinking water:** the median district rose from 89.6% (2020) to 92.6% (2025). 28 districts were below 50% in 2020 and 11 in 2025. The lowest values in 2025 are Nduga (14.9%), Central Mamberamo (20.3%), Tolikara, Anambas Islands, Teluk Wondama and Yalimo (30–32%).
 * **Sanitation:** the median district rose from 81.5% (2020) to 88.2% (2025). 39 districts were below 50% in 2020 and 24 in 2025. The lowest values in 2025 are in the Papua highlands: Tolikara (1.1%), Nduga (4.0%), Lanny Jaya (5.6%), Central Mamberamo (6.1%) and Dogiyai (10.9%).
 
+* **Handwashing (2018):** median 45.5%. Highest in Batu City (79.1%), the Sangihe Islands (78.9%) and Klungkung (78.2%); lowest in the Papua highlands: Nduga (0.0%), Dogiyai (0.3%), Intan Jaya (1.2%) and Deiyai (2.0%).
+
 District values come from Susenas samples of a few hundred households per district, so small districts can move by several points from one year to the next.
 
 ## In the atlas
 
-The [SDG atlas](../../atlas/sdgs/README.md) shows both indicators, but they are not part of a Goal 6 score or the SDG index. With data only from 2020, they would cut the index to 2020–2024.
+The [SDG atlas](../../atlas/sdgs/README.md) shows the three indicators, but they are not part of a Goal 6 score or the SDG index. With data only from 2020, drinking water and sanitation would cut the index to 2020–2024; handwashing has one year only.
 
 ## How to use
 

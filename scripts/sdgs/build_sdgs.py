@@ -6,7 +6,7 @@ Run from the repository root:
         --pdrb-sector-file RAW_PDRB_SECTOR_FILE --rai-file RAW_RAI_FILE \
         --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE --ipm-file RAW_IPM_FILE \
         --gini-file RAW_GINI_FILE --household-file RAW_HOUSEHOLD_FILE \
-        --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE
+        --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE --health-file RAW_HEALTH_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -54,6 +54,11 @@ gender inequality index IKG (var 2196, 2018-2025), labour force participation by
 (var 2200, 2018-2025) and two birth tables (vars 2197, 2018-2024, and 2198, 2018-2025),
 written by BPS_API_Scrapper/script/fetch_kerja_gender_hunian_kabkota.py. See
 work_gender_housing().
+
+RAW_HEALTH_FILE (Goals 3 and 6): kesehatan_kabkota_api.csv, BPS Web API district tables
+published for one year only: smoking (var 2644, 2024), handwashing (var 1813, 2018), and
+under-five and infant mortality from SUPAS 2025 (vars 2800 and 2811), written by
+BPS_API_Scrapper/script/fetch_kesehatan_kabkota.py. See health_single_year().
 
 RAW_PDRB_SECTOR_FILE (Goal 9): pdrb_kabkota_sektor_adhk.csv, BPS GRDP by district,
 year and category A-U at constant 2010 prices, with the old BPS district code in
@@ -522,6 +527,33 @@ def work_gender_housing(path):
     return pd.concat(frames, ignore_index=True)
 
 
+HEALTH_VARS = {   # BPS Web API var -> indicator, source (full titles in indicators.csv)
+    2644: ("smoking", "BPS WebAPI var 2644: 3.a.1* Merokok Tembakau, umur 15+ (Susenas)"),
+    1813: ("handwashing", "BPS WebAPI var 1813: Kebiasaan Cuci Tangan yang Benar"),
+    2800: ("under5_mortality", "BPS WebAPI var 2800: Angka Kematian Balita, SUPAS 2025"),
+    2811: ("infant_mortality", "BPS WebAPI var 2811: Angka Kematian Bayi, SUPAS 2025"),
+}
+
+
+def health_single_year(path):
+    """Indicators BPS publishes for districts in one year only (Goals 3 and 6).
+
+    * smoking (Goal 3, SDG 3.a.1): people aged 15 and over who smoked tobacco in the past
+      month, percent, 2024.
+    * handwashing (Goal 6, SDG 6.2.1(b)): population with the correct handwashing habit,
+      percent, 2018.
+    * under5_mortality (Goal 3, SDG 3.2.1) and infant_mortality (Goal 3, supporting):
+      deaths per 1,000 live births, from the 2025 Intercensal Population Survey (SUPAS).
+    All four list the 514 districts under their current codes.
+    """
+    raw = pd.read_csv(path)
+    frames = []
+    for var, (indicator, source) in HEALTH_VARS.items():
+        wide = bps_district_wide(raw[raw["var_id"] == var], path, f"var {var}")
+        frames.append(long_by_id(wide, indicator, source))
+    return pd.concat(frames, ignore_index=True)
+
+
 def ipm_components(path):
     """Goals 3, 4 and 5 from the BPS IPM tables (Web API, domain 0000).
 
@@ -675,6 +707,8 @@ def main():
     parser.add_argument("--work-gender-housing-file", required=True,
                         help="BPS unemployment, women in DPRD, housing, IKG, LFPR and births by district "
                              "(kerja_gender_hunian_kabkota_api.csv)")
+    parser.add_argument("--health-file", required=True,
+                        help="BPS smoking, handwashing and SUPAS child mortality by district (kesehatan_kabkota_api.csv)")
     parser.add_argument("--household-file", required=True,
                         help="BPS drinking water, sanitation and electricity by district (air_sanitasi_listrik_kabkota_api.csv)")
     args = parser.parse_args()
@@ -695,7 +729,8 @@ def main():
     # Tables that already carry a district code (Goals 3 to 9 and 11), or matched
     # within their province (Goal 10).
     coded = [ipm_components(args.ipm_file), household_access(args.household_file),
-             work_gender_housing(args.work_gender_housing_file), gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
+             work_gender_housing(args.work_gender_housing_file), health_single_year(args.health_file),
+             gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
              rural_access(args.rai_file), pm25()]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 

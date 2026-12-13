@@ -68,6 +68,9 @@ SHORT = {
     "life_expectancy": ("Life expectancy", "Umur harapan hidup"),
     "births_outside_facility": ("Births outside a health facility", "Persalinan di luar faskes"),
     "first_birth_before_20": ("First birth before age 20", "Melahirkan pertama < 20 th"),
+    "under5_mortality": ("Under-five mortality (SUPAS)", "Kematian balita (SUPAS)"),
+    "infant_mortality": ("Infant mortality (SUPAS)", "Kematian bayi (SUPAS)"),
+    "smoking": ("Tobacco use, age 15+", "Merokok, umur 15+"),
     "mean_schooling": ("Mean years of schooling", "Rata-rata lama sekolah"),
     "expected_schooling": ("Expected years of schooling", "Harapan lama sekolah"),
     "gender_schooling_ratio": ("Schooling ratio female/male", "Rasio lama sekolah P/L"),
@@ -81,6 +84,7 @@ SHORT = {
     "gini_ratio": ("Gini ratio", "Rasio Gini"),
     "drinking_water": ("Improved drinking water", "Air minum layak"),
     "sanitation": ("Improved sanitation", "Sanitasi layak"),
+    "handwashing": ("Handwashing habit", "Kebiasaan cuci tangan"),
     "electricity": ("Electric lighting", "Penerangan listrik"),
     "adequate_housing": ("Adequate housing", "Hunian layak"),
     "air_pm25": ("PM2.5 concentration", "Konsentrasi PM2.5"),
@@ -106,6 +110,10 @@ NOT_IN_INDEX = {
                      "with poverty P0 -0.34): counted, it would lift poor districts in the index",
                      "lebih rendah di kab/kota miskin dan agraris yang kerjanya banyak informal (korelasi "
                      "peringkat dengan P0 -0,34): di indeks, kab/kota miskin terangkat"),
+    "under5_mortality": ("one year only (SUPAS 2025)", "hanya satu tahun (SUPAS 2025)"),
+    "infant_mortality": ("one year only (SUPAS 2025)", "hanya satu tahun (SUPAS 2025)"),
+    "smoking": ("one year only (2024)", "hanya satu tahun (2024)"),
+    "handwashing": ("one year only (2018)", "hanya satu tahun (2018)"),
     "adequate_housing": ("only 2020-2025: in the index it would cut the index to 2020-2024",
                          "hanya 2020-2025: di indeks, indeks tinggal 2020-2024"),
     "gender_inequality_index": ("only 2018-2025: in the index it would cut the index to 2018-2024",
@@ -121,7 +129,8 @@ NOT_IN_INDEX = {
 # female to male schooling, parity (1) is the best; a ratio above 1 also scores 100.
 BEST_FIXED = {"gender_schooling_ratio": 1.0, "lfpr_ratio": 1.0}
 UNIT = {"percent": ("%", "%"), "percent_change": ("%", "%"), "index": ("index", "indeks"),
-        "ug/m3": ("µg/m³", "µg/m³"), "years": ("years", "tahun"), "ratio": ("ratio", "rasio")}
+        "ug/m3": ("µg/m³", "µg/m³"), "years": ("years", "tahun"), "ratio": ("ratio", "rasio"),
+        "per_1000_live_births": ("per 1,000 live births", "per 1.000 kelahiran hidup")}
 
 
 def rnd(values, decimals):
