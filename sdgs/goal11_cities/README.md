@@ -8,8 +8,10 @@ District indicators for Goal 11 (*make cities and human settlements inclusive, s
 | --- | --- |
 | `adequate_housing.csv` | Adequate housing in wide format: 514 rows, identifier columns, then `hunian_2020` … `hunian_2025` |
 | `air_pm25.csv` | Annual mean PM2.5: `pm25_1998` … `pm25_2024` |
+| `village_air_pollution.csv` | Villages with air pollution (Podes): `cemarudara_2024`, `cemarudara_2025` |
+| `village_pollution.csv` | Villages with any environmental pollution (Podes): `cemar_2024`, `cemar_2025` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `adequate_housing` and `air_pm25`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `adequate_housing`, `air_pm25`, `village_air_pollution` and `village_pollution`).
 
 ## Indicators
 
@@ -17,6 +19,8 @@ The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv)
 | --- | --- | --- | --- | --- |
 | `adequate_housing` | Households with access to adequate housing. *Persentase rumah tangga yang memiliki akses terhadap hunian yang layak* | percent of households | 11.1.1 (national 11.1.1.(a)) | 2020–2025 |
 | `air_pm25` | Annual mean concentration of fine particulate matter (PM2.5), area mean over the district. *Rata-rata tahunan konsentrasi PM2.5, rata-rata wilayah kabupaten/kota* | µg/m³ (`ug/m3`) | 11.6.2 (proxy) | 1998–2024 |
+| `village_air_pollution` | Villages (desa/kelurahan) with air pollution. *Persentase desa/kelurahan yang mengalami pencemaran udara* | percent of villages | 11.6 (supporting) | 2024, 2025 |
+| `village_pollution` | Villages with any environmental pollution: water, soil or air. *Persentase desa/kelurahan yang mengalami pencemaran lingkungan* | percent of villages | 11.6 (supporting) | 2024, 2025 |
 
 **Adequate housing.** BPS counts a home as adequate (*layak*) when it meets four conditions: at least 7.2 m² of floor area per person, a durable roof, walls and floor, improved drinking water, and improved sanitation (the last two as in [Goal 6](../goal06_water_sanitation/README.md)). SDG 11.1.1 counts the urban population living in slums or inadequate housing; the national indicator 11.1.1.(a) is the share of households in adequate housing, urban and rural together. Higher is better.
 
@@ -50,6 +54,13 @@ The median district rose from 58.2% (2020) to 70.3% (2025). The highest values i
 ## In the atlas
 
 The [SDG atlas](../../atlas/sdgs/README.md) shows both indicators. The Goal 11 score is the PM2.5 score. Adequate housing is not part of the Goal 11 score or the SDG index: with only 2020–2025 it would cut the index to 2020–2024.
+
+## Villages with air or any pollution (Podes)
+
+Percent of villages whose head reports air pollution (`village_air_pollution`), and percent with any pollution of water, soil or air (`village_pollution`, 100 minus the villages without pollution; a village with several types counts once). Lower is better. Unlike PM2.5, these record pollution felt in the village, from any source. `village_air_pollution` has 507 districts in 2024 (none for the 7 districts of West Papua, whose rows do not add up to the printed total) and 514 in 2025; `village_pollution` has all 514 in both years. Medians: air 4.1% (2024) and 4.3% (2025); any pollution 15.5% and 12.3%. Some extreme values are as published: North Gorontalo 2024 reports air pollution in all 124 villages, and in 2025 Padang Panjang City (all 16 villages) and Sikka (192 of 194), both near volcanoes that erupted in 2024–2025 (Marapi and Lewotobi Laki-laki).
+
+* **Source:** BPS provincial publications *Statistik Potensi Desa Provinsi …*, editions 2024 (Podes 2024) and 2025 (Pemutakhiran Podes 2025), district tables read from the PDFs and checked against the printed totals. Sources, processing, gaps and comparability are described in [`sdgs/PODES.md`](../PODES.md). **Licence:** BPS terms of use; cite BPS.
+* **In the atlas:** shown, but not part of a goal score or the SDG index (only 2024 and 2025).
 
 ## How to use
 

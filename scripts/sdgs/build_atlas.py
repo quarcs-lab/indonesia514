@@ -88,6 +88,13 @@ SHORT = {
     "electricity": ("Electric lighting", "Penerangan listrik"),
     "adequate_housing": ("Adequate housing", "Hunian layak"),
     "air_pm25": ("PM2.5 concentration", "Konsentrasi PM2.5"),
+    "village_water_pollution": ("Villages with water pollution", "Desa dengan pencemaran air"),
+    "village_clean_cooking": ("Villages cooking with clean fuel", "Desa memasak dengan bahan bakar bersih"),
+    "village_4g_signal": ("Villages with 4G/5G signal", "Desa dengan sinyal 4G/5G"),
+    "village_air_pollution": ("Villages with air pollution", "Desa dengan pencemaran udara"),
+    "village_pollution": ("Villages with any pollution", "Desa dengan pencemaran"),
+    "village_natural_disaster": ("Villages hit by a natural disaster", "Desa yang mengalami bencana alam"),
+    "village_early_warning": ("Villages with disaster early warning", "Desa dengan peringatan dini bencana"),
 }
 # Indicators shown in the atlas but left out of goal scores and the SDG index, because
 # their years or districts are too sparse: counted, they would shift the goal score in
@@ -125,6 +132,10 @@ NOT_IN_INDEX = {
     "first_birth_before_20": ("only 2018-2025: in the index it would cut the index to 2018-2024",
                               "hanya 2018-2025: di indeks, indeks tinggal 2018-2024"),
 }
+# Podes (village potential census) 2024 and its 2025 update: two years only.
+NOT_IN_INDEX.update({k: ("only 2024 and 2025 (Podes)", "hanya 2024 dan 2025 (Podes)") for k in [
+    "village_water_pollution", "village_clean_cooking", "village_4g_signal", "village_air_pollution",
+    "village_pollution", "village_natural_disaster", "village_early_warning"]})
 # Indicators whose best value is fixed rather than the upper percentile: for the ratio of
 # female to male schooling, parity (1) is the best; a ratio above 1 also scores 100.
 BEST_FIXED = {"gender_schooling_ratio": 1.0, "lfpr_ratio": 1.0}
