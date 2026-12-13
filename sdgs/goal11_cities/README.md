@@ -11,7 +11,7 @@ District indicators for Goal 11 (*make cities and human settlements inclusive, s
 | `village_air_pollution.csv` | Villages with air pollution (Podes): `cemarudara_2024`, `cemarudara_2025` |
 | `village_pollution.csv` | Villages with any environmental pollution (Podes): `cemar_2024`, `cemar_2025` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `adequate_housing`, `air_pm25`, `village_air_pollution` and `village_pollution`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicators `adequate_housing`, `air_pm25`, `village_air_pollution` and `village_pollution`).
 
 ## Indicators
 

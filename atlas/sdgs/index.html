@@ -578,7 +578,7 @@ function setMeasure(){
   if(!M.years.includes(st.year)) st.year=M.years[M.years.length-1];
 }
 const val = (i,y=st.year,m=M) => { const v=m.get(i,y); return v==null?null:v; };
-// Districts for which the shown indicator is not defined (flag not_applicable in sdgs.csv).
+// Districts for which the shown indicator is not defined (flag not_applicable in sdgs.csv.gz).
 const NA = new Map(IND.map(i=>[i.key,new Set(i.na||[])]));
 const isNA = (i,m=M) => m.kind==="ind" && NA.get(m.key).has(i);
 const prevYear = (y,m=M) => { const k=m.years.indexOf(y); return k>0?m.years[k-1]:null; };

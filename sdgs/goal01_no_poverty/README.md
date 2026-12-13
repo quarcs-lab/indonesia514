@@ -10,7 +10,7 @@ District poverty indicators for SDG target 1.2 (*by 2030, reduce at least by hal
 | `poverty_p1.csv` | P1 in wide format: `p1_2004` … `p1_2026` |
 | `poverty_p2.csv` | P2 in wide format: `p2_2004` … `p2_2026` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `poverty_p0`, `poverty_p1`, `poverty_p2`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicators `poverty_p0`, `poverty_p1`, `poverty_p2`).
 
 ## Indicators (target 1.2)
 
@@ -38,12 +38,12 @@ All three are lower-is-better. They are the Foster–Greer–Thorbecke measures 
 
 ## Processing
 
-[`scripts/sdgs/build_sdgs.py`](../../scripts/sdgs/build_sdgs.py) builds `sdgs/sdgs.csv` from the BPS tables as downloaded:
+[`scripts/sdgs/build_sdgs.py`](../../scripts/sdgs/build_sdgs.py) builds `sdgs/sdgs.csv.gz` from the BPS tables as downloaded:
 
 1. Reads P0 2004–2022 from the combined table and P0 2023–2026, P1 and P2 from the yearly tables; drops province rows and the notes under each table.
 2. Matches districts by name, because the BPS tables have no codes: names are compared with `district_bahasa` in `gdp/gdp.csv` after removing case, spaces and punctuation. Old names in the 2004–2022 table are mapped: *Pontianak* → Mempawah (6104), *Mahakam Hulu* → Mahakam Ulu, *Karang Asem* → Karangasem, *Nduga \** → Nduga. All 514 districts match in every table.
 3. Stops if a district appears twice in a year or if any row breaks P2 ≤ P1 ≤ P0.
-4. Writes the long file (`sdgs/sdgs.csv`) with flags for missing and removed values, then the wide files in this folder. Values are otherwise unchanged.
+4. Writes the long file (`sdgs/sdgs.csv.gz`) with flags for missing and removed values, then the wide files in this folder. Values are otherwise unchanged.
 
 ## Known issues
 

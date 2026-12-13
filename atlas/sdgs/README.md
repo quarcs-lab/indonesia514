@@ -39,7 +39,7 @@ Because most districts are close to the best values, the score distributions are
 
 ## Rebuild
 
-After `sdgs/sdgs.csv` changes (new indicator or new year):
+After `sdgs/sdgs.csv.gz` changes (new indicator or new year):
 
 ```bash
 python scripts/sdgs/build_sdgs.py --poverty-dir RAW_POVERTY_DIR --pou-dir RAW_POU_DIR \

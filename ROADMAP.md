@@ -139,7 +139,7 @@ Forest share feeds SDG indicator 15.1.1. Shares are computed in an equal-area pr
 sdgs/
   indicators.csv   # one row per indicator: code, goal, target, name_en, name_id, unit,
                    #   direction (higher is better / worse), source, frequency, notes
-  sdgs.csv         # standard identifier columns + year, indicator, value, source, flag
+  sdgs.csv.gz      # standard identifier columns + year, indicator, value, source, flag
   README.md
 ```
 

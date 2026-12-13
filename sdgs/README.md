@@ -6,7 +6,7 @@ District-level indicators for the 17 Sustainable Development Goals (*Tujuan Pemb
 
 ```
 sdgs/
-  sdgs.csv              all goals, long format (main file, used by the GeoExplorer)
+  sdgs.csv.gz           all goals, long format, gzip-compressed (main file, used by the atlas)
   indicators.csv        one row per indicator, all goals
   README.md             this file: format, flags, how to use
   PODES.md              source and processing of the seven indicators from the village potential census (Podes)
@@ -37,11 +37,11 @@ Goal folders follow the names `goal12_consumption`, `goal13_climate`, `goal14_li
 
 | File | Content |
 | --- | --- |
-| `sdgs.csv` | All indicators in **long format**: one row per district, year and indicator (now 152,144 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 7 years of life expectancy, 7 years of births outside a health facility, 8 years of first births before 20, 1 year each of under-five and infant mortality, tobacco use and handwashing, 17 years each of mean and expected schooling, 16 years each of the female/male schooling ratio and of women in the DPRD, 8 years each of the female/male labour force participation ratio and the IKG, 6 years each of improved drinking water and sanitation, 5 years of electric lighting, 5 years of GRDP per capita growth, 9 years of open unemployment, 4 years of the Rural Access Index, 11 years of manufacturing share, 17 years of the Gini ratio, 6 years of adequate housing, 27 years of PM2.5, and 2 years (2024, 2025) each of the seven Podes indicators). Each indicator covers only the years its source publishes |
+| `sdgs.csv.gz` | All indicators in **long format**, gzip-compressed CSV (until December 2026 the uncompressed `sdgs.csv`): one row per district, year and indicator (now 152,144 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 7 years of life expectancy, 7 years of births outside a health facility, 8 years of first births before 20, 1 year each of under-five and infant mortality, tobacco use and handwashing, 17 years each of mean and expected schooling, 16 years each of the female/male schooling ratio and of women in the DPRD, 8 years each of the female/male labour force participation ratio and the IKG, 6 years each of improved drinking water and sanitation, 5 years of electric lighting, 5 years of GRDP per capita growth, 9 years of open unemployment, 4 years of the Rural Access Index, 11 years of manufacturing share, 17 years of the Gini ratio, 6 years of adequate housing, 27 years of PM2.5, and 2 years (2024, 2025) each of the seven Podes indicators). Each indicator covers only the years its source publishes |
 | `indicators.csv` | One row per indicator: code, short code, goal, target, SDG code, English and Indonesian names, unit, direction, source and source URL, years |
-| `goalNN_*/<indicator>.csv` | The same values in **wide format**, one file per indicator in the folder of its goal: 514 rows, one column per year (`<short_code>_<year>`, e.g. `p0_2004`), like `gdp/gdp.csv`. Generated from `sdgs.csv`; no flags |
+| `goalNN_*/<indicator>.csv` | The same values in **wide format**, one file per indicator in the folder of its goal: 514 rows, one column per year (`<short_code>_<year>`, e.g. `p0_2004`), like `gdp/gdp.csv`. Generated from `sdgs.csv.gz`; no flags |
 
-### Columns of `sdgs.csv`
+### Columns of `sdgs.csv.gz`
 
 The file starts with the standard identifier columns (`districtID` … `nameID`, see the data dictionary in the main [`README.md`](../README.md)), followed by:
 
@@ -53,7 +53,7 @@ The file starts with the standard identifier columns (`districtID` … `nameID`,
 | `source` | Short name of the source (e.g. `BPS`) |
 | `flag` | Empty for a normal value. `not_in_source`: the source table has no value (mostly districts not yet formed). `implausible_removed`: the source value is impossible and was removed (see the goal README). `not_applicable`: the indicator is not defined for this district (e.g. the Rural Access Index for a city without rural population); not the same as missing data. `preliminary`: the value is kept but is a BPS preliminary figure (*angka sementara*). `estimate` is reserved for later indicators |
 
-**Which file to use.** `sdgs.csv` is the main file: all indicators in one table, with flags, and the source for the GeoExplorer. The wide files are copies for spreadsheets and for merging with the other wide files in this repository. Both are written by [`scripts/sdgs/build_sdgs.py`](../scripts/sdgs/build_sdgs.py), and the validator checks that they hold the same values.
+**Which file to use.** `sdgs.csv.gz` is the main file: all indicators in one table, with flags, and the source of the [SDG atlas](../atlas/sdgs/README.md). It is a gzip-compressed CSV (1.5 MB instead of 24 MB): `pd.read_csv` reads it directly, and any unzip tool gives the plain CSV. The wide files are uncompressed copies for spreadsheets, for viewing on GitHub and for merging with the other wide files in this repository. Both are written by [`scripts/sdgs/build_sdgs.py`](../scripts/sdgs/build_sdgs.py), and the validator checks that they hold the same values.
 
 ## How to use
 
@@ -61,7 +61,7 @@ The file starts with the standard identifier columns (`districtID` … `nameID`,
 import pandas as pd
 
 URL = "https://raw.githubusercontent.com/quarcs-lab/indonesia514/main"
-sdgs = pd.read_csv(f"{URL}/sdgs/sdgs.csv")
+sdgs = pd.read_csv(f"{URL}/sdgs/sdgs.csv.gz")
 indicators = pd.read_csv(f"{URL}/sdgs/indicators.csv")
 
 # One column per indicator (wide), for one year

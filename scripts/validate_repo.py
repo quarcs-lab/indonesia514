@@ -13,9 +13,9 @@ Checks:
      district and numeric indicator columns; panel files (with a year or
      month_year column) have one row per district and period. Each file is
      at most 25 MB (DATA_POLICY.md); larger files belong on Zenodo.
-     Long files (with an `indicator` column, e.g. sdgs/sdgs.csv) have one row
+     Long files (with an `indicator` column, e.g. sdgs/sdgs.csv.gz) have one row
      per district, period and indicator.
-  1b. SDGs: every indicator in sdgs/sdgs.csv is listed once in
+  1b. SDGs: every indicator in sdgs/sdgs.csv.gz is listed once in
      sdgs/indicators.csv, values are numbers, and a missing value carries a flag.
      Wide copies (sdgs/<goal folder>/<indicator>.csv) hold exactly the values
      of the long file, and every wide SDGs file belongs to a listed indicator.
@@ -152,7 +152,7 @@ def check_csvs():
 
 def check_sdgs():
     meta_path = os.path.join(ROOT, "sdgs", "indicators.csv")
-    data_path = os.path.join(ROOT, "sdgs", "sdgs.csv")
+    data_path = os.path.join(ROOT, "sdgs", "sdgs.csv.gz")
     if not os.path.exists(data_path):
         return
     if not check(os.path.exists(meta_path), "sdgs/indicators.csv is missing"):
@@ -169,14 +169,14 @@ def check_sdgs():
 
     data = pd.read_csv(data_path, keep_default_na=False, na_values=[""])
     unlisted = sorted(set(data["indicator"]) - set(meta["indicator"]))
-    check(not unlisted, f"sdgs/sdgs.csv: indicators not in sdgs/indicators.csv: {unlisted}")
-    check(pd.api.types.is_numeric_dtype(data["value"]), "sdgs/sdgs.csv: value column is not numeric")
+    check(not unlisted, f"sdgs/sdgs.csv.gz: indicators not in sdgs/indicators.csv: {unlisted}")
+    check(pd.api.types.is_numeric_dtype(data["value"]), "sdgs/sdgs.csv.gz: value column is not numeric")
     flags = set(data["flag"].dropna())
-    check(flags <= SDGS_FLAGS, f"sdgs/sdgs.csv: unknown flags {sorted(flags - SDGS_FLAGS)}")
+    check(flags <= SDGS_FLAGS, f"sdgs/sdgs.csv.gz: unknown flags {sorted(flags - SDGS_FLAGS)}")
     unflagged = (data["value"].isna() & data["flag"].isna()).sum()
-    check(not unflagged, f"sdgs/sdgs.csv: {unflagged} missing values without a flag")
+    check(not unflagged, f"sdgs/sdgs.csv.gz: {unflagged} missing values without a flag")
     filled = (data["value"].notna() & data["flag"].isin(SDGS_EMPTY_FLAGS)).sum()
-    check(not filled, f"sdgs/sdgs.csv: {filled} values with a flag for missing values")
+    check(not filled, f"sdgs/sdgs.csv.gz: {filled} values with a flag for missing values")
 
     if "short_code" in meta.columns:
         check(meta["short_code"].is_unique, "sdgs/indicators.csv: duplicate short_code")
@@ -196,7 +196,7 @@ def check_sdgs():
             wide = pd.read_csv(path).set_index("districtID")
             same = (list(wide.columns[len(CSV_ID_COLUMNS) - 1:]) == list(expected.columns)
                     and wide[expected.columns].reindex(expected.index).equals(expected))
-            check(same, f"{os.path.relpath(path, ROOT)}: values differ from sdgs/sdgs.csv (rebuild with scripts/sdgs/build_sdgs.py)")
+            check(same, f"{os.path.relpath(path, ROOT)}: values differ from sdgs/sdgs.csv.gz (rebuild with scripts/sdgs/build_sdgs.py)")
 
 
 # 2. Map files -----------------------------------------------------------------
