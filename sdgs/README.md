@@ -1,6 +1,6 @@
 # Sustainable Development Goals (SDGs) indicators
 
-District-level indicators for the 17 Sustainable Development Goals (*Tujuan Pembangunan Berkelanjutan*, TPB) for the 514 districts. Goals are added as their district data is collected (see [`ROADMAP.md`](../ROADMAP.md), section 5).
+District-level indicators for the 17 Sustainable Development Goals (*Tujuan Pembangunan Berkelanjutan*, TPB) for the 514 districts. Goals are added as their district data is collected (see [`ROADMAP.md`](../ROADMAP.md), section 5). Seven indicators, marked *Podes*, are percents of villages from the village potential census; they are described in [`PODES.md`](PODES.md).
 
 ## Folder layout
 
@@ -9,6 +9,7 @@ sdgs/
   sdgs.csv              all goals, long format (main file, used by the GeoExplorer)
   indicators.csv        one row per indicator, all goals
   README.md             this file: format, flags, how to use
+  PODES.md              source and processing of the seven indicators from the village potential census (Podes)
   goal01_no_poverty/    one folder per goal: wide files and a README with sources and known issues
   ...
 ```
@@ -22,12 +23,13 @@ sdgs/
 | 3 Good health and well-being | [`goal03_health/`](goal03_health/README.md) | Life expectancy at birth, SP2020 Long Form (supporting); births outside a health facility (proxy for SDG 3.1.2); first birth before age 20 (supporting); under-five (SDG 3.2.1) and infant mortality, SUPAS 2025; tobacco use (SDG 3.a.1) | 2020–2026; 2018–2024; 2018–2025; 2025; 2024 |
 | 4 Quality education | [`goal04_education/`](goal04_education/README.md) | Mean years of schooling, age 25+; expected years of schooling, age 7 (supporting) | 2010–2026 |
 | 5 Gender equality | [`goal05_gender/`](goal05_gender/README.md) | Women in the district parliament (SDG 5.5.1(b)); ratio of female to male mean years of schooling (supporting); ratio of female to male labour force participation and gender inequality index IKG (supporting) | 2010–2025, without 2016; 2018–2025 |
-| 6 Clean water and sanitation | [`goal06_water_sanitation/`](goal06_water_sanitation/README.md) | Households with improved drinking water (proxy for SDG 6.1.1); with improved sanitation (proxy for SDG 6.2.1); handwashing habit (proxy for SDG 6.2.1(b)) | 2020–2025; 2018 |
-| 7 Affordable and clean energy | [`goal07_energy/`](goal07_energy/README.md) | Households using electricity for lighting (proxy for SDG 7.1.1; no values for 25 regencies named like a city) | 2021–2025 |
+| 6 Clean water and sanitation | [`goal06_water_sanitation/`](goal06_water_sanitation/README.md) | Households with improved drinking water (proxy for SDG 6.1.1); with improved sanitation (proxy for SDG 6.2.1); handwashing habit (proxy for SDG 6.2.1(b)); villages with water pollution, Podes (supporting) | 2020–2025; 2018; 2024–2025 |
+| 7 Affordable and clean energy | [`goal07_energy/`](goal07_energy/README.md) | Households using electricity for lighting (proxy for SDG 7.1.1; no values for 25 regencies named like a city); villages where most families cook with clean fuel, Podes (proxy for SDG 7.1.2) | 2021–2025; 2024–2025 |
 | 8 Decent work and economic growth | [`goal08_work_growth/`](goal08_work_growth/README.md) | Growth of real GRDP per capita (SDG 8.1.1); open unemployment rate (SDG 8.5.2) | 2021–2025; 2017–2025 |
-| 9 Industry, innovation and infrastructure | [`goal09_industry/`](goal09_industry/README.md) | Rural Access Index (SDG 9.1.1); manufacturing share of GRDP (SDG 9.2.1) | 2014, 2018–2020; 2015–2025 |
+| 9 Industry, innovation and infrastructure | [`goal09_industry/`](goal09_industry/README.md) | Rural Access Index (SDG 9.1.1); manufacturing share of GRDP (SDG 9.2.1); villages with a 4G/5G signal, Podes (proxy for SDG 9.c.1) | 2014, 2018–2020; 2015–2025; 2024–2025 |
 | 10 Reduced inequalities | [`goal10_inequality/`](goal10_inequality/README.md) | Gini ratio of expenditure per capita, from the BPS provincial offices (supporting; no values for Aceh and Gorontalo) | 2010–2026 |
-| 11 Sustainable cities and communities | [`goal11_cities/`](goal11_cities/README.md) | Households with adequate housing (SDG 11.1.1, national 11.1.1.(a)); annual mean PM2.5, district area mean (proxy for SDG 11.6.2) | 2020–2025; 1998–2024 |
+| 11 Sustainable cities and communities | [`goal11_cities/`](goal11_cities/README.md) | Households with adequate housing (SDG 11.1.1, national 11.1.1.(a)); annual mean PM2.5, district area mean (proxy for SDG 11.6.2); villages with air pollution and with any pollution, Podes (supporting) | 2020–2025; 1998–2024; 2024–2025 |
+| 13 Climate action | [`goal13_climate/`](goal13_climate/README.md) | Villages hit by a natural disaster and villages with a disaster early warning system, Podes (supporting, target 13.1) | 2024–2025 |
 
 Goal folders follow the names `goal12_consumption`, `goal13_climate`, `goal14_life_below_water`, `goal15_life_on_land`, `goal16_institutions`, `goal17_partnerships`. A folder is created when its first indicator is added.
 
@@ -35,7 +37,7 @@ Goal folders follow the names `goal12_consumption`, `goal13_climate`, `goal14_li
 
 | File | Content |
 | --- | --- |
-| `sdgs.csv` | All indicators in **long format**: one row per district, year and indicator (now 144,948 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 7 years of life expectancy, 7 years of births outside a health facility, 8 years of first births before 20, 1 year each of under-five and infant mortality, tobacco use and handwashing, 17 years each of mean and expected schooling, 16 years each of the female/male schooling ratio and of women in the DPRD, 8 years each of the female/male labour force participation ratio and the IKG, 6 years each of improved drinking water and sanitation, 5 years of electric lighting, 5 years of GRDP per capita growth, 9 years of open unemployment, 4 years of the Rural Access Index, 11 years of manufacturing share, 17 years of the Gini ratio, 6 years of adequate housing and 27 years of PM2.5). Each indicator covers only the years its source publishes |
+| `sdgs.csv` | All indicators in **long format**: one row per district, year and indicator (now 152,144 rows: 514 districts × 23 years × 3 poverty indicators, plus 514 × 9 years of undernourishment, 7 years of life expectancy, 7 years of births outside a health facility, 8 years of first births before 20, 1 year each of under-five and infant mortality, tobacco use and handwashing, 17 years each of mean and expected schooling, 16 years each of the female/male schooling ratio and of women in the DPRD, 8 years each of the female/male labour force participation ratio and the IKG, 6 years each of improved drinking water and sanitation, 5 years of electric lighting, 5 years of GRDP per capita growth, 9 years of open unemployment, 4 years of the Rural Access Index, 11 years of manufacturing share, 17 years of the Gini ratio, 6 years of adequate housing, 27 years of PM2.5, and 2 years (2024, 2025) each of the seven Podes indicators). Each indicator covers only the years its source publishes |
 | `indicators.csv` | One row per indicator: code, short code, goal, target, SDG code, English and Indonesian names, unit, direction, source and source URL, years |
 | `goalNN_*/<indicator>.csv` | The same values in **wide format**, one file per indicator in the folder of its goal: 514 rows, one column per year (`<short_code>_<year>`, e.g. `p0_2004`), like `gdp/gdp.csv`. Generated from `sdgs.csv`; no flags |
 

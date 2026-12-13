@@ -6,7 +6,8 @@ Run from the repository root:
         --pdrb-sector-file RAW_PDRB_SECTOR_FILE --rai-file RAW_RAI_FILE \
         --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE --ipm-file RAW_IPM_FILE \
         --gini-file RAW_GINI_FILE --household-file RAW_HOUSEHOLD_FILE \
-        --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE --health-file RAW_HEALTH_FILE
+        --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE --health-file RAW_HEALTH_FILE \
+        --podes-file RAW_PODES_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -68,6 +69,15 @@ RAW_RAI_FILE (Goal 9): rai_wahyuni2022_tableA1.csv, the Rural Access Index of Ta
 in Wahyuni, Ikhsan, Damayanti & Khoirunurrofik (2022), Economies 10(9): 229
 (CC BY 4.0), copied from the article PDF as printed: code (old BPS district code),
 rai_2014, rai_2018, rai_2019, rai_2020. See rural_access() for the flags.
+
+RAW_PODES_FILE (Goals 6, 7, 9, 11 and 13): podes_kabkota.csv, percent of villages
+(desa/kelurahan) by district from the village potential census: Podes 2024 and its 2025
+update (Pemutakhiran Podes 2025). The values come from the district tables of the 38
+provincial BPS publications "Statistik Potensi Desa Provinsi ..." (PDF, BPS Web API),
+read from the PDFs (OCR for four scanned publications) and checked against the printed
+totals; the processing is described in sdgs/PODES.md. The file has the identifier columns
+of gdp/gdp.csv and one column <code>_<year> per indicator and year (2024, 2025). See
+podes_villages().
 
 Goal 11 comes from a file already in this repository: pm25/pm25_annual.csv.gz (PM2.5).
 
@@ -554,6 +564,45 @@ def health_single_year(path):
     return pd.concat(frames, ignore_index=True)
 
 
+PODES_COLUMNS = {   # column code in podes_kabkota.csv -> indicator
+    "cookclean": "village_clean_cooking",
+    "signal4g": "village_4g_signal",
+    "pollwater": "village_water_pollution",
+    "pollair": "village_air_pollution",
+    "pollution": "village_pollution",
+    "disaster": "village_natural_disaster",
+    "ews": "village_early_warning",
+}
+PODES_YEARS = (2024, 2025)
+PODES_SOURCE = {2024: "BPS, Podes 2024 (Statistik Potensi Desa Provinsi, district tables)",
+                2025: "BPS, Pemutakhiran Podes 2025 (Statistik Potensi Desa Provinsi, district tables)"}
+
+
+def podes_villages(path):
+    """Percent of villages (desa/kelurahan) by district, Podes 2024 and its 2025 update.
+
+    * village_clean_cooking (Goal 7, proxy for SDG 7.1.2): villages where most families cook
+      with electricity, LPG, city gas or biogas.
+    * village_water_pollution (Goal 6), village_air_pollution and village_pollution (any
+      type; Goal 11): villages with environmental pollution.
+    * village_4g_signal (Goal 9, proxy for SDG 9.c.1): villages with a 5G/4G/LTE signal.
+    * village_natural_disaster and village_early_warning (Goal 13): villages hit by at least
+      one natural disaster, and villages with a natural disaster early warning system.
+    The file already carries districtID; an empty value is a table that is not in the
+    publication or a column whose rows do not add up to the printed total (sdgs/PODES.md).
+    """
+    raw = pd.read_csv(path)
+    if raw["districtID"].nunique() != N_DISTRICTS or len(raw) != N_DISTRICTS:
+        sys.exit(f"{path}: expected {N_DISTRICTS} districts")
+    frames = []
+    for code, indicator in PODES_COLUMNS.items():
+        for year in PODES_YEARS:
+            part = long_by_id(raw.set_index("districtID")[[f"{code}_{year}"]].rename(
+                columns={f"{code}_{year}": year}), indicator, PODES_SOURCE[year])
+            frames.append(part)
+    return pd.concat(frames, ignore_index=True)
+
+
 def ipm_components(path):
     """Goals 3, 4 and 5 from the BPS IPM tables (Web API, domain 0000).
 
@@ -711,6 +760,9 @@ def main():
                         help="BPS smoking, handwashing and SUPAS child mortality by district (kesehatan_kabkota_api.csv)")
     parser.add_argument("--household-file", required=True,
                         help="BPS drinking water, sanitation and electricity by district (air_sanitasi_listrik_kabkota_api.csv)")
+    parser.add_argument("--podes-file", required=True,
+                        help="percent of villages by district, Podes 2024 and 2025, from the BPS provincial "
+                             "publications (podes_kabkota.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -726,12 +778,12 @@ def main():
         sys.exit(f"Names that match no districtID: {unmatched} (add them to NAME_ALIASES)")
     named["districtID"] = named["districtID"].astype(int)
     named["flag"] = ""
-    # Tables that already carry a district code (Goals 3 to 9 and 11), or matched
+    # Tables that already carry a district code (Goals 3 to 9, 11 and 13), or matched
     # within their province (Goal 10).
     coded = [ipm_components(args.ipm_file), household_access(args.household_file),
              work_gender_housing(args.work_gender_housing_file), health_single_year(args.health_file),
              gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
-             rural_access(args.rai_file), pm25()]
+             rural_access(args.rai_file), pm25(), podes_villages(args.podes_file)]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
     unknown_ids = set(df["districtID"]) - set(ids["districtID"])

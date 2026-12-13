@@ -9,8 +9,9 @@ District indicators for Goal 6 (*ensure availability and sustainable management 
 | `drinking_water.csv` | Improved drinking water in wide format: 514 rows, identifier columns, then `water_2020` … `water_2025` |
 | `sanitation.csv` | Improved sanitation in wide format: 514 rows, identifier columns, then `sanit_2020` … `sanit_2025` |
 | `handwashing.csv` | Correct handwashing habit: `cuci_2018` |
+| `village_water_pollution.csv` | Villages with water pollution (Podes): `cemarair_2024`, `cemarair_2025` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `drinking_water`, `sanitation` and `handwashing`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `drinking_water`, `sanitation`, `handwashing` and `village_water_pollution`).
 
 ## Indicators
 
@@ -19,6 +20,7 @@ The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv)
 | `drinking_water` | Households with access to an improved source of drinking water. *Persentase rumah tangga yang memiliki akses terhadap sumber air minum layak* | percent of households | 6.1 (proxy for 6.1.1) | 2020–2025 |
 | `sanitation` | Households with access to improved sanitation. *Persentase rumah tangga yang memiliki akses terhadap sanitasi layak* | percent of households | 6.2 (proxy for 6.2.1) | 2020–2025 |
 | `handwashing` | Population with the correct handwashing habit. *Proporsi populasi yang mempunyai kebiasaan cuci tangan yang benar* | percent | 6.2 (proxy for 6.2.1(b)) | 2018 |
+| `village_water_pollution` | Villages (desa/kelurahan) with water pollution. *Persentase desa/kelurahan yang mengalami pencemaran air* | percent of villages | 6.3 (supporting) | 2024, 2025 |
 
 Both follow the national definitions of *layak* (improved). The global indicators SDG 6.1.1 and 6.2.1 count *safely managed* services, a stricter level. BPS publishes the safely managed shares (Web API var 2741 for drinking water, var 2749 for sanitation) for provinces only, so the improved shares are used here as proxies. SDG 6.2.1(b) counts the population with a handwashing facility with soap and water at home; the handwashing table counts the habit of washing hands correctly, and BPS publishes it for districts for 2018 only. Higher is better.
 
@@ -62,6 +64,13 @@ District values come from Susenas samples of a few hundred households per distri
 ## In the atlas
 
 The [SDG atlas](../../atlas/sdgs/README.md) shows the three indicators, but they are not part of a Goal 6 score or the SDG index. With data only from 2020, drinking water and sanitation would cut the index to 2020–2024; handwashing has one year only.
+
+## Villages with water pollution (Podes)
+
+Percent of villages whose head reports pollution of water (rivers, lakes, wells and the like) in the village. Lower is better. It describes where pollution is felt, not the quality of water bodies measured for SDG 6.3.2. 506 districts have a value in 2024 (none for the 8 districts of Banten, whose rows do not add up to the printed total) and all 514 in 2025. The median district is 11.1% in 2024 and 8.1% in 2025; the highest values are in Gunung Mas, Mataram City, Pekalongan City and Sibolga City (70-86%).
+
+* **Source:** BPS provincial publications *Statistik Potensi Desa Provinsi …*, editions 2024 (Podes 2024) and 2025 (Pemutakhiran Podes 2025), district tables read from the PDFs and checked against the printed totals. Sources, processing, gaps and comparability are described in [`sdgs/PODES.md`](../PODES.md). **Licence:** BPS terms of use; cite BPS.
+* **In the atlas:** shown, but not part of a goal score or the SDG index (only 2024 and 2025).
 
 ## How to use
 

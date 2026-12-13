@@ -8,8 +8,9 @@ District indicators for SDG target 9.1 (*develop quality, reliable, sustainable 
 | --- | --- |
 | `rural_access.csv` | Rural Access Index in wide format: 514 rows, identifier columns, then `rai_2014`, `rai_2018`, `rai_2019`, `rai_2020` |
 | `manufacturing_share.csv` | Manufacturing share of GRDP in wide format: 514 rows, identifier columns, then `manuf_2015` … `manuf_2025` |
+| `village_4g_signal.csv` | Villages with a 4G/5G signal (Podes): `sinyal4g_2024`, `sinyal4g_2025` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `rural_access` and `manufacturing_share`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv) (indicators `rural_access`, `manufacturing_share` and `village_4g_signal`).
 
 ## Indicators
 
@@ -17,6 +18,7 @@ The same values, with flags, are in the long file [`sdgs/sdgs.csv`](../sdgs.csv)
 | --- | --- | --- | --- | --- |
 | `rural_access` | Rural Access Index: share of the rural population living within 2 km of an all-season road. *Indeks Akses Perdesaan* | percent | 9.1.1 | 2014, 2018–2020 |
 | `manufacturing_share` | Manufacturing value added as a share of GRDP, constant 2010 prices. *Proporsi nilai tambah industri pengolahan terhadap PDRB (ADHK 2010)* | percent | 9.2.1 | 2015–2025 |
+| `village_4g_signal` | Villages (desa/kelurahan) with a 5G/4G/LTE mobile internet signal. *Persentase desa/kelurahan dengan sinyal internet telepon seluler 5G/4G/LTE* | percent of villages | 9.c (proxy for 9.c.1) | 2024, 2025 |
 
 For both, higher is read as better, as in the SDG targets. A high manufacturing share can also reflect one large plant (an LNG plant or a smelter) in a small economy.
 
@@ -75,6 +77,13 @@ These come from BPS and are kept as published:
 * Anambas Islands, 2018: manufacturing falls from 1,601 to 15 billion IDR (share from 12% to 0.1%), probably a change in how oil and gas processing is classified.
 * Southwest Maluku, 2021: manufacturing rises from 10 to 188 billion IDR (share from 1% to 15%).
 * Morowali 2018, Central Halmahera 2020–2021 and Sumbawa 2025: the share rises with new nickel and copper smelters.
+
+## Villages with a 4G/5G signal (Podes)
+
+Percent of villages where the strongest mobile internet signal is 5G, 4G or LTE. SDG 9.c.1 is the share of the *population* covered by a mobile network, by technology; this counts villages, so it is a proxy. Higher is better. In 2024 the question was asked only in villages with a mobile phone signal; villages without one count as without 4G/5G. All 514 districts, both years. The median district is 93.4% in 2024 and 94.7% in 2025; 95 and 114 districts have 100%. The lowest values are in the Papua highlands: Intan Jaya, Puncak, Nduga and Dogiyai have 0–1% in at least one of the two years.
+
+* **Source:** BPS provincial publications *Statistik Potensi Desa Provinsi …*, editions 2024 (Podes 2024) and 2025 (Pemutakhiran Podes 2025), district tables read from the PDFs and checked against the printed totals. Sources, processing, gaps and comparability are described in [`sdgs/PODES.md`](../PODES.md). **Licence:** BPS terms of use; cite BPS.
+* **In the atlas:** shown, but not part of a goal score or the SDG index (only 2024 and 2025).
 
 ## How to use
 
