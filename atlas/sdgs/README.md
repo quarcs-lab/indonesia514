@@ -15,6 +15,7 @@ An interactive atlas of the SDGs indicators in [`sdgs/`](../../sdgs/README.md) f
   * **The Rural Access Index** (Goal 9) exists only for 2014 and 2018–2020 and would make the Goal 9 score and the SDG index jump between 2020 and 2021 (median +2, up to +12 points).
   * **The Gini ratio** (Goal 10): Aceh and Gorontalo have no district values, so counted, their 29 districts would have no index in any year.
   * **Open unemployment** (Goal 8, 2017–2025) is lower in poorer, agrarian districts, where most people work informally (rank correlation with poverty P0 −0.34 in 2024). Counted, it would lift poor districts in the index (rank correlation of the 2024 index with and without it: 0.87).
+  * **Primary forest and tree cover** (Goal 15, 2001–2025 and 2000–2025) depend on geography first: cities and most of Java have almost none, and more forest goes with more poverty (rank correlation with poverty P0 in 2023: +0.30 and +0.37). Counted as a Goal 15 score, they would lift poor, remote districts (rank correlation of the 2024 index with and without Goal 15: 0.82). Goal 15 has a tile but no score.
 
   Goals 3, 6, 7, 8 and 10 can be opened but have no goal score.
 * **Indicators**: each one as its value (quantile map in the goal colour) or as a 0–100 score. Hatched districts are those where the indicator does not apply (flag `not_applicable`, e.g. the Rural Access Index for cities without rural population); they are shown apart from "no data".
