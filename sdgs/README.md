@@ -10,6 +10,7 @@ sdgs/
   indicators.csv        one row per indicator, all goals
   README.md             this file: format, flags, how to use
   PODES.md              source and processing of the thirteen indicators from the village potential census (Podes)
+  reports/              progress briefs for the team, in English (_en) and Bahasa Indonesia (_id), Markdown and PDF
   goal01_no_poverty/    one folder per goal: wide files and a README with sources and known issues
   ...
 ```
