@@ -65,6 +65,7 @@ SHORT = {
     "poverty_p1": ("Poverty gap P1", "Kedalaman kemiskinan P1"),
     "poverty_p2": ("Poverty severity P2", "Keparahan kemiskinan P2"),
     "food_pou": ("Undernourishment (PoU)", "Ketidakcukupan pangan (PoU)"),
+    "stunting": ("Stunting among children under 5", "Balita stunting"),
     "life_expectancy": ("Life expectancy", "Umur harapan hidup"),
     "births_outside_facility": ("Births outside a health facility", "Persalinan di luar faskes"),
     "first_birth_before_20": ("First birth before age 20", "Melahirkan pertama < 20 th"),
@@ -163,6 +164,10 @@ NOT_IN_INDEX["essential_spending_share"] = (
     "areas would have no index and 2019 no Goal 1 score",
     "tidak ada untuk enam wilayah DKI Jakarta (tanpa APBD sendiri) dan tahun 2019: di indeks, wilayah "
     "itu tidak punya indeks dan 2019 tidak punya skor Goal 1")
+# Goal 2 stunting: only 2021-2024 (survey estimates).
+NOT_IN_INDEX["stunting"] = (
+    "only 2021-2024 (Kemenkes surveys): in the index it would cut the index to 2021-2024",
+    "hanya 2021-2024 (survei Kemenkes): di indeks, indeks tinggal 2021-2024")
 # Goal 15: forest depends on geography first (cities and most of Java have almost none),
 # and more forest goes with more poverty (rank correlation with P0 in 2023: +0.30 for
 # primary forest, +0.37 for tree cover).
