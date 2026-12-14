@@ -105,6 +105,8 @@ SHORT = {
     "village_mass_fight": ("Villages with a mass fight", "Desa dengan perkelahian massal"),
     "pad_share": ("Own-source revenue (PAD) share", "Porsi PAD"),
     "local_tax_share": ("Regional tax share of revenue", "Porsi pajak daerah"),
+    "essential_spending_share": ("Spending on education, health and social protection",
+                                 "Belanja pendidikan, kesehatan dan perlindungan sosial"),
 }
 # Indicators shown in the atlas but left out of goal scores and the SDG index, because
 # their years or districts are too sparse: counted, they would shift the goal score in
@@ -155,6 +157,12 @@ NOT_IN_INDEX.update({k: ("no value for the six areas of DKI Jakarta (no budget o
                          "tidak ada untuk enam wilayah DKI Jakarta (tanpa APBD sendiri): di indeks, "
                          "wilayah itu tidak punya indeks")
                      for k in ["pad_share", "local_tax_share"]})
+# Goal 1 spending: no DKI Jakarta values either, and no year 2019.
+NOT_IN_INDEX["essential_spending_share"] = (
+    "no value for the six areas of DKI Jakarta (no budget of their own) and no 2019: counted, those "
+    "areas would have no index and 2019 no Goal 1 score",
+    "tidak ada untuk enam wilayah DKI Jakarta (tanpa APBD sendiri) dan tahun 2019: di indeks, wilayah "
+    "itu tidak punya indeks dan 2019 tidak punya skor Goal 1")
 # Goal 15: forest depends on geography first (cities and most of Java have almost none),
 # and more forest goes with more poverty (rank correlation with P0 in 2023: +0.30 for
 # primary forest, +0.37 for tree cover).
@@ -169,6 +177,8 @@ NA_REASON = {
     "rural_access": ("city without rural population", "kota tanpa penduduk perdesaan"),
     "pad_share": ("DKI Jakarta area without a budget of its own", "wilayah DKI Jakarta tanpa APBD sendiri"),
     "local_tax_share": ("DKI Jakarta area without a budget of its own", "wilayah DKI Jakarta tanpa APBD sendiri"),
+    "essential_spending_share": ("DKI Jakarta area without a budget of its own",
+                                 "wilayah DKI Jakarta tanpa APBD sendiri"),
 }
 # Indicators whose best value is fixed rather than the upper percentile: for the ratio of
 # female to male schooling, parity (1) is the best; a ratio above 1 also scores 100.
