@@ -88,7 +88,8 @@ SHORT = {
     "handwashing": ("Handwashing habit", "Kebiasaan cuci tangan"),
     "electricity": ("Electric lighting", "Penerangan listrik"),
     "adequate_housing": ("Adequate housing", "Hunian layak"),
-    "air_pm25": ("PM2.5 concentration", "Konsentrasi PM2.5"),
+    "air_pm25": ("PM2.5, area mean", "PM2.5, rata-rata wilayah"),
+    "air_pm25_popw": ("PM2.5, population-weighted", "PM2.5, tertimbang penduduk"),
     "village_water_pollution": ("Villages with water pollution", "Desa dengan pencemaran air"),
     "village_clean_cooking": ("Villages cooking with clean fuel", "Desa memasak dengan bahan bakar bersih"),
     "village_4g_signal": ("Villages with 4G/5G signal", "Desa dengan sinyal 4G/5G"),
@@ -166,6 +167,10 @@ NOT_IN_INDEX["essential_spending_share"] = (
     "areas would have no index and 2019 no Goal 1 score",
     "tidak ada untuk enam wilayah DKI Jakarta (tanpa APBD sendiri) dan tahun 2019: di indeks, wilayah "
     "itu tidak punya indeks dan 2019 tidak punya skor Goal 1")
+# Goal 11: the score uses the population-weighted PM2.5 (the SDG 11.6.2 definition).
+NOT_IN_INDEX["air_pm25"] = (
+    "replaced in the Goal 11 score by the population-weighted PM2.5, the SDG 11.6.2 definition",
+    "diganti dalam skor Goal 11 oleh PM2.5 tertimbang penduduk, sesuai definisi SDG 11.6.2")
 # Goal 2 stunting: only 2021-2024 (survey estimates).
 NOT_IN_INDEX["stunting"] = (
     "only 2021-2024 (Kemenkes surveys): in the index it would cut the index to 2021-2024",
