@@ -8,7 +8,7 @@ Run from the repository root:
         --gini-file RAW_GINI_FILE --household-file RAW_HOUSEHOLD_FILE \
         --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE --health-file RAW_HEALTH_FILE \
         --podes-file RAW_PODES_FILE --forest-dir RAW_FOREST_DIR \
-        --finance-file RAW_FINANCE_FILE
+        --finance-file RAW_FINANCE_FILE --spending-file RAW_SPENDING_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -92,6 +92,13 @@ built from the DJPK (Ministry of Finance) Realisasi APBD files and the BPS publi
 Statistik Keuangan Pemerintah Kabupaten/Kota (2023, and the districts missing from DJPK
 2024). See local_revenue().
 
+RAW_SPENDING_FILE (Goal 1): belanja_fungsi_kabkota.csv, realised spending of district
+governments by function (education, health, social protection and the total of all
+functions), one row per district and year 2016-2018 and 2020-2024, built from the DJPK
+(Ministry of Finance) Realisasi Belanja per Fungsi files and checked against the DJPK LRA
+totals and BPS table 4.10. The columns `check` and `estimate` mark removed and estimated
+values. See essential_spending().
+
 Goal 11 comes from a file already in this repository: pm25/pm25_annual.csv.gz (PM2.5).
 
 The BPS tables of Goals 1 and 2 list districts by name only (no codes). Names are
@@ -150,6 +157,7 @@ FLAG_MISSING = "not_in_source"   # no value in the source table (mostly district
 FLAG_REMOVED = "implausible_removed"
 FLAG_PRELIMINARY = "preliminary"  # value kept; BPS preliminary figure (angka sementara)
 FLAG_NOT_APPLICABLE = "not_applicable"  # the indicator is not defined for this district
+FLAG_ESTIMATE = "estimate"  # value kept; estimated by the source, not reported
 
 # Goal 9: manufacturing share of GRDP (BPS sector table), see manufacturing_share().
 MANUF_YEARS = range(2015, 2026)
@@ -677,6 +685,55 @@ def local_revenue(path):
     return pd.concat(frames, ignore_index=True)
 
 
+SPENDING_YEARS = [2016, 2017, 2018, 2020, 2021, 2022, 2023, 2024]   # no DJPK district file for 2019
+SPENDING_CHECKS = {"incomplete", "implausible_total", "spike"}
+
+
+def essential_spending(path):
+    """Spending on education, health and social protection as a percent of total spending of
+    the district government (Goal 1, proxy for SDG 1.a.2), 2016-2018 and 2020-2024.
+
+    The file has one row per district outside DKI Jakarta and year, with the realised spending
+    by function of DJPK, Ministry of Finance (Realisasi Belanja per Fungsi) and the share
+    `essential_share` = (education + health + social protection) / sum of all functions x 100.
+    * `check` not empty: the value is removed (FLAG_REMOVED). "incomplete": the functions add
+      up to more than 5% above or below the LRA total spending; "implausible_total": 2023
+      (no LRA file) with a total more than twice the neighbouring years; "spike": the share
+      differs by more than 20 points from the neighbouring years.
+    * `estimate` = 1: DJPK estimated the functions in proportion to the LRA summary (104
+      districts in 2021): kept, FLAG_ESTIMATE.
+    * no value: the district is not in the DJPK file (FLAG_MISSING).
+    The six areas of DKI Jakarta have no budget of their own: FLAG_NOT_APPLICABLE.
+    """
+    raw = pd.read_csv(path, keep_default_na=False, na_values=[""])
+    if raw.duplicated(["districtID", "year"]).any():
+        sys.exit(f"{path}: duplicate (districtID, year) rows")
+    if sorted(raw["year"].unique()) != SPENDING_YEARS:
+        sys.exit(f"{path}: expected the years {SPENDING_YEARS}")
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
+    expected = set(ids) - DKI_AREAS
+    for year, part in raw.groupby("year"):
+        if set(part["districtID"]) != expected:
+            sys.exit(f"{path}: {year} does not have the {len(expected)} districts outside DKI Jakarta")
+    unknown = set(raw["check"].dropna()) - SPENDING_CHECKS
+    if unknown:
+        sys.exit(f"{path}: unknown values in column check: {sorted(unknown)}")
+    wide = raw.pivot(index="districtID", columns="year", values="essential_share").reindex(ids)
+    df = long_by_id(wide, "essential_spending_share", "")
+    meta = raw.set_index(["districtID", "year"])
+    pairs = list(zip(df["districtID"], df["year"]))
+    year_source = raw.groupby("year")["source"].agg(lambda s: s.value_counts().index[0])
+    df["source"] = [meta["source"].get(pair, year_source[pair[1]]) for pair in pairs]
+    removed = [pd.notna(meta["check"].get(pair)) for pair in pairs]
+    estimate = [meta["estimate"].get(pair, 0) == 1 for pair in pairs]
+    df.loc[removed, ["value", "flag"]] = [None, FLAG_REMOVED]
+    df.loc[estimate, "flag"] = FLAG_ESTIMATE
+    df.loc[df["districtID"].isin(DKI_AREAS), "flag"] = FLAG_NOT_APPLICABLE
+    if (pd.Series(removed) & pd.Series(estimate)).any():
+        sys.exit(f"{path}: a row is both removed and an estimate")
+    return df
+
+
 FOREST_LAST_YEAR = 2025   # last loss year in Hansen Global Forest Change v1.13
 FOREST_ISLANDS = 7
 FOREST_SOURCE = {
@@ -902,6 +959,8 @@ def main():
     parser.add_argument("--finance-file", required=True,
                         help="revenue, PAD and regional tax of district governments, DJPK and BPS "
                              "(keuangan_kabkota.csv)")
+    parser.add_argument("--spending-file", required=True,
+                        help="spending of district governments by function, DJPK (belanja_fungsi_kabkota.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -917,13 +976,14 @@ def main():
         sys.exit(f"Names that match no districtID: {unmatched} (add them to NAME_ALIASES)")
     named["districtID"] = named["districtID"].astype(int)
     named["flag"] = ""
-    # Tables that already carry a district code (Goals 3 to 9 and 11 to 17), or matched
+    # Tables that already carry a district code (Goal 1 spending, Goals 3 to 9 and 11 to 17), or matched
     # within their province (Goal 10).
     coded = [ipm_components(args.ipm_file), household_access(args.household_file),
              work_gender_housing(args.work_gender_housing_file), health_single_year(args.health_file),
              gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
              rural_access(args.rai_file), pm25(), podes_villages(args.podes_file),
-             forest_cover(args.forest_dir), local_revenue(args.finance_file)]
+             forest_cover(args.forest_dir), local_revenue(args.finance_file),
+             essential_spending(args.spending_file)]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
     unknown_ids = set(df["districtID"]) - set(ids["districtID"])
