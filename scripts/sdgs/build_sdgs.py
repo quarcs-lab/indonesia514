@@ -8,7 +8,8 @@ Run from the repository root:
         --gini-file RAW_GINI_FILE --household-file RAW_HOUSEHOLD_FILE \
         --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE --health-file RAW_HEALTH_FILE \
         --podes-file RAW_PODES_FILE --forest-dir RAW_FOREST_DIR \
-        --finance-file RAW_FINANCE_FILE --spending-file RAW_SPENDING_FILE
+        --finance-file RAW_FINANCE_FILE --spending-file RAW_SPENDING_FILE \
+        --stunting-file RAW_STUNTING_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -98,6 +99,12 @@ functions), one row per district and year 2016-2018 and 2020-2024, built from th
 (Ministry of Finance) Realisasi Belanja per Fungsi files and checked against the DJPK LRA
 totals and BPS table 4.10. The columns `check` and `estimate` mark removed and estimated
 values. See essential_spending().
+
+RAW_STUNTING_FILE (Goal 2): stunting_kabkota.csv, prevalence of stunting among children under
+five, one row per district and year 2021-2024, read from the Ministry of Health (Kemenkes)
+survey books: SSGI 2021 and 2022 pocket books (bar charts), SKI 2023 and SSGI 2024 (tables
+with 95% confidence intervals). The columns `check` and `estimate` mark missing, removed and
+model-based values. See stunting().
 
 Goal 11 comes from a file already in this repository: pm25/pm25_annual.csv.gz (PM2.5).
 
@@ -734,6 +741,61 @@ def essential_spending(path):
     return df
 
 
+STUNTING_YEARS = [2021, 2022, 2023, 2024]
+STUNTING_SOURCE = {
+    2021: "Kemenkes, SSGI 2021 (Buku Saku Hasil SSGI Tingkat Nasional, Provinsi, Kabupaten/Kota)",
+    2022: "Kemenkes, SSGI 2022 (Buku Saku Hasil SSGI 2022)",
+    2023: "Kemenkes, SKI 2023 Dalam Angka (Tabel 15.1-15.38)",
+    2024: "Kemenkes, SSGI 2024 Dalam Angka (Tabel 4.3-4.40)",
+}
+# check values of the stunting file: no value in the source / value removed
+STUNTING_MISSING = {"not_in_source", "response_rate_below_70"}
+STUNTING_REMOVED = {"outside_ci", "ambiguous_label"}
+
+
+def stunting(path):
+    """Prevalence of stunting (height-for-age below -2 SD) among children under five, percent
+    (Goal 2, SDG 2.2.1), 2021-2024, from the Kemenkes survey books.
+
+    The file has one row per district and year. `check`:
+    * "not_in_source" (no bar for the district: the 22 districts of East Nusa Tenggara in SSGI
+      2022) or "response_rate_below_70" (SKI 2023 prints N/A): FLAG_MISSING.
+    * "outside_ci" (SSGI 2024: the value lies outside its own printed 95% CI, three districts of
+      North Kalimantan) or "ambiguous_label" (SSGI 2022: "Puncak Jaya" printed on two bars and
+      Puncak missing, so neither value can be assigned): FLAG_REMOVED.
+    `estimate` = 1: SSGI 2024 value with a symmetric CI, the mark of the small area estimates that
+    BPS made for districts with too few or unreliable observations (kept, FLAG_ESTIMATE).
+    """
+    raw = pd.read_csv(path, keep_default_na=False, na_values=[""])
+    if raw.duplicated(["districtID", "year"]).any():
+        sys.exit(f"{path}: duplicate (districtID, year) rows")
+    if sorted(raw["year"].unique()) != STUNTING_YEARS:
+        sys.exit(f"{path}: expected the years {STUNTING_YEARS}")
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
+    for year, part in raw.groupby("year"):
+        if set(part["districtID"]) != set(ids):
+            sys.exit(f"{path}: {year} does not have the {N_DISTRICTS} districts")
+    checks = set(raw["check"].dropna())
+    if checks - STUNTING_MISSING - STUNTING_REMOVED:
+        sys.exit(f"{path}: unknown values in column check: {sorted(checks - STUNTING_MISSING - STUNTING_REMOVED)}")
+    if (raw["check"].notna() & raw["stunting"].notna()).any() or (raw["check"].isna() & raw["stunting"].isna()).any():
+        sys.exit(f"{path}: a row has both a value and a check, or neither")
+    if ((raw["stunting"] < 0) | (raw["stunting"] > 100)).any():
+        sys.exit(f"{path}: stunting outside 0-100")
+    wide = raw.pivot(index="districtID", columns="year", values="stunting").reindex(ids)
+    df = long_by_id(wide, "stunting", "")
+    df["source"] = df["year"].map(STUNTING_SOURCE)
+    meta = raw.set_index(["districtID", "year"])
+    pairs = list(zip(df["districtID"], df["year"]))
+    check = [meta["check"].get(pair) for pair in pairs]
+    df.loc[[c in STUNTING_MISSING for c in check], "flag"] = FLAG_MISSING
+    df.loc[[c in STUNTING_REMOVED for c in check], "flag"] = FLAG_REMOVED
+    df.loc[[meta["estimate"].get(pair, 0) == 1 for pair in pairs], "flag"] = FLAG_ESTIMATE
+    if (df["value"].isna() != df["flag"].isin([FLAG_MISSING, FLAG_REMOVED])).any():
+        sys.exit(f"{path}: estimate set on a row without a value")
+    return df
+
+
 FOREST_LAST_YEAR = 2025   # last loss year in Hansen Global Forest Change v1.13
 FOREST_ISLANDS = 7
 FOREST_SOURCE = {
@@ -961,6 +1023,9 @@ def main():
                              "(keuangan_kabkota.csv)")
     parser.add_argument("--spending-file", required=True,
                         help="spending of district governments by function, DJPK (belanja_fungsi_kabkota.csv)")
+    parser.add_argument("--stunting-file", required=True,
+                        help="stunting prevalence by district, Kemenkes SSGI 2021, 2022, 2024 and SKI 2023 "
+                             "(stunting_kabkota.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -976,14 +1041,14 @@ def main():
         sys.exit(f"Names that match no districtID: {unmatched} (add them to NAME_ALIASES)")
     named["districtID"] = named["districtID"].astype(int)
     named["flag"] = ""
-    # Tables that already carry a district code (Goal 1 spending, Goals 3 to 9 and 11 to 17), or matched
+    # Tables that already carry a district code (Goal 1 spending, Goal 2 stunting, Goals 3 to 9 and 11 to 17), or matched
     # within their province (Goal 10).
     coded = [ipm_components(args.ipm_file), household_access(args.household_file),
              work_gender_housing(args.work_gender_housing_file), health_single_year(args.health_file),
              gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
              rural_access(args.rai_file), pm25(), podes_villages(args.podes_file),
              forest_cover(args.forest_dir), local_revenue(args.finance_file),
-             essential_spending(args.spending_file)]
+             essential_spending(args.spending_file), stunting(args.stunting_file)]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
     unknown_ids = set(df["districtID"]) - set(ids["districtID"])
