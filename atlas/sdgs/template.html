@@ -250,7 +250,9 @@ details.dl .menu .px{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)
 .cchip button{border:0;background:none;cursor:pointer;color:var(--ink-3);font-size:17px;line-height:1;padding:0 6px}
 .cchip button:hover{color:var(--bad)}
 #cmpAdd{height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 10px;width:250px;max-width:100%}
-.ysel{height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 8px;margin-left:-6px}
+.ysel{height:34px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 6px;flex:none}
+.axgrp{display:inline-flex;gap:6px;align-items:center;min-width:0;max-width:100%}
+.axgrp .axsel{min-width:0;flex:1 1 auto}
 #cmpYear{height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 8px}
 .axsel{height:34px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 8px;max-width:340px}
 .chk{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;color:var(--ink-2);cursor:pointer}
@@ -440,7 +442,7 @@ const T = {
     scYearBefore:(c,y)=>`Kedua indikator tidak punya data pada ${c}; dipakai ${y}, tahun terakhir sebelumnya yang tersedia untuk keduanya.`,
     scYearAfter:(c,y)=>`Kedua indikator tidak punya data bersama sampai ${c}; dipakai ${y}, tahun pertama yang tersedia untuk keduanya.`,
     scNote:"Arahkan kursor ke titik untuk melihat namanya; klik titik untuk menambah atau menghapusnya dari perbandingan. Garis putus-putus = median nasional; r = korelasi Pearson. Korelasi bukan sebab-akibat.",
-    lagChk:"Tahun berbeda per sumbu (lag)",yearOf:a=>`Tahun ${a}`,
+    sameYear:"Samakan tahun",sameYearTip:"Pakai tahun perbandingan untuk kedua sumbu",yearOf:a=>`Tahun ${a}`,
     scLag:k=>k===0?"Kedua sumbu memakai tahun yang sama.":`Y diukur ${Math.abs(k)} tahun ${k>0?"setelah":"sebelum"} X.`,
     scLagNote:"Dengan tahun berbeda, hanya kab/kota yang punya nilai di kedua tahun yang digambar. Korelasi lintas tahun juga memuat perbedaan antardaerah yang menetap dari tahun ke tahun, jadi bukan ukuran efek lag.",
     cmpEmpty:"Belum ada kab/kota yang dipilih. Ketik nama di kotak “Tambah kab/kota”, klik titik di grafik, atau klik “+ Bandingkan” di profil wilayah pada tab Peta & peringkat.",
@@ -487,7 +489,7 @@ const T = {
     scYearBefore:(c,y)=>`The two indicators have no data for ${c}; ${y} is used, the latest earlier year with both.`,
     scYearAfter:(c,y)=>`The two indicators have no common data up to ${c}; ${y} is used, the first year with both.`,
     scNote:"Hover over a dot to see its name; click a dot to add it to or remove it from the comparison. Dashed lines = national median; r = Pearson correlation. Correlation is not causation.",
-    lagChk:"Different year per axis (lag)",yearOf:a=>`${a} year`,
+    sameYear:"Same year",sameYearTip:"Use the Compare year on both axes",yearOf:a=>`${a} year`,
     scLag:k=>k===0?"Both axes use the same year.":`Y is measured ${Math.abs(k)} year${Math.abs(k)===1?"":"s"} ${k>0?"after":"before"} X.`,
     scLagNote:"With different years, only districts with a value in both years are drawn. A correlation across years also reflects differences between districts that persist from year to year, so it does not measure a lag effect.",
     cmpEmpty:"No district selected yet. Type a name in “Add a district”, click a dot in the chart, or click “+ Compare” in the district profile on the Map & ranking tab.",
@@ -1095,10 +1097,10 @@ function drawCompare(){
   const S=scatterData(), ents=cmpEnts();
   let h=`<section class="block card"><div class="cardhead"><div><h2>${esc(scTitle(S))}</h2><p class="sub">${esc(scSub(S))}</p></div>${dlMenu("scatter")}</div>
     <div class="cmp-pick" style="margin:0 0 10px">
-      <label class="chk">X <select id="scX" class="axsel">${keyOptions(st.sx)}</select></label>${S.lag?`<select id="scYX" class="ysel" aria-label="${t("yearOf")("X")}" title="${t("yearOf")("X")}">${yearOpts(S.mx,S.yx)}</select>`:""}
+      <span class="axgrp"><label class="chk" for="scX">X</label><select id="scX" class="axsel">${keyOptions(st.sx)}</select><select id="scYX" class="ysel" aria-label="${t("yearOf")("X")}" title="${t("yearOf")("X")}">${yearOpts(S.mx,S.yx??axisYear(S.mx,st.cy))}</select></span>
       <button type="button" class="btn" id="scSwap" title="${t("swap")}" aria-label="${t("swap")}">⇄</button>
-      <label class="chk">Y <select id="scY" class="axsel">${keyOptions(st.sy)}</select></label>${S.lag?`<select id="scYY" class="ysel" aria-label="${t("yearOf")("Y")}" title="${t("yearOf")("Y")}">${yearOpts(S.my,S.yy)}</select>`:""}
-      <label class="chk"><input type="checkbox" id="scLag"${st.lag?" checked":""}> ${t("lagChk")}</label>
+      <span class="axgrp"><label class="chk" for="scY">Y</label><select id="scY" class="axsel">${keyOptions(st.sy)}</select><select id="scYY" class="ysel" aria-label="${t("yearOf")("Y")}" title="${t("yearOf")("Y")}">${yearOpts(S.my,S.yy??axisYear(S.my,st.cy))}</select></span>
+      ${S.lag?`<button type="button" class="btn" id="scSame" title="${t("sameYearTip")}">${t("sameYear")}</button>`:""}
       <label class="chk"><input type="checkbox" id="scFit"${st.fit?" checked":""}> ${t("fitLine")}</label></div>
     <div class="cleg">${ISL.map((n,k)=>`<span class="k"><span class="sw" style="background:${ICOL[k]};border-radius:50%"></span>${esc(islName(k))}</span>`).join("")}${st.bNat?`<span class="k"><span class="ln" style="border-top:2px dashed ${BCOL.nat}"></span>${t("kMedian")}</span>`:""}</div>
     <div class="svgbox" id="scBox" style="position:relative"><svg viewBox="0 0 900 540" role="img" aria-label="${esc(scTitle(S))}">${scatterSVG(900,540,PAL_SCREEN,1,S,true)}</svg><div class="tip" id="scTip" role="status"></div></div>
@@ -1114,10 +1116,12 @@ function drawCompare(){
   document.getElementById("scX").onchange=e=>{ st.sx=e.target.value; renderAll(false); };
   document.getElementById("scY").onchange=e=>{ st.sy=e.target.value; renderAll(false); };
   document.getElementById("scSwap").onclick=()=>{ [st.sx,st.sy]=[st.sy,st.sx]; [st.yx,st.yy]=[st.yy,st.yx]; renderAll(false); };
-  document.getElementById("scLag").onchange=e=>{ st.lag=e.target.checked; if(st.lag){ st.yx=S.yx; st.yy=S.yy; } renderAll(false); };
-  const yxs=document.getElementById("scYX"), yys=document.getElementById("scYY");
-  if(yxs) yxs.onchange=e=>{ st.yx=+e.target.value; renderAll(false); };
-  if(yys) yys.onchange=e=>{ st.yy=+e.target.value; renderAll(false); };
+  // Changing the year of one axis switches to different years per axis (the other axis keeps
+  // the year it shows); "Same year" and the Compare year selector switch back.
+  const axisSet=(k,v)=>{ if(!st.lag){ st.yx=+document.getElementById("scYX").value; st.yy=+document.getElementById("scYY").value; st.lag=true; } st[k]=v; renderAll(false); };
+  document.getElementById("scYX").onchange=e=>axisSet("yx",+e.target.value);
+  document.getElementById("scYY").onchange=e=>axisSet("yy",+e.target.value);
+  const same=document.getElementById("scSame"); if(same) same.onclick=()=>{ st.lag=false; renderAll(false); };
   document.getElementById("scFit").onchange=e=>{ st.fit=e.target.checked; renderAll(false); };
   const ex=document.getElementById("cmpEx"); if(ex) ex.onclick=()=>{ [3578,3527,9471].forEach(id=>addCmp(pos.get(String(id)))); renderAll(false); };
   const box=document.getElementById("scBox"), stip=document.getElementById("scTip"), sv=box.querySelector("svg");
@@ -1131,7 +1135,7 @@ function drawCompare(){
     if(k>=0) st.cmp.splice(k,1); else addCmp(i); renderAll(false); });
   sv.style.cursor="crosshair";
 }
-document.getElementById("cmpYear").onchange=e=>{ st.cy=+e.target.value; renderAll(false); };
+document.getElementById("cmpYear").onchange=e=>{ st.cy=+e.target.value; st.lag=false; renderAll(false); };
 document.getElementById("bNat").onchange=e=>{ st.bNat=e.target.checked; renderAll(false); };
 document.getElementById("bProv").onchange=e=>{ st.bProv=e.target.checked; renderAll(false); };
 document.getElementById("cmpAdd").addEventListener("change",e=>{ const i=findD(e.target.value); if(i!=null){ addCmp(i); e.target.value=""; renderAll(false); } });
