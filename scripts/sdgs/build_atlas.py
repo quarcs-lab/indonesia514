@@ -108,6 +108,8 @@ SHORT = {
     "local_tax_share": ("Regional tax share of revenue", "Porsi pajak daerah"),
     "essential_spending_share": ("Spending on education, health and social protection",
                                  "Belanja pendidikan, kesehatan dan perlindungan sosial"),
+    "mangrove_area": ("Mangrove area", "Luas mangrove"),
+    "mangrove_change": ("Mangrove change since 2000", "Perubahan mangrove sejak 2000"),
 }
 # Indicators shown in the atlas but left out of goal scores and the SDG index, because
 # their years or districts are too sparse: counted, they would shift the goal score in
@@ -168,6 +170,13 @@ NOT_IN_INDEX["essential_spending_share"] = (
 NOT_IN_INDEX["stunting"] = (
     "only 2021-2024 (Kemenkes surveys): in the index it would cut the index to 2021-2024",
     "hanya 2021-2024 (survei Kemenkes): di indeks, indeks tinggal 2021-2024")
+# Goal 14: mangroves grow only on some coasts, so inland districts have none.
+NOT_IN_INDEX["mangrove_area"] = (
+    "an area that depends on coastline and geography (0 for inland districts), not on performance",
+    "luas yang bergantung pada garis pantai dan geografi (0 untuk kab/kota pedalaman), bukan kinerja")
+NOT_IN_INDEX["mangrove_change"] = (
+    "only districts with at least 1 km² of mangrove in 2000: counted, the other districts would have no index",
+    "hanya kab/kota dengan mangrove minimal 1 km² pada 2000: di indeks, kab/kota lain tidak punya indeks")
 # Goal 15: forest depends on geography first (cities and most of Java have almost none),
 # and more forest goes with more poverty (rank correlation with P0 in 2023: +0.30 for
 # primary forest, +0.37 for tree cover).
@@ -184,13 +193,15 @@ NA_REASON = {
     "local_tax_share": ("DKI Jakarta area without a budget of its own", "wilayah DKI Jakarta tanpa APBD sendiri"),
     "essential_spending_share": ("DKI Jakarta area without a budget of its own",
                                  "wilayah DKI Jakarta tanpa APBD sendiri"),
+    "mangrove_change": ("less than 1 km² of mangrove in 2000", "mangrove kurang dari 1 km² pada 2000"),
 }
 # Indicators whose best value is fixed rather than the upper percentile: for the ratio of
 # female to male schooling, parity (1) is the best; a ratio above 1 also scores 100.
 BEST_FIXED = {"gender_schooling_ratio": 1.0, "lfpr_ratio": 1.0}
 UNIT = {"percent": ("%", "%"), "percent_change": ("%", "%"), "index": ("index", "indeks"),
         "ug/m3": ("µg/m³", "µg/m³"), "years": ("years", "tahun"), "ratio": ("ratio", "rasio"),
-        "per_1000_live_births": ("per 1,000 live births", "per 1.000 kelahiran hidup")}
+        "per_1000_live_births": ("per 1,000 live births", "per 1.000 kelahiran hidup"),
+        "km2": ("km²", "km²")}
 
 
 def rnd(values, decimals):
