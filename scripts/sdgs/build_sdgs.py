@@ -10,6 +10,7 @@ Run from the repository root:
         --podes-file RAW_PODES_FILE --forest-dir RAW_FOREST_DIR \
         --finance-file RAW_FINANCE_FILE --spending-file RAW_SPENDING_FILE \
         --stunting-file RAW_STUNTING_FILE
+        --mangrove-file RAW_MANGROVE_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -105,6 +106,11 @@ five, one row per district and year 2021-2024, read from the Ministry of Health 
 survey books: SSGI 2021 and 2022 pocket books (bar charts), SKI 2023 and SSGI 2024 (tables
 with 95% confidence intervals). The columns `check` and `estimate` mark missing, removed and
 model-based values. See stunting().
+
+RAW_MANGROVE_FILE (Goal 14): mangrove_kabkota_gmw4112.csv, written by
+scripts/satellite/gmw_mangrove.py from the Global Mangrove Watch v4.1.12 tiles: km2 of
+mangrove per district, part (inside the district boundary, or outside every boundary in the
+district's Thiessen cell and inside Indonesia) and year 1985-2025. See mangrove_extent().
 
 Goal 11 comes from a file already in this repository: pm25/pm25_annual.csv.gz (PM2.5).
 
@@ -796,6 +802,49 @@ def stunting(path):
     return df
 
 
+MANGROVE_YEARS = list(range(1985, 2026))   # Global Mangrove Watch v4.1.12
+MANGROVE_BASE = 2000      # change is measured from 2000: GMW warns that imagery before 1999/2000 is sparse
+MANGROVE_MIN_KM2 = 1.0    # change only where the 2000 extent is at least this
+MANGROVE_SOURCE = "Global Mangrove Watch v4.1.12 (Bunting et al. 2026), Indonesia514 zonal sums"
+
+
+def mangrove_extent(path):
+    """Mangrove extent by district (Goal 14), 1985-2025, from the zonal sums in `path`.
+
+    * mangrove_area (supporting 14.2), km2: mangrove inside the district boundary plus the
+      mangrove outside every district boundary but inside Indonesia that lies in the
+      district's Thiessen cell (maps/mapIndonesia514_thiessen): islets, tidal flats and coasts
+      that the boundary file leaves out. 0 where the district has no mangrove.
+    * mangrove_change (proxy for 14.2; mangrove extent is part of SDG 6.6.1), percent, 2000-2025:
+      100 x (area in year t / area in 2000 - 1). FLAG_NOT_APPLICABLE where the 2000 area is
+      below MANGROVE_MIN_KM2: a change of a few pixels would be a large percent.
+    The areas are the mapped GMW areas, without the accuracy correction (x 0.9775) that GMW
+    applies to its country statistics.
+    """
+    raw = pd.read_csv(path)
+    columns = [str(y) for y in MANGROVE_YEARS]
+    if list(raw.columns) != ["districtID", "part"] + columns:
+        sys.exit(f"{path}: expected the columns districtID, part, {columns[0]} ... {columns[-1]}")
+    if raw.duplicated(["districtID", "part"]).any() or set(raw["part"]) != {"inside", "outside"}:
+        sys.exit(f"{path}: expected one inside and one outside row per district")
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
+    if set(raw["districtID"]) != set(ids):
+        sys.exit(f"{path}: does not have the {N_DISTRICTS} districts")
+    if raw[columns].isna().any().any() or (raw[columns] < 0).any().any():
+        sys.exit(f"{path}: missing or negative areas")
+    area = raw.groupby("districtID")[columns].sum().reindex(ids)
+    area.columns = MANGROVE_YEARS
+    base = area[MANGROVE_BASE]
+    years = [y for y in MANGROVE_YEARS if y >= MANGROVE_BASE]
+    change = 100 * area[years].div(base, axis=0) - 100
+    small = base < MANGROVE_MIN_KM2
+    change[small] = None
+    frames = [long_by_id(area.round(3), "mangrove_area", MANGROVE_SOURCE),
+              long_by_id(change.round(2), "mangrove_change", MANGROVE_SOURCE)]
+    frames[1].loc[frames[1]["districtID"].isin(base.index[small]), "flag"] = FLAG_NOT_APPLICABLE
+    return pd.concat(frames, ignore_index=True)
+
+
 FOREST_LAST_YEAR = 2025   # last loss year in Hansen Global Forest Change v1.13
 FOREST_ISLANDS = 7
 FOREST_SOURCE = {
@@ -1026,6 +1075,9 @@ def main():
     parser.add_argument("--stunting-file", required=True,
                         help="stunting prevalence by district, Kemenkes SSGI 2021, 2022, 2024 and SKI 2023 "
                              "(stunting_kabkota.csv)")
+    parser.add_argument("--mangrove-file", required=True,
+                        help="mangrove area by district, part and year from Global Mangrove Watch v4.1.12, "
+                             "written by scripts/satellite/gmw_mangrove.py (mangrove_kabkota_gmw4112.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -1048,7 +1100,8 @@ def main():
              gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
              rural_access(args.rai_file), pm25(), podes_villages(args.podes_file),
              forest_cover(args.forest_dir), local_revenue(args.finance_file),
-             essential_spending(args.spending_file), stunting(args.stunting_file)]
+             essential_spending(args.spending_file), stunting(args.stunting_file),
+             mangrove_extent(args.mangrove_file)]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
     unknown_ids = set(df["districtID"]) - set(ids["districtID"])
