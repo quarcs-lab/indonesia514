@@ -250,6 +250,7 @@ details.dl .menu .px{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)
 .cchip button{border:0;background:none;cursor:pointer;color:var(--ink-3);font-size:17px;line-height:1;padding:0 6px}
 .cchip button:hover{color:var(--bad)}
 #cmpAdd{height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 10px;width:250px;max-width:100%}
+.ysel{height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 8px;margin-left:-6px}
 #cmpYear{height:36px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 8px}
 .axsel{height:34px;border:1px solid var(--line-2);border-radius:8px;background:var(--card);padding:0 8px;max-width:340px}
 .chk{display:inline-flex;gap:6px;align-items:center;font-size:13.5px;color:var(--ink-2);cursor:pointer}
@@ -444,6 +445,9 @@ const T = {
     scYearBefore:(c,y)=>`Kedua indikator tidak punya data pada ${c}; dipakai ${y}, tahun terakhir sebelumnya yang tersedia untuk keduanya.`,
     scYearAfter:(c,y)=>`Kedua indikator tidak punya data bersama sampai ${c}; dipakai ${y}, tahun pertama yang tersedia untuk keduanya.`,
     scNote:"Arahkan kursor ke titik untuk melihat namanya; klik titik untuk menambah atau menghapusnya dari perbandingan. Garis putus-putus = median nasional; r = korelasi Pearson. Korelasi bukan sebab-akibat.",
+    lagChk:"Tahun berbeda per sumbu (lag)",yearOf:a=>`Tahun ${a}`,
+    scLag:k=>k===0?"Kedua sumbu memakai tahun yang sama.":`Y diukur ${Math.abs(k)} tahun ${k>0?"setelah":"sebelum"} X.`,
+    scLagNote:"Dengan tahun berbeda, hanya kab/kota yang punya nilai di kedua tahun yang digambar. Korelasi lintas tahun juga memuat perbedaan antardaerah yang menetap dari tahun ke tahun, jadi bukan ukuran efek lag.",
     cmpEmpty:"Belum ada kab/kota yang dipilih. Ketik nama di kotak “Tambah kab/kota”, klik titik di grafik, atau klik “+ Bandingkan” di profil wilayah pada tab Peta & peringkat.",
     cmpExample:"Coba contoh: Kota Surabaya, Sampang, Kota Jayapura",
     cmpProfile:"Profil skor TPB",cmpProfileSub:"Skor 0–100 per goal dan Indeks TPB (100 = kinerja kab/kota terbaik).",
@@ -488,6 +492,9 @@ const T = {
     scYearBefore:(c,y)=>`The two indicators have no data for ${c}; ${y} is used, the latest earlier year with both.`,
     scYearAfter:(c,y)=>`The two indicators have no common data up to ${c}; ${y} is used, the first year with both.`,
     scNote:"Hover over a dot to see its name; click a dot to add it to or remove it from the comparison. Dashed lines = national median; r = Pearson correlation. Correlation is not causation.",
+    lagChk:"Different year per axis (lag)",yearOf:a=>`${a} year`,
+    scLag:k=>k===0?"Both axes use the same year.":`Y is measured ${Math.abs(k)} year${Math.abs(k)===1?"":"s"} ${k>0?"after":"before"} X.`,
+    scLagNote:"With different years, only districts with a value in both years are drawn. A correlation across years also reflects differences between districts that persist from year to year, so it does not measure a lag effect.",
     cmpEmpty:"No district selected yet. Type a name in “Add a district”, click a dot in the chart, or click “+ Compare” in the district profile on the Map & ranking tab.",
     cmpExample:"Try an example: Surabaya City, Sampang, Jayapura City",
     cmpProfile:"SDG score profile",cmpProfileSub:"0–100 score per goal and the SDG Index (100 = best district performance).",
@@ -524,7 +531,7 @@ const SBRK = [20,40,60,80];
 
 const st = {lang:"id", goal:0, key:"index", mode:"value", year:null, prov:"all", sel:null, cls:null,
   sortP:{k:"med",d:-1}, sortR:{k:"rk",d:1}, all:false, q:"",
-  tab:"atlas", cmp:[], cy:null, sx:"mean_schooling", sy:"poverty_p0", fit:true, bNat:true, bProv:false};
+  tab:"atlas", cmp:[], cy:null, sx:"mean_schooling", sy:"poverty_p0", fit:true, bNat:true, bProv:false, lag:false, yx:null, yy:null};
 try{ const l=new URLSearchParams(location.search).get("lang"); if(l==="en"||l==="id") st.lang=l; }catch(e){}
 try{ const h=decodeURIComponent((location.hash||"").slice(1)); if(h){ const p=new URLSearchParams(h);
   const g=+p.get("g"); if(g===0||AVAIL.includes(g)) st.goal=g;
@@ -536,6 +543,7 @@ try{ const h=decodeURIComponent((location.hash||"").slice(1)); if(h){ const p=ne
   if(p.get("cy")) st.cy=+p.get("cy");
   const okKey=k=>k==="index"||(/^goal\d+$/.test(k)&&SCORED.includes(+k.slice(4)))||indByKey.has(k);
   if(p.get("sx")&&okKey(p.get("sx"))) st.sx=p.get("sx"); if(p.get("sy")&&okKey(p.get("sy"))) st.sy=p.get("sy");
+  if(p.get("lag")==="1"){ st.lag=true; if(p.get("yx")) st.yx=+p.get("yx"); if(p.get("yy")) st.yy=+p.get("yy"); }
   if(p.get("fit")==="0") st.fit=false; if(p.get("bn")==="0") st.bNat=false; if(p.get("bp")==="1") st.bProv=true;
   if(p.get("lang")) st.lang=p.get("lang")==="en"?"en":"id"; } }catch(e){}
 
@@ -877,17 +885,26 @@ function keyOptions(sel){
 /* scatter */
 function pearson(p){ if(p.length<3) return null; const mx=d3.mean(p,q=>q.x), my=d3.mean(p,q=>q.y); let sxy=0,sxx=0,syy=0;
   p.forEach(q=>{ const a=q.x-mx,b=q.y-my; sxy+=a*b; sxx+=a*a; syy+=b*b; }); return sxx&&syy?{r:sxy/Math.sqrt(sxx*syy),b:sxy/sxx,a:my-sxy/sxx*mx}:null; }
+// Year of one axis in lag mode: the stored year if the measure has it, otherwise the latest
+// year not after the selected Compare year, otherwise its first year.
+const axisYear=(m,y)=>m.years.includes(y)?y:(m.years.filter(v=>v<=st.cy).pop()??m.years[0]);
 function scatterData(){
-  const mx=measure(st.sx,"value"), my=measure(st.sy,"value"), ys=mx.years.filter(y=>my.years.includes(y));
+  const mx=measure(st.sx,"value"), my=measure(st.sy,"value");
+  if(st.lag){
+    const yx=st.yx=axisYear(mx,st.yx), yy=st.yy=axisYear(my,st.yy);
+    const pts=ALL.map(i=>({i,x:val(i,yx,mx),y:val(i,yy,my)})).filter(p=>p.x!=null&&p.y!=null);
+    return {mx,my,lag:true,yx,yy,y:yy,how:"exact",pts,fit:pearson(pts)};
+  }
+  const ys=mx.years.filter(y=>my.years.includes(y));
   // Latest common year not after the selected one; if there is none, the first common year.
   let y=ys.filter(v=>v<=st.cy).pop(), how=y===st.cy?"exact":"before";
   if(y==null){ y=ys.length?ys[0]:null; how="after"; }
   const pts=y==null?[]:ALL.map(i=>({i,x:val(i,y,mx),y:val(i,y,my)})).filter(p=>p.x!=null&&p.y!=null);
-  return {mx,my,y,how,pts,fit:pearson(pts)};
+  return {mx,my,lag:false,yx:y,yy:y,y,how,pts,fit:pearson(pts)};
 }
-const axisLab = m => `${L(m.short)} (${m.score||m.kind!=="ind"?"0–100":m.unit})`;
-const scTitle = S => `${L(S.my.short)} × ${L(S.mx.short)} · ${S.y??"–"}`;
-const scSub = S => S.pts.length ? `${t("scEach")} n = ${S.pts.length}${S.fit?`, r = ${fmt(S.fit.r,2)}`:""}.${S.y==null||S.how==="exact"?"":" "+t(S.how==="after"?"scYearAfter":"scYearBefore")(st.cy,S.y)}` : t("scNoYear");
+const axisLab = (m,y) => `${L(m.short)}${y!=null?` ${y}`:""} (${m.score||m.kind!=="ind"?"0–100":m.unit})`;
+const scTitle = S => S.lag ? `${L(S.my.short)} (${S.yy}) × ${L(S.mx.short)} (${S.yx})` : `${L(S.my.short)} × ${L(S.mx.short)} · ${S.y??"–"}`;
+const scSub = S => S.pts.length ? `${t("scEach")} n = ${S.pts.length}${S.fit?`, r = ${fmt(S.fit.r,2)}`:""}.${S.lag?" "+t("scLag")(S.yy-S.yx):S.y==null||S.how==="exact"?"":" "+t(S.how==="after"?"scYearAfter":"scYearBefore")(st.cy,S.y)}` : t("scNoYear");
 function scatterSVG(w,h,P,s,S,screen){
   const {mx,my,pts}=S;
   if(!pts.length) return tx(w/2,h/2,t("scNoYear"),{size:16*s,fill:P.ink3,anchor:"middle",font:P.sans});
@@ -902,8 +919,8 @@ function scatterSVG(w,h,P,s,S,screen){
   let o=`<defs><clipPath id="scClip${screen?"S":"P"}"><rect x="${ml}" y="${mt}" width="${r2(w-ml-mr)}" height="${r2(h-mt-mb)}"/></clipPath></defs>`;
   xt.forEach(v=>{ o+=`<line x1="${r2(x(v))}" x2="${r2(x(v))}" y1="${mt}" y2="${r2(h-mb)}" stroke="${P.line}" stroke-width="${r2(s)}"/>`+tx(x(v),h-mb+20*s,fmt(v,dx),{size:fs,fill:P.ink3,anchor:"middle",font:P.mono}); });
   yt.forEach(v=>{ o+=`<line x1="${ml}" x2="${r2(w-mr)}" y1="${r2(y(v))}" y2="${r2(y(v))}" stroke="${P.line}" stroke-width="${r2(s)}"/>`+tx(ml-9*s,y(v)+4.5*s,fmt(v,dy),{size:fs,fill:P.ink3,anchor:"end",font:P.mono}); });
-  o+=tx((ml+w-mr)/2,h-10*s,axisLab(mx),{size:15*s,fill:P.ink,anchor:"middle",font:P.sans,weight:700});
-  o+=tx(18*s,(mt+h-mb)/2,axisLab(my),{size:15*s,fill:P.ink,anchor:"middle",font:P.sans,weight:700,rot:-90});
+  o+=tx((ml+w-mr)/2,h-10*s,axisLab(mx,S.lag?S.yx:null),{size:15*s,fill:P.ink,anchor:"middle",font:P.sans,weight:700});
+  o+=tx(18*s,(mt+h-mb)/2,axisLab(my,S.lag?S.yy:null),{size:15*s,fill:P.ink,anchor:"middle",font:P.sans,weight:700,rot:-90});
   const dash=`stroke-dasharray="${r2(6*s)} ${r2(5*s)}"`;
   if(st.bNat){ const a=median(pts.map(p=>p.x)), b=median(pts.map(p=>p.y));
     o+=`<line x1="${r2(x(a))}" x2="${r2(x(a))}" y1="${mt}" y2="${r2(h-mb)}" stroke="${BCOL.nat}" stroke-width="${r2(1.3*s)}" ${dash} opacity=".75"/>`;
@@ -1054,7 +1071,7 @@ const EXPORTS={
   scatter:(W,H)=>{ const S=scatterData(), leg=ISL.map((n,k)=>({shape:"dot",color:ICOL[k],label:islName(k)}));
     st.cmp.forEach((i,k)=>leg.push({shape:"dot",big:true,color:CCOL[k],label:dName(i)}));
     if(st.bNat) leg.push({shape:"line",dash:true,color:BCOL.nat,label:t("kMedian")}); if(st.fit&&S.fit) leg.push({shape:"line",color:PAL_PRINT.head,label:t("fitLine")});
-    return exportJPEG({title:scTitle(S),sub:scSub(S),legend:leg,body:(w,h,P,s)=>scatterSVG(w,h,P,s,S,false)},W,H,`atlas-sdgs_scatter_${st.sy}_${st.sx}_${S.y}`); },
+    return exportJPEG({title:scTitle(S),sub:scSub(S),legend:leg,body:(w,h,P,s)=>scatterSVG(w,h,P,s,S,false)},W,H,S.lag?`atlas-sdgs_scatter_${st.sy}_${S.yy}_${st.sx}_${S.yx}`:`atlas-sdgs_scatter_${st.sy}_${st.sx}_${S.y}`); },
   profile:(W,H)=>{ const ents=cmpEnts(), py=profYear();
     return exportJPEG({title:`${t("cmpProfile")} · ${py}`,sub:profSub(py),legend:entLegend(ents),body:(w,h,P,s)=>profileSVG(w,h,P,s,ents,py)},W,H,`atlas-sdgs_profil_${py}`); },
   table:(W,H)=>{ const ents=cmpEnts(), rows=cmpRows(ents,st.cy);
@@ -1072,6 +1089,7 @@ const profYear = () => { const y=D.indexYears.filter(v=>v<=st.cy).pop(); return 
 const profSub = py => t("cmpProfileSub")+(py===st.cy?"":" "+t(py>st.cy?"profAfter":"profBefore")(st.cy,py));
 function addCmp(i){ if(i==null) return; if(st.cmp.includes(i)) return; if(st.cmp.length>=4) st.cmp.shift(); st.cmp.push(i); }
 function findD(v){ v=String(v||"").trim(); let i=ALL.find(i=>`${dName(i)} — ${pName(dProv(i))}`===v); if(i==null) i=ALL.find(i=>dName(i).toLowerCase()===v.toLowerCase()); return i; }
+const yearOpts=(m,sel)=>m.years.slice().reverse().map(y=>`<option value="${y}"${y===sel?" selected":""}>${y}</option>`).join("");
 function drawCompare(){
   const ys=cmpYears(); if(!ys.includes(st.cy)) st.cy=D.indexYears[D.indexYears.length-1];
   document.getElementById("cmpYear").innerHTML=ys.slice().reverse().map(y=>`<option value="${y}"${y===st.cy?" selected":""}>${y}</option>`).join("");
@@ -1082,13 +1100,14 @@ function drawCompare(){
   const S=scatterData(), ents=cmpEnts();
   let h=`<section class="block card"><div class="cardhead"><div><h2>${esc(scTitle(S))}</h2><p class="sub">${esc(scSub(S))}</p></div>${dlMenu("scatter")}</div>
     <div class="cmp-pick" style="margin:0 0 10px">
-      <label class="chk">X <select id="scX" class="axsel">${keyOptions(st.sx)}</select></label>
+      <label class="chk">X <select id="scX" class="axsel">${keyOptions(st.sx)}</select></label>${S.lag?`<select id="scYX" class="ysel" aria-label="${t("yearOf")("X")}" title="${t("yearOf")("X")}">${yearOpts(S.mx,S.yx)}</select>`:""}
       <button type="button" class="btn" id="scSwap" title="${t("swap")}" aria-label="${t("swap")}">⇄</button>
-      <label class="chk">Y <select id="scY" class="axsel">${keyOptions(st.sy)}</select></label>
+      <label class="chk">Y <select id="scY" class="axsel">${keyOptions(st.sy)}</select></label>${S.lag?`<select id="scYY" class="ysel" aria-label="${t("yearOf")("Y")}" title="${t("yearOf")("Y")}">${yearOpts(S.my,S.yy)}</select>`:""}
+      <label class="chk"><input type="checkbox" id="scLag"${st.lag?" checked":""}> ${t("lagChk")}</label>
       <label class="chk"><input type="checkbox" id="scFit"${st.fit?" checked":""}> ${t("fitLine")}</label></div>
     <div class="cleg">${ISL.map((n,k)=>`<span class="k"><span class="sw" style="background:${ICOL[k]};border-radius:50%"></span>${esc(islName(k))}</span>`).join("")}${st.bNat?`<span class="k"><span class="ln" style="border-top:2px dashed ${BCOL.nat}"></span>${t("kMedian")}</span>`:""}</div>
     <div class="svgbox" id="scBox" style="position:relative"><svg viewBox="0 0 900 540" role="img" aria-label="${esc(scTitle(S))}">${scatterSVG(900,540,PAL_SCREEN,1,S,true)}</svg><div class="tip" id="scTip" role="status"></div></div>
-    <div class="note">${t("scNote")}</div></section>`;
+    <div class="note">${t("scNote")}${S.lag?" "+t("scLagNote"):""}</div></section>`;
   if(st.cmp.length){ const py=profYear(), pr=profileRows(), ph=Math.round(28+pr.length*(ents.length*11+14));
     h+=`<section class="block card"><div class="cardhead"><div><h2>${t("cmpProfile")} · ${py}</h2><p class="sub">${esc(profSub(py))}</p></div>${dlMenu("profile")}</div>
       <div class="cleg">${ents.map(e=>`<span class="k"><span class="sw" style="background:${e.color}"></span>${esc(e.name)}</span>`).join("")}</div>
@@ -1099,12 +1118,16 @@ function drawCompare(){
   document.getElementById("cmpBody").innerHTML=h;
   document.getElementById("scX").onchange=e=>{ st.sx=e.target.value; renderAll(false); };
   document.getElementById("scY").onchange=e=>{ st.sy=e.target.value; renderAll(false); };
-  document.getElementById("scSwap").onclick=()=>{ [st.sx,st.sy]=[st.sy,st.sx]; renderAll(false); };
+  document.getElementById("scSwap").onclick=()=>{ [st.sx,st.sy]=[st.sy,st.sx]; [st.yx,st.yy]=[st.yy,st.yx]; renderAll(false); };
+  document.getElementById("scLag").onchange=e=>{ st.lag=e.target.checked; if(st.lag){ st.yx=S.yx; st.yy=S.yy; } renderAll(false); };
+  const yxs=document.getElementById("scYX"), yys=document.getElementById("scYY");
+  if(yxs) yxs.onchange=e=>{ st.yx=+e.target.value; renderAll(false); };
+  if(yys) yys.onchange=e=>{ st.yy=+e.target.value; renderAll(false); };
   document.getElementById("scFit").onchange=e=>{ st.fit=e.target.checked; renderAll(false); };
   const ex=document.getElementById("cmpEx"); if(ex) ex.onclick=()=>{ [3578,3527,9471].forEach(id=>addCmp(pos.get(String(id)))); renderAll(false); };
   const box=document.getElementById("scBox"), stip=document.getElementById("scTip"), sv=box.querySelector("svg");
   sv.addEventListener("mousemove",e=>{ const c=e.target.closest("circle[data-i]"); if(!c){ stip.style.opacity=0; return; } const i=+c.dataset.i;
-    stip.innerHTML=`<b>${esc(dName(i))}</b><br><span class="m">${esc(pName(dProv(i)))} · ${esc(islName(islOf(i)))}</span><br>X: ${fmt(val(i,S.y,S.mx),S.mx.dec)} · Y: ${fmt(val(i,S.y,S.my),S.my.dec)}`;
+    stip.innerHTML=`<b>${esc(dName(i))}</b><br><span class="m">${esc(pName(dProv(i)))} · ${esc(islName(islOf(i)))}</span><br>X${S.lag?` (${S.yx})`:""}: ${fmt(val(i,S.yx,S.mx),S.mx.dec)} · Y${S.lag?` (${S.yy})`:""}: ${fmt(val(i,S.yy,S.my),S.my.dec)}`;
     const r=box.getBoundingClientRect(); let x=e.clientX-r.left+14, y=e.clientY-r.top+14; stip.style.opacity=1;
     if(x+stip.offsetWidth>r.width-6) x=e.clientX-r.left-stip.offsetWidth-14; if(y+stip.offsetHeight>r.height-6) y=e.clientY-r.top-stip.offsetHeight-14;
     stip.style.left=x+"px"; stip.style.top=y+"px"; });
@@ -1152,6 +1175,7 @@ function select(i,zoomIn){ st.sel=i; const f=featByI.get(i); if(zoomIn&&f) zoomT
   if(zoomIn&&window.innerWidth<980) document.getElementById("mapbox").scrollIntoView({behavior:"smooth",block:"center"}); }
 function writeHash(){ try{ const p=new URLSearchParams({g:st.goal,k:st.key,y:st.year,lang:st.lang}); if(st.mode==="score") p.set("m","score"); if(st.sel!=null) p.set("d",IDS[st.sel]);
   if(st.tab==="compare"){ p.set("tab","compare"); if(st.cmp.length) p.set("c",st.cmp.map(i=>IDS[i]).join(",")); p.set("cy",st.cy); p.set("sx",st.sx); p.set("sy",st.sy);
+    if(st.lag){ p.set("lag","1"); p.set("yx",st.yx); p.set("yy",st.yy); }
     if(!st.fit) p.set("fit","0"); if(!st.bNat) p.set("bn","0"); if(st.bProv) p.set("bp","1"); }
   history.replaceState(null,"","#"+p.toString()); }catch(e){} }
 
