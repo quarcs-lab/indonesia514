@@ -7,7 +7,8 @@ Run from the repository root:
         --gdp-file RAW_GDP_FILE --population-file RAW_POPULATION_FILE --ipm-file RAW_IPM_FILE \
         --gini-file RAW_GINI_FILE --household-file RAW_HOUSEHOLD_FILE \
         --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE --health-file RAW_HEALTH_FILE \
-        --podes-file RAW_PODES_FILE --forest-dir RAW_FOREST_DIR
+        --podes-file RAW_PODES_FILE --forest-dir RAW_FOREST_DIR \
+        --finance-file RAW_FINANCE_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -70,20 +71,26 @@ in Wahyuni, Ikhsan, Damayanti & Khoirunurrofik (2022), Economies 10(9): 229
 (CC BY 4.0), copied from the article PDF as printed: code (old BPS district code),
 rai_2014, rai_2018, rai_2019, rai_2020. See rural_access() for the flags.
 
-RAW_PODES_FILE (Goals 6, 7, 9, 11 and 13): podes_kabkota.csv, percent of villages
+RAW_PODES_FILE (Goals 6, 7, 9, 11, 12, 13, 14 and 16): podes_kabkota.csv, percent of villages
 (desa/kelurahan) by district from the village potential census: Podes 2024 and its 2025
 update (Pemutakhiran Podes 2025). The values come from the district tables of the 38
 provincial BPS publications "Statistik Potensi Desa Provinsi ..." (PDF, BPS Web API),
 read from the PDFs (OCR for four scanned publications) and checked against the printed
 totals; the processing is described in sdgs/PODES.md. The file has the identifier columns
-of gdp/gdp.csv and one column <code>_<year> per indicator and year (2024, 2025). See
-podes_villages().
+of gdp/gdp.csv and one column <code>_<year> per indicator and year (2024, 2025; some
+tables only 2024). See podes_villages().
 
 RAW_FOREST_DIR (Goal 15): the 14 CSV files exported from Google Earth Engine by
 scripts/satellite/gee_forest_cover.py, kept as exported: hansen_forest_kabkota_island<ID>.csv
 and primary_palm_kabkota_island<ID>.csv for the 7 islandID values. They hold areas in km2
 by district (land, tree cover in 2000, primary forest in 2001 and the yearly loss of each).
 See forest_cover().
+
+RAW_FINANCE_FILE (Goal 17): keuangan_kabkota.csv, realised revenue, own-source revenue
+(PAD) and regional tax of district governments, one row per district and year 2015-2024,
+built from the DJPK (Ministry of Finance) Realisasi APBD files and the BPS publication
+Statistik Keuangan Pemerintah Kabupaten/Kota (2023, and the districts missing from DJPK
+2024). See local_revenue().
 
 Goal 11 comes from a file already in this repository: pm25/pm25_annual.csv.gz (PM2.5).
 
@@ -126,6 +133,8 @@ IMPLAUSIBLE = {
     (9202, 2004, "poverty_p1"): "Sorong 2004: P1 = 117.7 in the BPS table, above P0 = 53.7; P1 cannot exceed P0",
     (1872, 2010, "women_parliament"): "Metro City 2010: 84% women in the DPRD, 28% in 2011 and 24-32% after",
     (7204, 2019, "women_parliament"): "Poso 2019: 80% women in the DPRD, 13.33% in 2018 and 20% in 2020",
+    (6402, 2022, "local_tax_share"): "West Kutai 2022: regional tax of -10.6 million rupiah in the DJPK file "
+                                      "(34.9 billion in 2021, 43.2 billion in 2024)",
 }
 
 # One folder per goal inside sdgs/, named like the raw-data folders.
@@ -570,16 +579,21 @@ def health_single_year(path):
     return pd.concat(frames, ignore_index=True)
 
 
-PODES_COLUMNS = {   # column code in podes_kabkota.csv -> indicator
-    "cookclean": "village_clean_cooking",
-    "signal4g": "village_4g_signal",
-    "pollwater": "village_water_pollution",
-    "pollair": "village_air_pollution",
-    "pollution": "village_pollution",
-    "disaster": "village_natural_disaster",
-    "ews": "village_early_warning",
+PODES_COLUMNS = {   # column code in podes_kabkota.csv -> (indicator, editions)
+    "cookclean": ("village_clean_cooking", (2024, 2025)),
+    "signal4g": ("village_4g_signal", (2024, 2025)),
+    "pollwater": ("village_water_pollution", (2024, 2025)),
+    "pollair": ("village_air_pollution", (2024, 2025)),
+    "pollution": ("village_pollution", (2024, 2025)),
+    "disaster": ("village_natural_disaster", (2024, 2025)),
+    "ews": ("village_early_warning", (2024, 2025)),
+    "wastecollect": ("village_waste_collected", (2024,)),
+    "wastewater": ("village_waste_to_water", (2024,)),
+    "recycle": ("village_waste_recycling", (2024, 2025)),
+    "crime": ("village_crime", (2024,)),
+    "murder": ("village_murder", (2024,)),
+    "massfight": ("village_mass_fight", (2024, 2025)),
 }
-PODES_YEARS = (2024, 2025)
 PODES_SOURCE = {2024: "BPS, Podes 2024 (Statistik Potensi Desa Provinsi, district tables)",
                 2025: "BPS, Pemutakhiran Podes 2025 (Statistik Potensi Desa Provinsi, district tables)"}
 
@@ -594,6 +608,17 @@ def podes_villages(path):
     * village_4g_signal (Goal 9, proxy for SDG 9.c.1): villages with a 5G/4G/LTE signal.
     * village_natural_disaster and village_early_warning (Goal 13): villages hit by at least
       one natural disaster, and villages with a natural disaster early warning system.
+    * village_waste_collected (Goal 11, proxy for SDG 11.6.1), 2024 only: villages where most
+      families have their waste collected (diangkut).
+    * village_waste_recycling (Goal 12, proxy for SDG 12.5.1): villages with waste processing
+      or recycling (pengolahan/daur ulang sampah).
+    * village_waste_to_water (Goal 14, supporting 14.1), 2024 only: villages where most
+      families dump their waste into a river, canal, lake, the sea or a drainage ditch.
+    * village_crime (Goal 16, supporting 16.1), 2024 only: villages with at least one crime in
+      the last year (100 minus the villages without crime); village_murder (proxy for
+      SDG 16.1.1), 2024 only: villages with a murder; village_mass_fight (supporting 16.1):
+      villages with a mass fight (perkelahian massal).
+    Some tables are only in the Podes 2024 publications (editions in PODES_COLUMNS).
     The file already carries districtID; an empty value is a table that is not in the
     publication or a column whose rows do not add up to the printed total (sdgs/PODES.md).
     """
@@ -601,11 +626,54 @@ def podes_villages(path):
     if raw["districtID"].nunique() != N_DISTRICTS or len(raw) != N_DISTRICTS:
         sys.exit(f"{path}: expected {N_DISTRICTS} districts")
     frames = []
-    for code, indicator in PODES_COLUMNS.items():
-        for year in PODES_YEARS:
+    for code, (indicator, editions) in PODES_COLUMNS.items():
+        for year in editions:
             part = long_by_id(raw.set_index("districtID")[[f"{code}_{year}"]].rename(
                 columns={f"{code}_{year}": year}), indicator, PODES_SOURCE[year])
             frames.append(part)
+    return pd.concat(frames, ignore_index=True)
+
+
+# Goal 17: own-source revenue of district governments, see local_revenue().
+FINANCE_COLUMNS = {"pad_share": "pad_share", "tax_share": "local_tax_share"}
+DKI_AREAS = {3101, 3171, 3172, 3173, 3174, 3175}   # DKI Jakarta: no budget of their own
+
+
+def local_revenue(path):
+    """Own-source revenue of district governments (Goal 17, proxies for SDG 17.1), 2015-2024.
+
+    * pad_share: own-source revenue (Pendapatan Asli Daerah, PAD) as a percent of total
+      revenue (BPS: derajat desentralisasi).
+    * local_tax_share: regional tax (pajak daerah) as a percent of total revenue (BPS: rasio
+      pajak daerah).
+    The file has one row per district and year with the realised revenue (Laporan Realisasi
+    APBD) of DJPK, Ministry of Finance (2015-2022 and 2024) or, for 2023 and the districts
+    missing from the DJPK 2024 file, the percent of the BPS publication Statistik Keuangan
+    Pemerintah Kabupaten/Kota (same DJPK data); the column `source` names the file or table.
+    The five cities and the regency of DKI Jakarta have no budget of their own (the province
+    budgets for them): FLAG_NOT_APPLICABLE.
+    """
+    raw = pd.read_csv(path)
+    if raw.duplicated(["districtID", "year"]).any():
+        sys.exit(f"{path}: duplicate (districtID, year) rows")
+    years = sorted(raw["year"].unique())
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
+    expected = set(ids) - DKI_AREAS
+    for year, part in raw.groupby("year"):
+        if set(part["districtID"]) != expected:
+            sys.exit(f"{path}: {year} does not have the {len(expected)} districts outside DKI Jakarta")
+    source = raw.set_index(["districtID", "year"])["source"]
+    year_source = raw.groupby("year")["source"].agg(lambda s: s.value_counts().index[0])
+    frames = []
+    for column, indicator in FINANCE_COLUMNS.items():
+        wide = raw.pivot(index="districtID", columns="year", values=column).reindex(ids)
+        df = long_by_id(wide, indicator, "")
+        pairs = list(zip(df["districtID"], df["year"]))
+        df["source"] = [source.get(pair, year_source[pair[1]]) for pair in pairs]
+        df.loc[df["districtID"].isin(DKI_AREAS), "flag"] = FLAG_NOT_APPLICABLE
+        frames.append(df)
+    if len(years) != years[-1] - years[0] + 1:
+        sys.exit(f"{path}: years are not consecutive: {years}")
     return pd.concat(frames, ignore_index=True)
 
 
@@ -831,6 +899,9 @@ def main():
     parser.add_argument("--forest-dir", required=True,
                         help="folder with the 14 Google Earth Engine exports of Goal 15 "
                              "(hansen_forest_kabkota_island*.csv, primary_palm_kabkota_island*.csv)")
+    parser.add_argument("--finance-file", required=True,
+                        help="revenue, PAD and regional tax of district governments, DJPK and BPS "
+                             "(keuangan_kabkota.csv)")
     args = parser.parse_args()
 
     ids = pd.read_csv("gdp/gdp.csv", usecols=ID_COLUMNS)[ID_COLUMNS]
@@ -846,13 +917,13 @@ def main():
         sys.exit(f"Names that match no districtID: {unmatched} (add them to NAME_ALIASES)")
     named["districtID"] = named["districtID"].astype(int)
     named["flag"] = ""
-    # Tables that already carry a district code (Goals 3 to 9, 11, 13 and 15), or matched
+    # Tables that already carry a district code (Goals 3 to 9 and 11 to 17), or matched
     # within their province (Goal 10).
     coded = [ipm_components(args.ipm_file), household_access(args.household_file),
              work_gender_housing(args.work_gender_housing_file), health_single_year(args.health_file),
              gini_ratio(args.gini_file), gdp_pc_growth(args.gdp_file, args.population_file), manufacturing_share(args.pdrb_sector_file),
              rural_access(args.rai_file), pm25(), podes_villages(args.podes_file),
-             forest_cover(args.forest_dir)]
+             forest_cover(args.forest_dir), local_revenue(args.finance_file)]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
     unknown_ids = set(df["districtID"]) - set(ids["districtID"])

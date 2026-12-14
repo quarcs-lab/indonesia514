@@ -1,0 +1,515 @@
+districtID,district,provinceID,province,islandID,island,district_bahasa,province_bahasa,island_bahasa,districtID_old,nameID,pad_2015,pad_2016,pad_2017,pad_2018,pad_2019,pad_2020,pad_2021,pad_2022,pad_2023,pad_2024
+1101,Simeulue,11,Aceh,1,Sumatera,Simeulue,Aceh,Sumatera,1101,simeulue,6.26,5.56,6.22,7.63,8.29,11.47,15.18,8.44,8.65,9.7
+1102,Aceh Singkil,11,Aceh,1,Sumatera,Aceh Singkil,Aceh,Sumatera,1102,acehsingkil,4.63,4.67,4.94,6.02,5.04,5.42,5.78,5.51,5.71,6.12
+1103,South Aceh,11,Aceh,1,Sumatera,Aceh Selatan,Aceh,Sumatera,1103,acehselatan,7.15,8.63,9.11,11.16,9.63,9.88,9.71,11.88,11.95,13.73
+1104,Southeast Aceh,11,Aceh,1,Sumatera,Aceh Tenggara,Aceh,Sumatera,1104,acehtenggara,4.87,4.24,4.28,7.27,8.74,7.43,6.38,2.8,7.89,8.96
+1105,East Aceh,11,Aceh,1,Sumatera,Aceh Timur,Aceh,Sumatera,1105,acehtimur,6.45,5.47,7.78,10.53,9.55,10.85,6.75,6.97,7.76,11.64
+1106,Central Aceh,11,Aceh,1,Sumatera,Aceh Tengah,Aceh,Sumatera,1106,acehtengah,11.56,10.2,10.8,11.95,12.33,13.87,12.42,13.06,12.39,11.94
+1107,West Aceh,11,Aceh,1,Sumatera,Aceh Barat,Aceh,Sumatera,1107,acehbarat,11.89,10.86,11.85,12.03,10.99,11.29,10.04,9.93,11.37,11.58
+1108,Aceh Besar,11,Aceh,1,Sumatera,Aceh Besar,Aceh,Sumatera,1108,acehbesar,9.25,7.83,8.13,9.63,9.27,10.04,9.24,6.85,8.59,9.57
+1109,Pidie,11,Aceh,1,Sumatera,Pidie,Aceh,Sumatera,1109,pidie,12.17,12.1,12.37,12.24,11.47,10.44,10.6,10.13,11.21,12.38
+1110,Bireuen,11,Aceh,1,Sumatera,Bireuen,Aceh,Sumatera,1110,bireuen,10.43,10.13,9.15,10.24,8.06,8.56,8.77,9.44,10.1,10.96
+1111,North Aceh,11,Aceh,1,Sumatera,Aceh Utara,Aceh,Sumatera,1111,acehutara,9.78,16.08,8.41,10.29,10.73,8.78,7.22,7.46,8.4,10.23
+1112,Southwest Aceh,11,Aceh,1,Sumatera,Aceh Barat Daya,Aceh,Sumatera,1112,acehbaratdaya,6.71,7.81,9.37,9.47,9.13,11.9,10.17,10.97,12.65,14.49
+1113,Gayo Lues,11,Aceh,1,Sumatera,Gayo Lues,Aceh,Sumatera,1113,gayolues,4.36,4.34,6.18,5.67,5.38,6.34,7.35,6.98,6.86,8.06
+1114,Aceh Tamiang,11,Aceh,1,Sumatera,Aceh Tamiang,Aceh,Sumatera,1114,acehtamiang,9.01,8.59,9.15,11.97,10.08,10.45,11.16,8.58,10.53,11.25
+1115,Nagan Raya,11,Aceh,1,Sumatera,Nagan Raya,Aceh,Sumatera,1115,naganraya,7.77,9.07,6.5,9.89,7.79,9.53,8.93,8.29,8.74,9.04
+1116,Aceh Jaya,11,Aceh,1,Sumatera,Aceh Jaya,Aceh,Sumatera,1116,acehjaya,4.5,4.67,5.25,7.09,7.76,8.98,8.17,7.56,8.39,9.07
+1117,Bener Meriah,11,Aceh,1,Sumatera,Bener Meriah,Aceh,Sumatera,1117,benermeriah,7.07,6.73,7.96,7.73,8.35,7.19,6.18,6.36,8.39,9.21
+1118,Pidie Jaya,11,Aceh,1,Sumatera,Pidie Jaya,Aceh,Sumatera,1118,pidiejaya,4.98,4.59,3.51,6.73,6.57,8.27,8.71,9.12,11.27,12.04
+1171,Banda Aceh City,11,Aceh,1,Sumatera,Kota Banda Aceh,Aceh,Sumatera,1171,kotabandaaceh,17.24,19.56,21.71,21.68,19.34,18.09,18.55,23.22,22.58,24.07
+1172,Sabang City,11,Aceh,1,Sumatera,Kota Sabang,Aceh,Sumatera,1172,kotasabang,9.01,7.47,8.52,9.27,8.91,9.46,9.34,8.83,9.05,6.43
+1173,Langsa City,11,Aceh,1,Sumatera,Kota Langsa,Aceh,Sumatera,1173,kotalangsa,13.83,12.33,11.84,15.04,12.67,14.66,12.11,16.54,18.95,21.01
+1174,Lhokseumawe City,11,Aceh,1,Sumatera,Kota Lhokseumawe,Aceh,Sumatera,1174,kotalhokseumawe,6.77,6.2,6.99,8.76,7.11,7.88,7.76,7.36,7.51,9.37
+1175,Subulussalam City,11,Aceh,1,Sumatera,Kota Subulussalam,Aceh,Sumatera,1175,kotasubulussalam,5.47,5.15,7.56,6.91,7.18,9.39,8.95,1.69,9.05,7.39
+1201,Nias,12,North Sumatera,1,Sumatera,Nias,Sumatera Utara,Sumatera,1201,nias,10.26,10.12,10.99,9.84,11.16,11.63,11.75,10.32,12.37,13.2
+1202,Mandailing Natal,12,North Sumatera,1,Sumatera,Mandailing Natal,Sumatera Utara,Sumatera,1202,mandailingnatal,5.25,4.94,5.27,5.57,5.86,6.0,8.38,5.92,7.24,7.73
+1203,South Tapanuli,12,North Sumatera,1,Sumatera,Tapanuli Selatan,Sumatera Utara,Sumatera,1203,tapanuliselatan,10.04,6.34,8.4,10.23,11.39,10.13,8.86,8.31,10.16,9.57
+1204,Central Tapanuli,12,North Sumatera,1,Sumatera,Tapanuli Tengah,Sumatera Utara,Sumatera,1204,tapanulitengah,6.64,6.71,6.65,6.3,7.33,7.38,7.27,6.42,6.65,8.63
+1205,North Tapanuli,12,North Sumatera,1,Sumatera,Tapanuli Utara,Sumatera Utara,Sumatera,1205,tapanuliutara,7.41,7.91,13.3,8.19,8.55,10.33,11.48,11.11,9.63,10.23
+1206,Toba Samosir,12,North Sumatera,1,Sumatera,Toba Samosir,Sumatera Utara,Sumatera,1206,tobasamosir,3.6,5.55,4.8,5.26,6.33,5.7,6.98,7.18,7.85,7.91
+1207,Labuhan Batu,12,North Sumatera,1,Sumatera,Labuhan Batu,Sumatera Utara,Sumatera,1207,labuhanbatu,9.97,9.86,10.71,13.33,13.3,13.71,17.75,14.74,14.43,16.66
+1208,Asahan,12,North Sumatera,1,Sumatera,Asahan,Sumatera Utara,Sumatera,1208,asahan,6.98,3.37,8.31,8.85,8.68,9.79,8.2,9.4,9.47,10.43
+1209,Simalungun,12,North Sumatera,1,Sumatera,Simalungun,Sumatera Utara,Sumatera,1209,simalungun,5.79,5.98,10.97,7.48,8.15,7.32,7.96,6.88,7.14,9.55
+1210,Dairi,12,North Sumatera,1,Sumatera,Dairi,Sumatera Utara,Sumatera,1210,dairi,6.61,6.4,11.33,6.84,6.37,8.51,6.33,7.31,7.14,9.41
+1211,Karo,12,North Sumatera,1,Sumatera,Karo,Sumatera Utara,Sumatera,1211,karo,5.96,6.86,11.42,10.65,8.26,7.91,8.0,7.46,7.25,8.43
+1212,Deli Serdang,12,North Sumatera,1,Sumatera,Deli Serdang,Sumatera Utara,Sumatera,1212,deliserdang,18.52,18.41,25.49,21.69,23.1,24.28,26.17,27.92,27.2,27.01
+1213,Langkat,12,North Sumatera,1,Sumatera,Langkat,Sumatera Utara,Sumatera,1213,langkat,6.07,5.99,6.05,6.14,7.09,7.95,6.99,6.35,10.53,9.4
+1214,South Nias,12,North Sumatera,1,Sumatera,Nias Selatan,Sumatera Utara,Sumatera,1214,niasselatan,1.85,1.61,1.64,1.68,1.96,1.14,2.34,2.16,1.65,2.87
+1215,Humbang Hasundutan,12,North Sumatera,1,Sumatera,Humbang Hasundutan,Sumatera Utara,Sumatera,1215,humbanghasundutan,4.55,4.72,9.0,10.1,7.32,7.23,3.11,6.93,6.77,7.95
+1216,Pakpak Bharat,12,North Sumatera,1,Sumatera,Pakpak Bharat,Sumatera Utara,Sumatera,1216,pakpakbharat,3.36,3.65,5.72,3.75,5.74,4.44,4.62,3.41,3.63,5.32
+1217,Samosir,12,North Sumatera,1,Sumatera,Samosir,Sumatera Utara,Sumatera,1217,samosir,5.05,5.04,8.77,5.91,6.84,7.56,7.26,7.8,8.02,10.59
+1218,Serdang Bedagai,12,North Sumatera,1,Sumatera,Serdang Bedagai,Sumatera Utara,Sumatera,1218,serdangbedagai,6.31,7.54,7.48,12.44,9.09,8.02,8.54,7.61,8.8,10.52
+1219,Batu Bara,12,North Sumatera,1,Sumatera,Batu Bara,Sumatera Utara,Sumatera,1219,batubara,5.61,5.44,6.29,6.11,10.83,14.07,14.94,10.24,10.65,15.43
+1220,North Padang Lawas,12,North Sumatera,1,Sumatera,Padang Lawas Utara,Sumatera Utara,Sumatera,1220,padanglawasutara,3.61,2.9,6.69,6.99,3.58,4.63,3.77,3.91,3.95,4.84
+1221,Padang Lawas,12,North Sumatera,1,Sumatera,Padang Lawas,Sumatera Utara,Sumatera,1221,padanglawas,4.84,3.94,4.54,4.61,4.59,4.25,4.39,4.53,4.03,4.73
+1222,South Labuhanbatu,12,North Sumatera,1,Sumatera,Labuhan Batu Selatan,Sumatera Utara,Sumatera,1222,labuhanbatuselatan,4.42,4.81,9.78,5.88,7.79,6.48,6.73,5.78,6.22,7.61
+1223,North Labuhanbatu,12,North Sumatera,1,Sumatera,Labuhan Batu Utara,Sumatera Utara,Sumatera,1223,labuhanbatuutara,4.04,4.32,5.02,5.52,6.48,5.73,5.67,5.16,5.31,6.74
+1224,North Nias,12,North Sumatera,1,Sumatera,Nias Utara,Sumatera Utara,Sumatera,1224,niasutara,2.82,3.51,2.91,6.71,6.55,7.6,2.71,1.63,1.77,2.74
+1225,West Nias,12,North Sumatera,1,Sumatera,Nias Barat,Sumatera Utara,Sumatera,1225,niasbarat,3.11,2.92,5.62,5.61,2.47,3.02,2.86,1.75,2.05,2.2
+1271,Sibolga City,12,North Sumatera,1,Sumatera,Kota Sibolga,Sumatera Utara,Sumatera,1271,kotasibolga,9.92,10.99,16.83,13.05,11.35,12.88,12.93,13.26,14.16,14.37
+1272,Tanjung Balai City,12,North Sumatera,1,Sumatera,Kota Tanjung Balai,Sumatera Utara,Sumatera,1272,kotatanjungbalai,9.96,9.81,10.76,11.71,9.84,10.41,9.67,8.75,11.48,13.29
+1273,Pematang Siantar City,12,North Sumatera,1,Sumatera,Kota Pematang Siantar,Sumatera Utara,Sumatera,1273,kotapematangsiantar,10.72,9.38,12.12,14.0,12.44,15.73,15.35,16.41,14.73,17.53
+1274,Tebing Tinggi City,12,North Sumatera,1,Sumatera,Kota Tebing Tinggi,Sumatera Utara,Sumatera,1274,kotatebingtinggi,12.35,13.29,15.91,15.89,14.75,13.79,11.98,13.38,13.97,15.23
+1275,Medan City,12,North Sumatera,1,Sumatera,Kota Medan,Sumatera Utara,Sumatera,1275,kotamedan,34.98,35.64,39.46,38.47,33.15,36.62,37.96,40.93,42.1,45.5
+1276,Binjai City,12,North Sumatera,1,Sumatera,Kota Binjai,Sumatera Utara,Sumatera,1276,kotabinjai,9.28,10.09,15.83,15.08,11.96,12.73,10.59,12.05,12.31,13.5
+1277,Padangsidempuan City,12,North Sumatera,1,Sumatera,Kota Padangsidimpuan,Sumatera Utara,Sumatera,1277,kotapadangsidimpuan,8.77,9.6,12.28,9.28,9.87,8.37,7.68,8.08,8.32,10.35
+1278,Gunungsitoli City,12,North Sumatera,1,Sumatera,Kota Gunungsitoli,Sumatera Utara,Sumatera,1278,kotagunungsitoli,3.91,4.13,4.31,4.19,4.41,3.63,3.02,3.55,3.6,4.86
+1301,Mentawai Islands,13,West Sumatera,1,Sumatera,Kepulauan Mentawai,Sumatera Barat,Sumatera,1301,kepulauanmentawai,5.16,4.61,7.39,4.97,3.97,4.19,3.81,5.9,5.19,6.59
+1302,South Pesisir,13,West Sumatera,1,Sumatera,Pesisir Selatan,Sumatera Barat,Sumatera,1302,pesisirselatan,7.84,7.47,11.69,8.1,7.93,8.15,8.62,8.9,9.28,9.64
+1303,Solok,13,West Sumatera,1,Sumatera,Solok,Sumatera Barat,Sumatera,1303,solok,5.05,5.21,9.9,5.87,5.95,6.2,6.24,5.71,7.54,7.4
+1304,Sijunjung,13,West Sumatera,1,Sumatera,Sijunjung,Sumatera Barat,Sumatera,1304,sijunjung,7.85,8.68,11.06,8.4,8.41,9.82,9.46,10.01,11.35,10.84
+1305,Tanah Datar,13,West Sumatera,1,Sumatera,Tanah Datar,Sumatera Barat,Sumatera,1305,tanahdatar,9.73,10.01,14.11,9.42,9.69,10.23,9.7,12.31,12.02,12.07
+1306,Padang Pariaman,13,West Sumatera,1,Sumatera,Padang Pariaman,Sumatera Barat,Sumatera,1306,padangpariaman,6.11,5.38,10.18,6.45,6.73,8.11,8.57,9.36,10.73,10.14
+1307,Agam,13,West Sumatera,1,Sumatera,Agam,Sumatera Barat,Sumatera,1307,agam,7.07,7.6,11.73,7.17,8.18,7.85,9.15,11.27,10.54,10.79
+1308,Lima Puluh Kota,13,West Sumatera,1,Sumatera,Lima Puluh Kota,Sumatera Barat,Sumatera,1308,limapuluhkota,5.53,5.77,9.39,5.84,6.37,6.4,6.33,6.77,8.08,7.92
+1309,Pasaman,13,West Sumatera,1,Sumatera,Pasaman,Sumatera Barat,Sumatera,1309,pasaman,8.96,9.15,14.29,10.12,9.51,9.05,8.76,8.71,10.05,10.72
+1310,South Solok,13,West Sumatera,1,Sumatera,Solok Selatan,Sumatera Barat,Sumatera,1310,solokselatan,5.57,6.59,9.49,7.62,7.43,8.92,9.29,10.41,10.58,9.93
+1311,Dharmasraya,13,West Sumatera,1,Sumatera,Dharmasraya,Sumatera Barat,Sumatera,1311,dharmasraya,7.14,6.45,10.43,12.38,7.74,8.37,8.46,11.07,11.42,12.37
+1312,West Pasaman,13,West Sumatera,1,Sumatera,Pasaman Barat,Sumatera Barat,Sumatera,1312,pasamanbarat,7.16,8.53,14.83,14.01,8.62,9.9,11.77,10.04,11.5,9.92
+1371,Padang City,13,West Sumatera,1,Sumatera,Kota Padang,Sumatera Barat,Sumatera,1371,kotapadang,19.02,19.9,26.22,22.59,23.24,23.06,24.25,27.24,28.51,26.17
+1372,Solok City,13,West Sumatera,1,Sumatera,Kota Solok,Sumatera Barat,Sumatera,1372,kotasolok,6.98,7.34,7.01,7.2,6.77,7.43,7.75,7.18,7.61,8.39
+1373,Sawahlunto City,13,West Sumatera,1,Sumatera,Kota Sawah Lunto,Sumatera Barat,Sumatera,1373,kotasawahlunto,9.72,9.07,10.68,8.05,8.96,10.32,8.61,10.78,9.9,10.24
+1374,Padang Panjang City,13,West Sumatera,1,Sumatera,Kota Padang Panjang,Sumatera Barat,Sumatera,1374,kotapadangpanjang,13.27,12.79,15.03,14.4,13.37,14.5,16.32,15.92,18.58,16.18
+1375,Bukittinggi City,13,West Sumatera,1,Sumatera,Kota Bukittinggi,Sumatera Barat,Sumatera,1375,kotabukittinggi,11.13,11.02,15.67,14.65,15.24,12.2,13.33,18.73,17.41,17.55
+1376,Payakumbuh City,13,West Sumatera,1,Sumatera,Kota Payakumbuh,Sumatera Barat,Sumatera,1376,kotapayakumbuh,14.3,12.19,15.78,13.31,13.06,16.16,13.33,18.01,16.62,18.41
+1377,Pariaman City,13,West Sumatera,1,Sumatera,Kota Pariaman,Sumatera Barat,Sumatera,1377,kotapariaman,5.21,4.78,4.83,5.14,5.44,5.21,6.2,5.89,6.17,7.13
+1401,Kuantan Singingi,14,Riau,1,Sumatera,Kuantan Singingi,Riau,Sumatera,1401,kuantansingingi,5.66,5.07,7.99,6.76,5.17,5.1,7.07,5.85,13.27,8.45
+1402,Indragiri Hulu,14,Riau,1,Sumatera,Indragiri Hulu,Riau,Sumatera,1402,indragirihulu,6.59,7.07,10.87,7.51,7.14,7.83,8.14,8.08,6.95,6.92
+1403,Indragiri Hilir,14,Riau,1,Sumatera,Indragiri Hilir,Riau,Sumatera,1403,indragirihilir,7.8,7.21,11.88,8.37,7.65,9.12,11.47,8.85,9.21,10.05
+1404,Pelalawan,14,Riau,1,Sumatera,Pelalawan,Riau,Sumatera,1404,pelalawan,8.32,7.62,12.41,9.31,9.15,9.86,9.98,12.09,10.65,10.98
+1405,Siak,14,Riau,1,Sumatera,Siak,Riau,Sumatera,1405,siak,19.43,10.03,16.04,14.94,11.88,13.76,13.88,10.69,27.92,22.77
+1406,Kampar,14,Riau,1,Sumatera,Kampar,Riau,Sumatera,1406,kampar,10.11,7.56,14.25,9.88,9.59,10.41,10.79,10.73,10.92,14.69
+1407,Rokan Hulu,14,Riau,1,Sumatera,Rokan Hulu,Riau,Sumatera,1407,rokanhulu,5.93,6.63,13.17,5.43,9.24,6.64,9.68,6.87,8.05,9.03
+1408,Bengkalis,14,Riau,1,Sumatera,Bengkalis,Riau,Sumatera,1408,bengkalis,9.64,6.91,8.41,9.5,5.99,8.64,6.58,10.5,15.28,11.65
+1409,Rokan Hilir,14,Riau,1,Sumatera,Rokan Hilir,Riau,Sumatera,1409,rokanhilir,6.79,5.93,11.16,6.18,5.54,5.72,7.1,6.75,6.88,17.85
+1410,Meranti Islands,14,Riau,1,Sumatera,Kepulauan Meranti,Riau,Sumatera,1410,kepulauanmeranti,6.15,5.1,8.45,6.39,6.71,6.2,9.3,7.63,12.26,8.59
+1471,Pekanbaru City,14,Riau,1,Sumatera,Kota Pekanbaru,Riau,Sumatera,1471,kotapekanbaru,23.82,23.07,32.12,26.52,29.97,26.42,29.29,32.23,32.34,33.23
+1473,Dumai City,14,Riau,1,Sumatera,Kota Dumai,Riau,Sumatera,1473,kotadumai,16.85,18.15,22.4,22.82,21.99,25.87,28.49,33.86,29.66,33.85
+1501,Kerinci,15,Jambi,1,Sumatera,Kerinci,Jambi,Sumatera,1501,kerinci,7.24,7.64,7.14,6.69,6.61,6.79,5.64,3.18,4.57,3.95
+1502,Merangin,15,Jambi,1,Sumatera,Merangin,Jambi,Sumatera,1502,merangin,6.64,4.4,6.48,6.69,7.04,7.32,7.84,7.94,6.8,7.35
+1503,Sarolangun,15,Jambi,1,Sumatera,Sarolangun,Jambi,Sumatera,1503,sarolangun,8.63,8.41,7.21,9.69,7.15,6.07,5.56,5.22,4.71,4.92
+1504,Batang Hari,15,Jambi,1,Sumatera,Batang Hari,Jambi,Sumatera,1504,batanghari,7.53,6.84,7.5,8.24,6.93,8.71,11.04,8.46,9.71,8.52
+1505,Muaro Jambi,15,Jambi,1,Sumatera,Muaro Jambi,Jambi,Sumatera,1505,muarojambi,5.94,5.11,6.42,6.85,6.7,7.01,7.98,8.02,7.8,8.86
+1506,East Tanjung Jabung,15,Jambi,1,Sumatera,Tanjung Jabung Timur,Jambi,Sumatera,1506,tanjungjabungtimur,4.18,4.03,7.1,4.54,4.51,4.72,7.02,4.67,5.26,5.79
+1507,West Tanjung Jabung,15,Jambi,1,Sumatera,Tanjung Jabung Barat,Jambi,Sumatera,1507,tanjungjabungbarat,7.31,6.93,7.67,7.36,7.32,8.13,7.69,7.84,8.63,6.87
+1508,Tebo,15,Jambi,1,Sumatera,Tebo,Jambi,Sumatera,1508,tebo,7.03,6.15,6.74,6.92,7.19,7.23,7.96,6.73,6.79,7.77
+1509,Bungo,15,Jambi,1,Sumatera,Bungo,Jambi,Sumatera,1509,bungo,9.95,9.9,14.3,10.61,10.4,9.9,15.22,10.27,12.17,14.06
+1571,Jambi City,15,Jambi,1,Sumatera,Kota Jambi,Jambi,Sumatera,1571,kotajambi,19.03,18.3,26.48,20.86,23.15,21.93,23.28,26.18,26.97,25.79
+1572,Sungai Penuh City,15,Jambi,1,Sumatera,Kota Sungai Penuh,Jambi,Sumatera,1572,kotasungaipenuh,5.79,5.18,4.58,4.7,4.24,3.88,7.6,8.53,9.14,8.43
+1601,Ogan Komering Ulu,16,South Sumatera,1,Sumatera,Ogan Komering Ulu,Sumatera Selatan,Sumatera,1601,ogankomeringulu,9.54,7.34,12.32,11.09,9.02,8.37,7.17,7.48,8.05,9.52
+1602,Ogan Komering Ilir,16,South Sumatera,1,Sumatera,Ogan Komering Ilir,Sumatera Selatan,Sumatera,1602,ogankomeringilir,6.67,5.51,10.52,10.61,7.91,7.52,7.03,7.4,7.21,10.03
+1603,Muara Enim,16,South Sumatera,1,Sumatera,Muara Enim,Sumatera Selatan,Sumatera,1603,muaraenim,9.0,7.37,9.45,9.2,9.87,10.1,8.78,7.69,11.54,9.77
+1604,Lahat,16,South Sumatera,1,Sumatera,Lahat,Sumatera Selatan,Sumatera,1604,lahat,11.44,10.72,6.44,5.87,6.2,6.56,7.07,6.5,6.61,6.69
+1605,Musi Rawas,16,South Sumatera,1,Sumatera,Musi Rawas,Sumatera Selatan,Sumatera,1605,musirawas,7.45,5.98,9.78,6.04,6.7,9.38,8.75,7.56,6.87,6.09
+1606,Musi Banyuasin,16,South Sumatera,1,Sumatera,Musi Banyuasin,Sumatera Selatan,Sumatera,1606,musibanyuasin,8.94,6.4,7.92,6.96,7.27,10.0,10.75,10.94,9.7,10.48
+1607,Banyuasin,16,South Sumatera,1,Sumatera,Banyu Asin,Sumatera Selatan,Sumatera,1607,banyuasin,5.59,5.34,6.28,6.76,8.19,9.12,9.99,9.65,10.86,10.32
+1608,South Ogan Komering Ulu,16,South Sumatera,1,Sumatera,Ogan Komering Ulu Selatan,Sumatera Selatan,Sumatera,1608,ogankomeringuluselatan,4.09,3.14,7.32,3.39,4.14,3.45,4.75,3.69,4.31,4.67
+1609,East Ogan Komering Ulu,16,South Sumatera,1,Sumatera,Ogan Komering Ulu Timur,Sumatera Selatan,Sumatera,1609,ogankomeringulutimur,4.95,4.56,4.86,5.24,5.28,4.77,6.51,4.77,6.26,7.41
+1610,Ogan Ilir,16,South Sumatera,1,Sumatera,Ogan Ilir,Sumatera Selatan,Sumatera,1610,oganilir,3.99,8.83,7.02,3.91,5.28,5.82,7.04,7.24,8.08,7.51
+1611,Empat Lawang,16,South Sumatera,1,Sumatera,Empat Lawang,Sumatera Selatan,Sumatera,1611,empatlawang,3.72,2.79,7.61,3.29,3.94,3.16,2.67,3.48,4.42,5.32
+1612,Penukal Abab Lematang Ilir,16,South Sumatera,1,Sumatera,Penukal Abab Lematang Ilir,Sumatera Selatan,Sumatera,1612,penukalabablematangilir,1.08,3.27,5.74,6.07,5.56,5.02,4.15,3.72,4.72,4.32
+1613,North Musi Rawas,16,South Sumatera,1,Sumatera,Musi Rawas Utara,Sumatera Selatan,Sumatera,1613,musirawasutara,4.73,3.95,7.33,3.27,3.69,5.44,5.26,4.33,4.94,6.99
+1671,Palembang City,16,South Sumatera,1,Sumatera,Kota Palembang,Sumatera Selatan,Sumatera,1671,kotapalembang,25.66,25.02,31.94,27.35,27.11,27.95,31.4,34.63,34.39,34.47
+1672,Prabumulih City,16,South Sumatera,1,Sumatera,Kota Prabumulih,Sumatera Selatan,Sumatera,1672,kotaprabumulih,8.85,9.17,13.31,9.49,8.27,8.75,8.01,9.52,10.24,10.91
+1673,Pagar Alam City,16,South Sumatera,1,Sumatera,Kota Pagar Alam,Sumatera Selatan,Sumatera,1673,kotapagaralam,7.14,6.28,8.07,9.57,7.14,10.29,7.55,7.2,8.64,10.84
+1674,Lubuklinggau City,16,South Sumatera,1,Sumatera,Kota Lubuklinggau,Sumatera Selatan,Sumatera,1674,kotalubuklinggau,8.12,8.58,12.75,11.43,9.8,8.41,13.42,9.03,12.54,12.01
+1701,South Bengkulu,17,Bengkulu,1,Sumatera,Bengkulu Selatan,Bengkulu,Sumatera,1701,bengkuluselatan,6.34,5.71,6.2,7.35,7.95,8.57,7.43,5.56,5.27,6.08
+1702,Rejang Lebong,17,Bengkulu,1,Sumatera,Rejang Lebong,Bengkulu,Sumatera,1702,rejanglebong,6.76,7.21,10.81,8.03,6.98,6.93,6.91,7.39,6.26,7.07
+1703,North Bengkulu,17,Bengkulu,1,Sumatera,Bengkulu Utara,Bengkulu,Sumatera,1703,bengkuluutara,5.18,6.03,6.19,10.25,5.85,6.56,8.01,6.36,5.99,6.21
+1704,Kaur,17,Bengkulu,1,Sumatera,Kaur,Bengkulu,Sumatera,1704,kaur,3.27,3.82,4.98,4.94,6.69,6.84,5.12,4.08,3.82,4.32
+1705,Seluma,17,Bengkulu,1,Sumatera,Seluma,Bengkulu,Sumatera,1705,seluma,3.61,3.34,6.02,6.5,6.61,7.3,3.91,3.49,2.88,3.75
+1706,Mukomuko,17,Bengkulu,1,Sumatera,Mukomuko,Bengkulu,Sumatera,1706,mukomuko,5.64,7.28,9.05,10.1,8.65,9.65,6.28,6.28,6.7,6.04
+1707,Lebong,17,Bengkulu,1,Sumatera,Lebong,Bengkulu,Sumatera,1707,lebong,2.88,2.38,3.09,5.31,3.76,2.93,2.48,2.5,3.42,5.69
+1708,Kepahiang,17,Bengkulu,1,Sumatera,Kepahiang,Bengkulu,Sumatera,1708,kepahiang,4.5,4.6,4.35,5.04,4.96,5.16,4.48,4.56,5.77,6.7
+1709,Central Bengkulu,17,Bengkulu,1,Sumatera,Bengkulu Tengah,Bengkulu,Sumatera,1709,bengkulutengah,2.82,3.48,3.24,3.17,2.88,3.02,3.05,2.89,3.44,4.7
+1771,Bengkulu City,17,Bengkulu,1,Sumatera,Kota Bengkulu,Bengkulu,Sumatera,1771,kotabengkulu,10.22,9.77,15.15,16.67,15.62,14.37,15.31,16.18,16.66,18.1
+1801,West Lampung,18,Lampung,1,Sumatera,Lampung Barat,Lampung,Sumatera,1801,lampungbarat,5.19,4.81,4.38,4.49,5.82,6.06,7.1,6.86,6.97,6.46
+1802,Tanggamus,18,Lampung,1,Sumatera,Tanggamus,Lampung,Sumatera,1802,tanggamus,1.78,1.63,3.85,4.02,4.44,4.7,5.8,2.98,3.43,5.01
+1803,South Lampung,18,Lampung,1,Sumatera,Lampung Selatan,Lampung,Sumatera,1803,lampungselatan,10.44,10.08,9.93,10.37,12.08,13.04,14.24,14.51,15.5,14.79
+1804,East Lampung,18,Lampung,1,Sumatera,Lampung Timur,Lampung,Sumatera,1804,lampungtimur,5.05,4.95,5.55,6.1,6.92,7.62,7.55,9.41,9.2,8.88
+1805,Central Lampung,18,Lampung,1,Sumatera,Lampung Tengah,Lampung,Sumatera,1805,lampungtengah,5.75,6.08,6.26,6.68,7.48,7.4,9.45,8.3,9.02,8.86
+1806,North Lampung,18,Lampung,1,Sumatera,Lampung Utara,Lampung,Sumatera,1806,lampungutara,6.66,6.3,6.1,5.95,5.78,6.54,6.51,4.23,6.19,7.06
+1807,Way Kanan,18,Lampung,1,Sumatera,Way Kanan,Lampung,Sumatera,1807,waykanan,4.56,3.81,3.7,4.1,4.46,5.01,5.4,5.87,5.95,5.94
+1808,Tulang Bawang,18,Lampung,1,Sumatera,Tulangbawang,Lampung,Sumatera,1808,tulangbawang,3.46,2.31,3.53,5.46,6.93,7.82,9.03,10.67,9.83,9.64
+1809,Pesawaran,18,Lampung,1,Sumatera,Pesawaran,Lampung,Sumatera,1809,pesawaran,3.89,3.54,3.78,4.53,5.13,5.66,6.61,6.71,7.26,6.9
+1810,Pringsewu,18,Lampung,1,Sumatera,Pringsewu,Lampung,Sumatera,1810,pringsewu,5.95,6.07,9.85,6.24,7.16,8.19,9.05,10.88,11.66,11.48
+1811,Mesuji,18,Lampung,1,Sumatera,Mesuji,Lampung,Sumatera,1811,mesuji,3.03,3.81,2.95,3.93,5.1,6.18,6.72,8.04,9.33,8.87
+1812,West Tulang Bawang,18,Lampung,1,Sumatera,Tulang Bawang Barat,Lampung,Sumatera,1812,tulangbawangbarat,2.04,2.41,2.68,2.92,3.42,4.75,5.29,5.95,5.97,5.94
+1813,Pesisir Barat,18,Lampung,1,Sumatera,Pesisir Barat,Lampung,Sumatera,1813,pesisirbarat,2.03,2.8,5.28,3.03,3.53,3.45,3.58,2.18,2.84,4.73
+1871,Bandar Lampung City,18,Lampung,1,Sumatera,Kota Bandar Lampung,Lampung,Sumatera,1871,kotabandarlampung,21.56,23.5,29.44,25.45,27.34,25.05,26.52,29.71,30.21,29.0
+1872,Metro City,18,Lampung,1,Sumatera,Kota Metro,Lampung,Sumatera,1872,kotametro,17.21,13.18,15.54,15.54,19.01,24.15,29.17,26.72,29.53,31.93
+1901,Bangka,19,Bangka Belitung Islands,1,Sumatera,Bangka,Kepulauan Bangka Belitung,Sumatera,1901,bangka,10.8,11.98,17.4,15.81,11.49,13.7,13.03,14.07,14.34,15.28
+1902,Belitung,19,Bangka Belitung Islands,1,Sumatera,Belitung,Kepulauan Bangka Belitung,Sumatera,1902,belitung,14.85,15.17,20.04,19.93,16.41,16.94,18.29,16.97,16.7,20.03
+1903,West Bangka,19,Bangka Belitung Islands,1,Sumatera,Bangka Barat,Kepulauan Bangka Belitung,Sumatera,1903,bangkabarat,7.38,6.3,9.4,8.05,7.41,7.77,6.78,9.17,7.41,9.71
+1904,Central Bangka,19,Bangka Belitung Islands,1,Sumatera,Bangka Tengah,Kepulauan Bangka Belitung,Sumatera,1904,bangkatengah,8.69,9.21,12.57,8.53,9.5,9.4,9.3,10.41,11.05,11.9
+1905,South Bangka,19,Bangka Belitung Islands,1,Sumatera,Bangka Selatan,Kepulauan Bangka Belitung,Sumatera,1905,bangkaselatan,5.15,5.97,10.88,5.71,6.69,6.75,7.21,5.94,6.66,8.46
+1906,East Belitung,19,Bangka Belitung Islands,1,Sumatera,Belitung Timur,Kepulauan Bangka Belitung,Sumatera,1906,belitungtimur,11.72,11.97,14.85,13.28,12.55,13.16,13.72,12.96,11.76,11.79
+1971,Pangkal Pinang City,19,Bangka Belitung Islands,1,Sumatera,Kota Pangkal Pinang,Kepulauan Bangka Belitung,Sumatera,1971,kotapangkalpinang,16.96,13.93,20.03,18.26,16.93,16.71,17.81,19.99,18.95,20.45
+2101,Karimun,21,Riau Islands,1,Sumatera,Karimun,Kepulauan Riau,Sumatera,2101,karimun,37.23,33.45,34.22,27.08,28.04,24.12,34.56,29.49,30.27,28.29
+2102,Bintan,21,Riau Islands,1,Sumatera,Bintan,Kepulauan Riau,Sumatera,2102,bintan,23.87,19.67,24.25,25.4,28.15,13.74,17.7,16.83,24.85,25.69
+2103,Natuna,21,Riau Islands,1,Sumatera,Natuna,Kepulauan Riau,Sumatera,2103,natuna,4.4,4.38,7.05,4.95,4.18,5.56,4.4,6.14,6.85,6.96
+2104,Lingga,21,Riau Islands,1,Sumatera,Lingga,Kepulauan Riau,Sumatera,2104,lingga,3.55,2.8,2.97,3.56,4.15,5.47,6.71,3.39,5.13,11.39
+2105,Anambas Islands,21,Riau Islands,1,Sumatera,Kepulauan Anambas,Kepulauan Riau,Sumatera,2105,kepulauananambas,2.69,3.68,5.61,4.2,3.26,3.87,3.94,3.3,2.7,4.41
+2171,Batam City,21,Riau Islands,1,Sumatera,Kota Batam,Kepulauan Riau,Sumatera,2171,kotabatam,43.21,39.77,45.15,45.96,45.49,37.84,43.28,45.01,49.27,48.52
+2172,Tanjung Pinang City,21,Riau Islands,1,Sumatera,Kota Tanjung Pinang,Kepulauan Riau,Sumatera,2172,kotatanjungpinang,17.62,13.29,17.7,17.42,15.06,14.46,14.75,17.58,16.7,17.91
+3101,Kepulauan Seribu,31,DKI Jakarta,3,Java,Kepulauan Seribu,DKI Jakarta,Jawa,3101,kepseribu,,,,,,,,,,
+3171,South Jakarta City,31,DKI Jakarta,3,Java,Kota Jakarta Selatan,DKI Jakarta,Jawa,3171,kotajakartaselatan,,,,,,,,,,
+3172,East Jakarta City,31,DKI Jakarta,3,Java,Kota Jakarta Timur,DKI Jakarta,Jawa,3172,kotajakartatimur,,,,,,,,,,
+3173,Central Jakarta City,31,DKI Jakarta,3,Java,Kota Jakarta Pusat,DKI Jakarta,Jawa,3173,kotajakartapusat,,,,,,,,,,
+3174,West Jakarta City,31,DKI Jakarta,3,Java,Kota Jakarta Barat,DKI Jakarta,Jawa,3174,kotajakartabarat,,,,,,,,,,
+3175,North Jakarta City,31,DKI Jakarta,3,Java,Kota Jakarta Utara,DKI Jakarta,Jawa,3175,kotajakartautara,,,,,,,,,,
+3201,Bogor,32,West Java,3,Java,Bogor,Jawa Barat,Jawa,3201,bogor,33.19,38.37,43.61,38.28,38.84,36.56,41.23,40.78,40.74,42.16
+3202,Sukabumi,32,West Java,3,Java,Sukabumi,Jawa Barat,Jawa,3202,sukabumi,15.86,16.12,21.32,15.03,15.25,16.83,16.17,17.35,17.33,16.63
+3203,Cianjur,32,West Java,3,Java,Cianjur,Jawa Barat,Jawa,3203,cianjur,14.6,14.04,14.22,14.18,15.73,15.02,19.55,13.97,15.18,18.15
+3204,Bandung,32,West Java,3,Java,Bandung,Jawa Barat,Jawa,3204,bandung,17.52,18.59,18.44,17.63,17.89,19.07,19.05,20.93,20.38,19.98
+3205,Garut,32,West Java,3,Java,Garut,Jawa Barat,Jawa,3205,garut,11.84,10.28,15.65,9.79,10.15,10.55,11.97,10.5,11.2,10.83
+3206,Tasikmalaya,32,West Java,3,Java,Tasikmalaya,Jawa Barat,Jawa,3206,tasikmalaya,6.78,6.73,12.1,6.98,7.52,8.51,11.57,9.69,9.49,10.06
+3207,Ciamis,32,West Java,3,Java,Ciamis,Jawa Barat,Jawa,3207,ciamis,7.86,8.63,8.64,9.12,8.96,9.7,10.23,11.25,9.84,11.06
+3208,Kuningan,32,West Java,3,Java,Kuningan,Jawa Barat,Jawa,3208,kuningan,9.66,10.43,14.69,11.99,10.97,10.76,12.38,11.67,10.77,10.96
+3209,Cirebon,32,West Java,3,Java,Cirebon,Jawa Barat,Jawa,3209,cirebon,15.14,15.73,21.7,15.88,15.9,16.32,17.21,20.08,18.53,17.3
+3210,Majalengka,32,West Java,3,Java,Majalengka,Jawa Barat,Jawa,3210,majalengka,11.38,12.87,19.13,15.97,14.84,15.15,15.2,15.98,17.51,16.9
+3211,Sumedang,32,West Java,3,Java,Sumedang,Jawa Barat,Jawa,3211,sumedang,13.89,14.45,20.81,15.72,15.1,15.3,16.58,18.57,18.23,18.52
+3212,Indramayu,32,West Java,3,Java,Indramayu,Jawa Barat,Jawa,3212,indramayu,12.04,11.22,17.61,12.58,11.61,15.23,15.76,17.11,17.81,17.85
+3213,Subang,32,West Java,3,Java,Subang,Jawa Barat,Jawa,3213,subang,13.07,14.03,20.3,14.11,15.21,15.41,15.69,15.97,18.09,19.43
+3214,Purwakarta,32,West Java,3,Java,Purwakarta,Jawa Barat,Jawa,3214,purwakarta,18.82,18.11,21.96,17.9,19.37,19.48,21.46,24.91,23.39,24.44
+3215,Karawang,32,West Java,3,Java,Karawang,Jawa Barat,Jawa,3215,karawang,37.68,28.09,33.74,27.92,28.99,29.8,33.36,32.52,32.64,32.12
+3216,Bekasi,32,West Java,3,Java,Bekasi,Jawa Barat,Jawa,3216,bekasi,40.77,41.92,46.31,40.32,43.0,42.89,42.29,43.04,43.47,42.88
+3217,West Bandung,32,West Java,3,Java,Bandung Barat,Jawa Barat,Jawa,3217,bandungbarat,14.6,16.78,22.4,16.23,18.19,18.37,19.28,23.99,22.94,23.46
+3218,Pangandaran,32,West Java,3,Java,Pangandaran,Jawa Barat,Jawa,3218,pangandaran,6.31,7.15,6.61,9.78,7.79,6.7,13.14,17.27,18.2,16.76
+3271,Bogor City,32,West Java,3,Java,Kota Bogor,Jawa Barat,Jawa,3271,kotabogor,32.8,36.42,42.73,39.17,39.69,35.91,40.66,41.18,45.11,46.01
+3272,Sukabumi City,32,West Java,3,Java,Kota Sukabumi,Jawa Barat,Jawa,3272,kotasukabumi,25.95,25.39,29.52,29.61,26.76,28.8,27.68,29.92,32.36,32.82
+3273,Bandung City,32,West Java,3,Java,Kota Bandung,Jawa Barat,Jawa,3273,kotabandung,36.48,37.87,44.96,43.29,39.93,36.57,37.61,42.93,42.5,43.22
+3274,Cirebon City,32,West Java,3,Java,Kota Cirebon,Jawa Barat,Jawa,3274,kotacirebon,22.79,26.44,31.93,30.95,28.14,26.76,29.78,36.57,36.55,35.96
+3275,Bekasi City,32,West Java,3,Java,Kota Bekasi,Jawa Barat,Jawa,3275,kotabekasi,37.92,38.04,41.8,41.38,40.95,40.24,43.98,44.32,44.45,42.42
+3276,Depok City,32,West Java,3,Java,Kota Depok,Jawa Barat,Jawa,3276,kotadepok,33.23,37.09,42.52,36.04,39.95,39.71,45.26,44.81,46.2,44.79
+3277,Cimahi City,32,West Java,3,Java,Kota Cimahi,Jawa Barat,Jawa,3277,kotacimahi,22.65,23.47,25.05,25.45,25.18,25.77,26.65,29.65,30.43,31.93
+3278,Tasikmalaya City,32,West Java,3,Java,Kota Tasikmalaya,Jawa Barat,Jawa,3278,kotatasikmalaya,15.14,15.84,19.46,15.24,15.07,17.85,21.92,17.9,21.44,19.63
+3279,Banjar City,32,West Java,3,Java,Kota Banjar,Jawa Barat,Jawa,3279,kotabanjar,16.3,14.27,15.45,14.52,12.64,15.33,16.97,17.32,17.33,17.74
+3301,Cilacap,33,Central Java,3,Java,Cilacap,Jawa Tengah,Jawa,3301,cilacap,14.97,15.33,21.13,17.17,17.49,18.76,22.17,21.27,22.11,23.02
+3302,Banyumas,33,Central Java,3,Java,Banyumas,Jawa Tengah,Jawa,3302,banyumas,18.92,18.98,19.24,19.85,19.99,20.07,21.85,24.01,24.44,23.82
+3303,Purbalingga,33,Central Java,3,Java,Purbalingga,Jawa Tengah,Jawa,3303,purbalingga,13.76,14.42,18.17,14.51,14.74,16.06,18.39,15.14,16.5,16.76
+3304,Banjarnegara,33,Central Java,3,Java,Banjarnegara,Jawa Tengah,Jawa,3304,banjarnegara,10.66,12.04,13.72,11.38,12.24,11.96,15.04,13.92,15.57,16.46
+3305,Kebumen,33,Central Java,3,Java,Kebumen,Jawa Tengah,Jawa,3305,kebumen,10.54,11.17,16.35,13.34,14.52,14.59,16.67,17.99,15.98,15.43
+3306,Purworejo,33,Central Java,3,Java,Purworejo,Jawa Tengah,Jawa,3306,purworejo,12.7,12.35,14.12,14.0,12.91,14.07,19.14,15.11,16.84,18.63
+3307,Wonosobo,33,Central Java,3,Java,Wonosobo,Jawa Tengah,Jawa,3307,wonosobo,12.75,12.69,12.46,12.25,12.17,13.4,17.27,13.79,12.98,14.6
+3308,Magelang,33,Central Java,3,Java,Magelang,Jawa Tengah,Jawa,3308,magelang,13.44,14.17,17.77,14.12,16.2,13.85,15.2,16.91,18.09,18.73
+3309,Boyolali,33,Central Java,3,Java,Boyolali,Jawa Tengah,Jawa,3309,boyolali,13.45,14.66,17.83,15.39,16.77,18.95,21.19,18.74,20.23,21.94
+3310,Klaten,33,Central Java,3,Java,Klaten,Jawa Tengah,Jawa,3310,klaten,8.75,9.93,14.4,15.36,11.59,12.8,12.27,13.84,12.69,13.43
+3311,Sukoharjo,33,Central Java,3,Java,Sukoharjo,Jawa Tengah,Jawa,3311,sukoharjo,17.6,18.8,22.6,21.09,21.4,23.01,24.93,24.58,24.86,24.7
+3312,Wonogiri,33,Central Java,3,Java,Wonogiri,Jawa Tengah,Jawa,3312,wonogiri,10.76,10.74,14.4,11.71,11.76,12.06,10.48,14.71,11.48,12.51
+3313,Karanganyar,33,Central Java,3,Java,Karanganyar,Jawa Tengah,Jawa,3313,karanganyar,13.93,14.97,20.32,16.23,17.79,18.13,19.7,22.73,19.59,18.01
+3314,Sragen,33,Central Java,3,Java,Sragen,Jawa Tengah,Jawa,3314,sragen,13.23,14.2,18.5,15.36,16.01,17.83,22.99,16.74,17.63,19.24
+3315,Grobogan,33,Central Java,3,Java,Grobogan,Jawa Tengah,Jawa,3315,grobogan,13.52,13.58,18.15,12.94,13.35,13.86,16.1,16.41,16.21,16.84
+3316,Blora,33,Central Java,3,Java,Blora,Jawa Tengah,Jawa,3316,blora,9.49,9.22,13.91,9.58,11.02,14.08,14.67,14.97,14.83,16.72
+3317,Rembang,33,Central Java,3,Java,Rembang,Jawa Tengah,Jawa,3317,rembang,13.71,14.96,17.44,16.61,16.93,17.39,21.14,19.17,18.05,19.34
+3318,Pati,33,Central Java,3,Java,Pati,Jawa Tengah,Jawa,3318,pati,14.21,12.88,16.24,13.77,12.82,13.96,14.26,14.37,15.99,16.4
+3319,Kudus,33,Central Java,3,Java,Kudus,Jawa Tengah,Jawa,3319,kudus,14.54,14.85,18.46,16.9,16.45,19.04,23.44,20.14,22.07,24.02
+3320,Jepara,33,Central Java,3,Java,Jepara,Jawa Tengah,Jawa,3320,jepara,14.0,15.31,15.04,16.37,15.95,18.11,17.16,18.37,19.04,19.52
+3321,Demak,33,Central Java,3,Java,Demak,Jawa Tengah,Jawa,3321,demak,14.23,14.72,15.02,15.97,17.25,18.84,18.81,19.86,21.02,22.0
+3322,Semarang,33,Central Java,3,Java,Semarang,Jawa Tengah,Jawa,3322,semarang,16.63,16.1,19.55,18.11,18.56,20.01,23.82,20.55,22.15,23.29
+3323,Temanggung,33,Central Java,3,Java,Temanggung,Jawa Tengah,Jawa,3323,temanggung,14.46,16.76,17.33,14.56,14.82,16.79,18.42,16.29,17.48,18.5
+3324,Kendal,33,Central Java,3,Java,Kendal,Jawa Tengah,Jawa,3324,kendal,13.92,14.03,19.78,15.71,15.73,16.74,19.09,19.33,22.17,20.54
+3325,Batang,33,Central Java,3,Java,Batang,Jawa Tengah,Jawa,3325,batang,12.87,14.01,14.03,13.96,13.89,14.85,17.72,17.19,18.13,18.42
+3326,Pekalongan,33,Central Java,3,Java,Pekalongan,Jawa Tengah,Jawa,3326,pekalongan,14.82,17.38,14.77,14.81,15.64,16.58,16.68,14.72,15.55,18.16
+3327,Pemalang,33,Central Java,3,Java,Pemalang,Jawa Tengah,Jawa,3327,pemalang,11.72,13.04,18.1,12.37,13.3,13.41,14.03,12.88,12.16,14.62
+3328,Tegal,33,Central Java,3,Java,Tegal,Jawa Tengah,Jawa,3328,tegal,14.5,14.62,15.32,14.75,15.82,16.59,20.65,19.36,19.67,20.14
+3329,Brebes,33,Central Java,3,Java,Brebes,Jawa Tengah,Jawa,3329,brebes,12.49,13.18,18.33,12.15,12.24,13.05,16.4,14.03,15.61,17.39
+3371,Magelang City,33,Central Java,3,Java,Kota Magelang,Jawa Tengah,Jawa,3371,kotamagelang,23.89,26.23,25.68,27.52,28.27,30.73,32.12,38.28,32.06,34.48
+3372,Surakarta City,33,Central Java,3,Java,Kota Surakarta,Jawa Tengah,Jawa,3372,kotasurakarta,23.77,24.99,29.24,28.09,28.06,26.91,28.91,31.92,34.55,36.14
+3373,Salatiga City,33,Central Java,3,Java,Kota Salatiga,Jawa Tengah,Jawa,3373,kotasalatiga,22.25,23.16,24.95,23.48,25.44,24.66,29.66,26.24,28.82,30.24
+3374,Semarang City,33,Central Java,3,Java,Kota Semarang,Jawa Tengah,Jawa,3374,kotasemarang,35.9,36.35,45.2,43.01,45.26,46.01,49.47,51.23,52.97,52.78
+3375,Pekalongan City,33,Central Java,3,Java,Kota Pekalongan,Jawa Tengah,Jawa,3375,kotapekalongan,18.78,20.83,20.96,19.8,21.9,24.12,26.08,26.64,25.61,26.68
+3376,Tegal City,33,Central Java,3,Java,Kota Tegal,Jawa Tengah,Jawa,3376,kotategal,28.67,27.34,29.94,27.86,27.54,26.19,29.89,32.61,32.01,33.73
+3401,Kulon Progo,34,Yogyakarta,3,Java,Kulon Progo,Daerah Istimewa Yogyakarta,Jawa,3401,kulonprogo,13.92,13.27,17.52,13.53,14.22,16.08,18.85,20.14,19.11,20.4
+3402,Bantul,34,Yogyakarta,3,Java,Bantul,Daerah Istimewa Yogyakarta,Jawa,3402,bantul,20.02,20.22,23.68,20.77,22.29,22.79,21.99,23.91,24.31,24.47
+3403,Gunung Kidul,34,Yogyakarta,3,Java,Gunung Kidul,Daerah Istimewa Yogyakarta,Jawa,3403,gunungkidul,12.26,12.47,14.69,12.26,12.06,12.73,12.31,15.77,13.92,14.25
+3404,Sleman,34,Yogyakarta,3,Java,Sleman,Daerah Istimewa Yogyakarta,Jawa,3404,sleman,28.03,30.79,31.57,32.97,34.22,31.02,28.77,35.3,36.65,36.57
+3471,Yogyakarta City,34,Yogyakarta,3,Java,Kota Yogyakarta,Daerah Istimewa Yogyakarta,Jawa,3471,kotayogyakarta,35.6,34.26,39.6,38.43,39.02,33.13,35.03,38.39,40.25,41.08
+3501,Pacitan,35,East Java,3,Java,Pacitan,Jawa Timur,Jawa,3501,pacitan,8.86,9.85,14.02,10.35,11.58,10.37,12.49,9.98,12.48,12.67
+3502,Ponorogo,35,East Java,3,Java,Ponorogo,Jawa Timur,Jawa,3502,ponorogo,11.29,11.85,13.91,12.56,12.46,13.47,16.19,14.12,15.65,15.43
+3503,Trenggalek,35,East Java,3,Java,Trenggalek,Jawa Timur,Jawa,3503,trenggalek,10.05,11.16,14.13,12.82,14.32,14.09,12.55,20.65,14.21,14.23
+3504,Tulungagung,35,East Java,3,Java,Tulungagung,Jawa Timur,Jawa,3504,tulungagung,13.07,13.33,19.36,16.77,17.6,19.65,30.81,21.86,25.31,23.46
+3505,Blitar,35,East Java,3,Java,Blitar,Jawa Timur,Jawa,3505,blitar,10.21,10.0,13.99,10.73,11.9,13.41,16.51,17.29,16.36,16.99
+3506,Kediri,35,East Java,3,Java,Kediri,Jawa Timur,Jawa,3506,kediri,13.56,14.15,19.64,16.63,15.26,17.44,17.58,21.23,20.11,21.01
+3507,Malang,35,East Java,3,Java,Malang,Jawa Timur,Jawa,3507,malang,13.31,14.62,19.87,15.3,15.19,15.31,16.37,18.99,19.17,19.96
+3508,Lumajang,35,East Java,3,Java,Lumajang,Jawa Timur,Jawa,3508,lumajang,12.45,13.14,16.58,13.01,13.56,14.17,15.04,16.44,15.91,17.16
+3509,Jember,35,East Java,3,Java,Jember,Jawa Timur,Jawa,3509,jember,14.82,16.42,20.67,16.65,17.5,16.8,17.82,17.23,19.32,18.75
+3510,Banyuwangi,35,East Java,3,Java,Banyuwangi,Jawa Timur,Jawa,3510,banyuwangi,12.49,13.11,14.24,15.01,15.77,14.77,16.35,15.97,16.82,17.73
+3511,Bondowoso,35,East Java,3,Java,Bondowoso,Jawa Timur,Jawa,3511,bondowoso,8.83,9.1,11.9,9.7,10.13,11.47,10.86,9.93,10.6,14.62
+3512,Situbondo,35,East Java,3,Java,Situbondo,Jawa Timur,Jawa,3512,situbondo,9.77,11.0,14.1,10.67,11.25,12.39,13.05,14.7,14.66,14.78
+3513,Probolinggo,35,East Java,3,Java,Probolinggo,Jawa Timur,Jawa,3513,probolinggo,11.26,11.24,14.32,10.72,10.2,10.93,12.52,11.15,13.06,14.22
+3514,Pasuruan,35,East Java,3,Java,Pasuruan,Jawa Timur,Jawa,3514,pasuruan,18.99,17.04,24.8,19.27,19.32,21.76,20.84,21.96,22.56,25.69
+3515,Sidoarjo,35,East Java,3,Java,Sidoarjo,Jawa Timur,Jawa,3515,sidoarjo,35.62,36.4,41.32,38.9,38.02,40.77,41.14,40.0,40.85,44.13
+3516,Mojokerto,35,East Java,3,Java,Mojokerto,Jawa Timur,Jawa,3516,mojokerto,19.59,20.62,21.43,22.44,21.64,22.36,23.99,26.67,25.15,25.64
+3517,Jombang,35,East Java,3,Java,Jombang,Jawa Timur,Jawa,3517,jombang,16.92,16.58,20.71,17.44,17.84,18.46,23.09,19.44,21.19,21.22
+3518,Nganjuk,35,East Java,3,Java,Nganjuk,Jawa Timur,Jawa,3518,nganjuk,14.27,15.4,14.46,15.26,14.65,16.52,18.34,17.82,14.98,17.15
+3519,Madiun,35,East Java,3,Java,Madiun,Jawa Timur,Jawa,3519,madiun,9.22,9.47,13.76,11.97,11.77,14.01,16.84,18.8,15.44,15.54
+3520,Magetan,35,East Java,3,Java,Magetan,Jawa Timur,Jawa,3520,magetan,10.65,9.92,12.11,10.76,12.26,11.29,12.85,12.91,12.19,13.99
+3521,Ngawi,35,East Java,3,Java,Ngawi,Jawa Timur,Jawa,3521,ngawi,10.0,9.89,13.81,10.77,11.58,12.68,12.74,13.98,12.8,13.11
+3522,Bojonegoro,35,East Java,3,Java,Bojonegoro,Jawa Timur,Jawa,3522,bojonegoro,11.65,11.33,14.82,8.81,11.77,17.31,16.19,13.94,14.55,17.86
+3523,Tuban,35,East Java,3,Java,Tuban,Jawa Timur,Jawa,3523,tuban,17.15,16.68,20.92,18.02,19.55,21.95,22.82,21.74,20.32,22.54
+3524,Lamongan,35,East Java,3,Java,Lamongan,Jawa Timur,Jawa,3524,lamongan,13.2,14.84,15.8,15.53,16.48,16.97,20.32,17.3,16.47,16.96
+3525,Gresik,35,East Java,3,Java,Gresik,Jawa Timur,Jawa,3525,gresik,32.83,28.37,31.78,33.28,31.44,31.46,32.91,35.4,34.28,37.13
+3526,Bangkalan,35,East Java,3,Java,Bangkalan,Jawa Timur,Jawa,3526,bangkalan,9.82,10.92,14.88,9.8,11.25,10.89,11.94,12.7,17.13,17.1
+3527,Sampang,35,East Java,3,Java,Sampang,Jawa Timur,Jawa,3527,sampang,8.21,7.91,13.05,7.97,9.1,9.99,7.4,9.79,16.49,17.38
+3528,Pamekasan,35,East Java,3,Java,Pamekasan,Jawa Timur,Jawa,3528,pamekasan,10.12,9.76,12.76,12.08,11.44,12.73,10.96,12.12,14.97,14.87
+3529,Sumenep,35,East Java,3,Java,Sumenep,Jawa Timur,Jawa,3529,sumenep,8.84,10.15,8.83,8.28,9.79,11.23,10.5,10.27,11.55,11.39
+3571,Kediri City,35,East Java,3,Java,Kota Kediri,Jawa Timur,Jawa,3571,kotakediri,18.07,20.2,23.65,19.48,19.92,20.49,29.15,21.97,23.76,25.86
+3572,Blitar City,35,East Java,3,Java,Kota Blitar,Jawa Timur,Jawa,3572,kotablitar,15.75,15.57,22.89,18.23,17.66,19.82,28.58,17.01,18.48,18.04
+3573,Malang City,35,East Java,3,Java,Kota Malang,Jawa Timur,Jawa,3573,kotamalang,23.23,27.42,29.83,27.3,26.88,25.11,28.05,33.08,33.78,35.9
+3574,Probolinggo City,35,East Java,3,Java,Kota Probolinggo,Jawa Timur,Jawa,3574,kotaprobolinggo,16.56,19.33,22.39,17.8,18.27,19.92,21.42,20.06,21.66,20.79
+3575,Pasuruan City,35,East Java,3,Java,Kota Pasuruan,Jawa Timur,Jawa,3575,kotapasuruan,15.53,18.73,17.56,16.94,18.04,17.91,15.71,16.97,18.01,19.26
+3576,Mojokerto City,35,East Java,3,Java,Kota Mojokerto,Jawa Timur,Jawa,3576,kotamojokerto,18.01,18.9,22.79,20.56,21.75,26.17,26.6,24.48,24.49,26.52
+3577,Madiun City,35,East Java,3,Java,Kota Madiun,Jawa Timur,Jawa,3577,kotamadiun,16.91,17.35,24.08,22.91,23.03,23.49,24.16,24.91,22.87,23.83
+3578,Surabaya City,35,East Java,3,Java,Kota Surabaya,Jawa Timur,Jawa,3578,kotasurabaya,60.97,59.92,64.25,60.83,61.4,56.86,56.77,60.45,60.09,60.93
+3579,Batu City,35,East Java,3,Java,Kota Batu,Jawa Timur,Jawa,3579,kotabatu,14.36,13.63,17.59,16.51,18.57,15.31,15.16,20.25,21.21,23.76
+3601,Pandeglang,36,Banten,3,Java,Pandeglang,Banten,Jawa,3601,pandeglang,7.98,8.99,15.7,8.34,8.28,7.74,7.7,8.1,9.49,8.93
+3602,Lebak,36,Banten,3,Java,Lebak,Banten,Jawa,3602,lebak,13.48,12.2,19.31,13.95,12.5,14.82,14.57,15.91,16.18,14.27
+3603,Tangerang,36,Banten,3,Java,Tangerang,Banten,Jawa,3603,tangerang,43.77,42.81,52.45,52.39,48.14,46.66,46.67,53.76,55.16,54.28
+3604,Serang,36,Banten,3,Java,Serang,Banten,Jawa,3604,serang,25.15,23.94,29.01,23.88,23.32,24.53,25.24,26.13,27.05,27.05
+3671,Tangerang City,36,Banten,3,Java,Kota Tangerang,Banten,Jawa,3671,kotatangerang,43.55,46.93,50.68,46.94,47.39,45.19,44.37,47.08,48.41,47.88
+3672,Cilegon City,36,Banten,3,Java,Kota Cilegon,Banten,Jawa,3672,kotacilegon,41.13,35.07,38.16,35.48,35.93,40.73,35.33,41.43,39.13,38.26
+3673,Serang City,36,Banten,3,Java,Kota Serang,Banten,Jawa,3673,kotaserang,10.04,11.21,18.88,13.22,14.16,14.24,14.06,18.57,18.28,18.84
+3674,South Tangerang City,36,Banten,3,Java,Kota Tangerang Selatan,Banten,Jawa,3674,kotatangerangselatan,47.2,50.53,54.06,50.5,52.77,51.21,48.18,53.79,52.38,52.18
+5101,Jembrana,51,Bali,5,Bali-Nusa Tenggara,Jembrana,Bali,Bali-Nusa Tenggara,5101,jembrana,10.86,10.5,10.22,11.53,11.68,13.59,17.33,16.06,19.78,14.92
+5102,Tabanan,51,Bali,5,Bali-Nusa Tenggara,Tabanan,Bali,Bali-Nusa Tenggara,5102,tabanan,18.62,17.72,22.79,19.51,18.4,17.5,20.19,24.46,25.39,25.7
+5103,Badung,51,Bali,5,Bali-Nusa Tenggara,Badung,Bali,Bali-Nusa Tenggara,5103,badung,80.36,82.33,84.47,84.05,83.47,54.2,64.63,80.39,87.41,87.09
+5104,Gianyar,51,Bali,5,Bali-Nusa Tenggara,Gianyar,Bali,Bali-Nusa Tenggara,5104,gianyar,29.93,31.49,38.59,38.46,43.2,28.96,27.4,40.97,58.5,56.68
+5105,Klungkung,51,Bali,5,Bali-Nusa Tenggara,Klungkung,Bali,Bali-Nusa Tenggara,5105,klungkung,13.14,13.1,13.94,17.0,18.51,19.99,22.21,26.96,25.58,28.46
+5106,Bangli,51,Bali,5,Bali-Nusa Tenggara,Bangli,Bali,Bali-Nusa Tenggara,5106,bangli,10.05,10.08,9.57,11.07,10.77,10.31,14.22,13.03,17.39,16.76
+5107,Karangasem,51,Bali,5,Bali-Nusa Tenggara,Karangasem,Bali,Bali-Nusa Tenggara,5107,karangasem,17.78,15.91,13.02,13.51,14.35,14.86,16.24,19.1,23.22,23.6
+5108,Buleleng,51,Bali,5,Bali-Nusa Tenggara,Buleleng,Bali,Bali-Nusa Tenggara,5108,buleleng,15.12,13.65,20.69,16.35,15.98,15.92,18.82,19.75,20.77,21.49
+5171,Denpasar City,51,Bali,5,Bali-Nusa Tenggara,Kota Denpasar,Bali,Bali-Nusa Tenggara,5171,kotadenpasar,43.45,41.53,49.01,44.32,46.08,37.23,39.69,42.16,48.14,53.67
+5201,West Lombok,52,West Nusa Tenggara,5,Bali-Nusa Tenggara,Lombok Barat,Nusa Tenggara Barat,Bali-Nusa Tenggara,5201,lombokbarat,12.93,13.61,17.12,13.13,12.95,12.98,17.25,15.52,19.19,22.56
+5202,Central Lombok,52,West Nusa Tenggara,5,Bali-Nusa Tenggara,Lombok Tengah,Nusa Tenggara Barat,Bali-Nusa Tenggara,5202,lomboktengah,9.62,8.6,14.95,9.48,9.52,9.84,7.73,10.8,11.52,16.12
+5203,East Lombok,52,West Nusa Tenggara,5,Bali-Nusa Tenggara,Lombok Timur,Nusa Tenggara Barat,Bali-Nusa Tenggara,5203,lomboktimur,10.9,10.62,15.64,10.3,10.74,12.93,14.13,11.81,13.53,14.69
+5204,Sumbawa,52,West Nusa Tenggara,5,Bali-Nusa Tenggara,Sumbawa,Nusa Tenggara Barat,Bali-Nusa Tenggara,5204,sumbawa,10.26,8.85,14.9,8.97,9.2,11.12,12.36,10.23,9.43,13.06
+5205,Dompu,52,West Nusa Tenggara,5,Bali-Nusa Tenggara,Dompu,Nusa Tenggara Barat,Bali-Nusa Tenggara,5205,dompu,7.96,7.87,12.98,8.78,9.07,10.89,11.81,10.5,9.84,16.11
+5206,Bima,52,West Nusa Tenggara,5,Bali-Nusa Tenggara,Bima,Nusa Tenggara Barat,Bali-Nusa Tenggara,5206,bima,7.17,6.79,11.16,6.9,7.5,7.54,7.98,6.82,8.35,11.49
+5207,West Sumbawa,52,West Nusa Tenggara,5,Bali-Nusa Tenggara,Sumbawa Barat,Nusa Tenggara Barat,Bali-Nusa Tenggara,5207,sumbawabarat,6.94,4.89,13.85,6.16,7.14,12.66,13.4,8.24,9.13,9.62
+5208,North Lombok,52,West Nusa Tenggara,5,Bali-Nusa Tenggara,Lombok Utara,Nusa Tenggara Barat,Bali-Nusa Tenggara,5208,lombokutara,15.75,16.1,16.57,14.46,13.99,12.03,10.24,16.04,19.83,23.45
+5271,Mataram City,52,West Nusa Tenggara,5,Bali-Nusa Tenggara,Kota Mataram,Nusa Tenggara Barat,Bali-Nusa Tenggara,5271,kotamataram,18.93,20.65,27.17,25.3,25.56,26.01,27.65,28.75,28.46,32.84
+5272,Bima City,52,West Nusa Tenggara,5,Bali-Nusa Tenggara,Kota Bima,Nusa Tenggara Barat,Bali-Nusa Tenggara,5272,kotabima,4.26,3.91,5.39,6.0,6.51,6.61,6.44,6.15,6.65,15.76
+5301,West Sumba,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Sumba Barat,Nusa Tenggara Timur,Bali-Nusa Tenggara,5301,sumbabarat,8.49,8.9,12.31,10.54,10.23,7.73,7.94,9.16,10.23,9.72
+5302,East Sumba,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Sumba Timur,Nusa Tenggara Timur,Bali-Nusa Tenggara,5302,sumbatimur,7.44,6.36,8.83,6.93,8.21,8.13,11.37,6.81,8.97,8.38
+5303,Kupang,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Kupang,Nusa Tenggara Timur,Bali-Nusa Tenggara,5303,kupang,6.3,6.26,10.44,5.35,4.9,5.61,6.4,4.45,5.1,5.34
+5304,South Central Timor,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Timor Tengah Selatan,Nusa Tenggara Timur,Bali-Nusa Tenggara,5304,timortengahselatan,7.07,5.98,13.36,4.91,5.16,4.48,4.79,2.6,4.02,3.65
+5305,North Central Timor,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Timor Tengah Utara,Nusa Tenggara Timur,Bali-Nusa Tenggara,5305,timortengahutara,4.61,5.22,7.7,5.32,5.2,5.57,6.74,3.79,4.9,5.57
+5306,Belu,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Belu,Nusa Tenggara Timur,Bali-Nusa Tenggara,5306,belu,9.8,9.16,10.55,9.57,8.89,9.11,8.45,8.18,11.77,9.01
+5307,Alor,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Alor,Nusa Tenggara Timur,Bali-Nusa Tenggara,5307,alor,4.98,4.8,7.72,5.64,4.52,5.69,4.66,4.9,5.68,6.21
+5308,Lembata,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Lembata,Nusa Tenggara Timur,Bali-Nusa Tenggara,5308,lembata,4.86,4.83,5.19,5.4,5.67,5.26,4.85,5.18,5.77,4.31
+5309,East Flores,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Flores Timur,Nusa Tenggara Timur,Bali-Nusa Tenggara,5309,florestimur,5.62,4.74,5.36,5.11,5.47,4.81,5.53,5.05,4.38,5.32
+5310,Sikka,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Sikka,Nusa Tenggara Timur,Bali-Nusa Tenggara,5310,sikka,8.81,7.53,11.35,9.01,8.04,10.85,8.09,8.85,9.16,9.92
+5311,Ende,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Ende,Nusa Tenggara Timur,Bali-Nusa Tenggara,5311,ende,6.44,5.96,8.63,5.58,5.57,7.95,6.13,6.32,6.09,6.15
+5312,Ngada,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Ngada,Nusa Tenggara Timur,Bali-Nusa Tenggara,5312,ngada,6.11,6.04,7.57,5.43,6.11,6.11,5.33,5.33,5.91,4.96
+5313,Manggarai,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Manggarai,Nusa Tenggara Timur,Bali-Nusa Tenggara,5313,manggarai,7.79,7.33,11.59,8.19,8.43,8.38,8.57,9.18,8.95,9.78
+5314,Rote Ndao,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Rote Ndao,Nusa Tenggara Timur,Bali-Nusa Tenggara,5314,rotendao,4.55,4.07,6.63,3.58,3.87,4.34,4.22,3.02,3.78,4.61
+5315,West Manggarai,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Manggarai Barat,Nusa Tenggara Timur,Bali-Nusa Tenggara,5315,manggaraibarat,8.47,10.32,12.16,9.82,14.6,8.9,14.21,15.21,16.98,20.78
+5316,Central Sumba,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Sumba Tengah,Nusa Tenggara Timur,Bali-Nusa Tenggara,5316,sumbatengah,4.62,4.09,5.47,5.13,4.9,5.32,4.89,2.28,2.39,4.51
+5317,Southwest Sumba,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Sumba Barat Daya,Nusa Tenggara Timur,Bali-Nusa Tenggara,5317,sumbabaratdaya,6.12,5.19,10.52,4.4,4.55,4.52,4.37,2.88,3.01,5.2
+5318,Nagekeo,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Nagekeo,Nusa Tenggara Timur,Bali-Nusa Tenggara,5318,nagekeo,4.55,4.11,6.08,4.43,3.92,4.23,4.75,4.65,4.68,7.05
+5319,East Manggarai,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Manggarai Timur,Nusa Tenggara Timur,Bali-Nusa Tenggara,5319,manggaraitimur,5.78,5.11,9.36,4.29,4.88,4.58,4.0,3.12,3.9,3.37
+5320,Sabu Raijua,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Sabu Raijua,Nusa Tenggara Timur,Bali-Nusa Tenggara,5320,saburaijua,6.1,5.64,8.9,5.53,5.1,5.77,4.85,5.45,3.78,3.74
+5321,Malaka,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Malaka,Nusa Tenggara Timur,Bali-Nusa Tenggara,5321,malaka,4.2,4.44,6.65,5.45,5.85,7.17,6.41,4.85,5.07,4.59
+5371,Kupang City,53,East Nusa Tenggara,5,Bali-Nusa Tenggara,Kota Kupang,Nusa Tenggara Timur,Bali-Nusa Tenggara,5371,kotakupang,14.22,14.5,19.82,14.66,15.89,14.85,15.38,17.45,16.49,15.01
+6101,Sambas,61,West Kalimantan,6,Kalimantan,Sambas,Kalimantan Barat,Kalimantan,6101,sambas,6.11,6.67,12.26,7.51,8.11,7.77,8.01,9.82,12.36,10.9
+6102,Bengkayang,61,West Kalimantan,6,Kalimantan,Bengkayang,Kalimantan Barat,Kalimantan,6102,bengkayang,3.92,4.06,4.23,5.03,4.66,5.35,5.94,7.15,6.56,7.07
+6103,Landak,61,West Kalimantan,6,Kalimantan,Landak,Kalimantan Barat,Kalimantan,6103,landak,3.91,4.11,9.66,5.93,6.74,7.55,7.33,5.5,4.68,6.35
+6104,Mempawah,61,West Kalimantan,6,Kalimantan,Mempawah,Kalimantan Barat,Kalimantan,6104,mempawah,6.05,6.34,7.22,7.34,8.48,10.1,9.41,14.72,13.89,12.32
+6105,Sanggau,61,West Kalimantan,6,Kalimantan,Sanggau,Kalimantan Barat,Kalimantan,6105,sanggau,6.7,7.04,9.97,7.48,7.11,7.75,7.81,9.27,8.43,9.75
+6106,Ketapang,61,West Kalimantan,6,Kalimantan,Ketapang,Kalimantan Barat,Kalimantan,6106,ketapang,6.72,7.11,8.42,8.78,8.22,10.23,11.12,9.64,10.73,10.17
+6107,Sintang,61,West Kalimantan,6,Kalimantan,Sintang,Kalimantan Barat,Kalimantan,6107,sintang,6.94,6.47,5.8,12.19,8.73,7.13,8.81,9.12,8.5,8.57
+6108,Kapuas Hulu,61,West Kalimantan,6,Kalimantan,Kapuas Hulu,Kalimantan Barat,Kalimantan,6108,kapuashulu,4.8,3.93,7.79,4.49,4.35,4.77,4.44,4.51,4.26,5.05
+6109,Sekadau,61,West Kalimantan,6,Kalimantan,Sekadau,Kalimantan Barat,Kalimantan,6109,sekadau,4.67,4.68,8.61,6.67,5.17,5.28,5.18,5.86,6.51,6.19
+6110,Melawi,61,West Kalimantan,6,Kalimantan,Melawi,Kalimantan Barat,Kalimantan,6110,melawi,3.23,3.23,5.7,3.85,3.49,3.1,5.01,4.22,3.31,4.92
+6111,North Kayong,61,West Kalimantan,6,Kalimantan,Kayong Utara,Kalimantan Barat,Kalimantan,6111,kayongutara,2.19,1.54,4.64,3.59,3.68,5.34,4.01,5.15,6.03,5.76
+6112,Kubu Raya,61,West Kalimantan,6,Kalimantan,Kubu Raya,Kalimantan Barat,Kalimantan,6112,kuburaya,6.68,7.31,10.82,11.7,11.27,10.22,10.36,10.6,10.34,14.14
+6171,Pontianak City,61,West Kalimantan,6,Kalimantan,Kota Pontianak,Kalimantan Barat,Kalimantan,6171,kotapontianak,21.93,27.45,30.8,26.48,27.14,26.06,26.27,31.54,31.64,30.65
+6172,Singkawang City,61,West Kalimantan,6,Kalimantan,Kota Singkawang,Kalimantan Barat,Kalimantan,6172,kotasingkawang,12.66,13.07,15.62,14.89,18.07,18.67,19.79,22.74,24.85,26.86
+6201,West Kotawaringin,62,Central Kalimantan,6,Kalimantan,Kotawaringin Barat,Kalimantan Tengah,Kalimantan,6201,kotawaringinbarat,11.84,10.84,13.43,13.92,12.54,15.5,24.0,16.5,15.96,17.2
+6202,East Kotawaringin,62,Central Kalimantan,6,Kalimantan,Kotawaringin Timur,Kalimantan Tengah,Kalimantan,6202,kotawaringintimur,11.23,11.25,15.58,12.15,12.25,14.4,17.43,15.73,17.84,13.24
+6203,Kapuas,62,Central Kalimantan,6,Kalimantan,Kapuas,Kalimantan Tengah,Kalimantan,6203,kapuas,5.94,5.0,5.43,6.36,8.25,7.48,8.09,6.98,5.27,6.99
+6204,South Barito,62,Central Kalimantan,6,Kalimantan,Barito Selatan,Kalimantan Tengah,Kalimantan,6204,baritoselatan,4.49,4.72,5.29,8.2,7.68,5.75,9.77,6.98,5.49,4.82
+6205,North Barito,62,Central Kalimantan,6,Kalimantan,Barito Utara,Kalimantan Tengah,Kalimantan,6205,baritoutara,5.14,4.66,6.02,6.35,5.93,6.65,8.43,8.0,4.18,
+6206,Sukamara,62,Central Kalimantan,6,Kalimantan,Sukamara,Kalimantan Tengah,Kalimantan,6206,sukamara,4.35,5.19,7.4,6.45,5.61,6.34,8.39,6.94,4.76,5.04
+6207,Lamandau,62,Central Kalimantan,6,Kalimantan,Lamandau,Kalimantan Tengah,Kalimantan,6207,lamandau,5.18,4.83,18.8,10.66,8.31,6.36,10.49,9.72,6.53,8.05
+6208,Seruyan,62,Central Kalimantan,6,Kalimantan,Seruyan,Kalimantan Tengah,Kalimantan,6208,seruyan,4.59,5.46,10.06,8.28,7.92,6.95,7.46,7.41,6.02,5.54
+6209,Katingan,62,Central Kalimantan,6,Kalimantan,Katingan,Kalimantan Tengah,Kalimantan,6209,katingan,3.83,4.11,4.56,4.23,5.14,5.29,5.47,5.7,6.5,4.79
+6210,Pulang Pisau,62,Central Kalimantan,6,Kalimantan,Pulang Pisau,Kalimantan Tengah,Kalimantan,6210,pulangpisau,4.03,3.83,3.79,4.13,8.06,4.6,12.25,11.57,10.23,5.34
+6211,Gunung Mas,62,Central Kalimantan,6,Kalimantan,Gunung Mas,Kalimantan Tengah,Kalimantan,6211,gunungmas,3.89,3.82,3.52,4.22,7.29,6.67,7.89,7.21,3.06,4.5
+6212,East Barito,62,Central Kalimantan,6,Kalimantan,Barito Timur,Kalimantan Tengah,Kalimantan,6212,baritotimur,4.73,4.02,12.31,5.51,6.33,7.05,10.23,8.22,5.55,6.04
+6213,Murung Raya,62,Central Kalimantan,6,Kalimantan,Murung Raya,Kalimantan Tengah,Kalimantan,6213,murungraya,5.21,2.83,5.91,4.87,6.66,6.48,8.51,5.1,4.0,5.98
+6271,Palangka Raya City,62,Central Kalimantan,6,Kalimantan,Kota Palangka Raya,Kalimantan Tengah,Kalimantan,6271,kotapalangkaraya,11.41,10.63,13.8,13.41,15.22,15.85,22.99,21.37,14.96,14.81
+6301,Tanah Laut,63,South Kalimantan,6,Kalimantan,Tanah Laut,Kalimantan Selatan,Kalimantan,6301,tanahlaut,11.54,10.25,13.72,8.25,9.07,11.75,13.54,8.98,9.37,9.21
+6302,Kotabaru,63,South Kalimantan,6,Kalimantan,Kota Baru,Kalimantan Selatan,Kalimantan,6302,kotabaru,10.7,9.88,8.56,9.17,8.19,9.55,12.6,11.48,7.62,7.51
+6303,Banjar,63,South Kalimantan,6,Kalimantan,Banjar,Kalimantan Selatan,Kalimantan,6303,banjar,11.49,11.09,11.03,10.8,11.73,11.75,12.81,8.9,11.03,10.56
+6304,Barito Kuala,63,South Kalimantan,6,Kalimantan,Barito Kuala,Kalimantan Selatan,Kalimantan,6304,baritokuala,5.94,4.86,7.53,8.2,6.25,5.42,8.48,4.58,6.42,5.89
+6305,Tapin,63,South Kalimantan,6,Kalimantan,Tapin,Kalimantan Selatan,Kalimantan,6305,tapin,5.26,5.07,8.52,7.69,7.13,8.33,10.1,5.41,6.38,4.89
+6306,South Hulu Sungai,63,South Kalimantan,6,Kalimantan,Hulu Sungai Selatan,Kalimantan Selatan,Kalimantan,6306,hulusungaiselatan,9.02,8.11,12.46,10.08,11.24,14.95,18.45,10.01,12.18,11.81
+6307,Central Hulu Sungai,63,South Kalimantan,6,Kalimantan,Hulu Sungai Tengah,Kalimantan Selatan,Kalimantan,6307,hulusungaitengah,7.51,7.65,10.52,7.91,9.52,12.75,11.18,13.55,15.4,14.61
+6308,North Hulu Sungai,63,South Kalimantan,6,Kalimantan,Hulu Sungai Utara,Kalimantan Selatan,Kalimantan,6308,hulusungaiutara,9.08,7.92,12.16,9.11,11.03,10.15,11.27,8.48,10.88,8.45
+6309,Tabalong,63,South Kalimantan,6,Kalimantan,Tabalong,Kalimantan Selatan,Kalimantan,6309,tabalong,9.9,8.96,13.79,11.64,11.19,11.49,13.29,11.99,10.69,9.17
+6310,Tanah Bumbu,63,South Kalimantan,6,Kalimantan,Tanah Bumbu,Kalimantan Selatan,Kalimantan,6310,tanahbumbu,9.29,7.94,11.28,11.69,7.78,10.42,9.51,7.88,6.18,6.76
+6311,Balangan,63,South Kalimantan,6,Kalimantan,Balangan,Kalimantan Selatan,Kalimantan,6311,balangan,5.22,4.62,7.9,5.33,5.45,7.36,12.02,4.86,4.7,4.07
+6371,Banjarmasin City,63,South Kalimantan,6,Kalimantan,Kota Banjarmasin,Kalimantan Selatan,Kalimantan,6371,kotabanjarmasin,16.06,16.27,21.94,17.61,19.98,17.6,22.32,20.07,23.66,20.99
+6372,Banjar Baru City,63,South Kalimantan,6,Kalimantan,Kota Banjar Baru,Kalimantan Selatan,Kalimantan,6372,kotabanjarbaru,15.64,15.86,22.81,21.13,23.38,20.63,28.97,21.1,25.08,22.12
+6401,Paser,64,East Kalimantan,6,Kalimantan,Paser,Kalimantan Timur,Kalimantan,6401,paser,5.4,6.41,7.35,7.26,6.27,7.21,12.12,5.91,7.66,11.04
+6402,West Kutai,64,East Kalimantan,6,Kalimantan,Kutai Barat,Kalimantan Timur,Kalimantan,6402,kutaibarat,4.04,4.49,7.87,4.8,6.6,6.64,7.22,3.83,4.63,9.73
+6403,Kutai Kartanegara,64,East Kalimantan,6,Kalimantan,Kutai Kartanegara,Kalimantan Timur,Kalimantan,6403,kutaikartanegara,6.24,6.47,12.8,7.49,9.62,10.11,15.92,7.29,7.98,6.82
+6404,East Kutai,64,East Kalimantan,6,Kalimantan,Kutai Timur,Kalimantan Timur,Kalimantan,6404,kutaitimur,4.15,15.3,7.55,4.58,5.24,6.13,8.12,5.32,4.1,5.98
+6405,Berau,64,East Kalimantan,6,Kalimantan,Berau,Kalimantan Timur,Kalimantan,6405,berau,11.06,10.41,10.14,9.07,7.81,9.9,11.99,9.31,5.89,6.77
+6409,North Penajam Paser,64,East Kalimantan,6,Kalimantan,Penajam Paser Utara,Kalimantan Timur,Kalimantan,6409,penajampaserutara,5.14,16.78,10.44,5.71,5.82,6.63,7.19,7.13,5.55,8.45
+6411,Mahakam Ulu,64,East Kalimantan,6,Kalimantan,Mahakam Ulu,Kalimantan Timur,Kalimantan,6411,mahakamulu,1.59,1.66,1.23,1.4,1.23,1.69,2.85,0.95,2.04,7.84
+6471,Balikpapan City,64,East Kalimantan,6,Kalimantan,Kota Balikpapan,Kalimantan Timur,Kalimantan,6471,kotabalikpapan,25.96,28.11,32.67,29.0,30.94,24.21,33.14,28.28,26.6,28.17
+6472,Samarinda City,64,East Kalimantan,6,Kalimantan,Kota Samarinda,Kalimantan Timur,Kalimantan,6472,kotasamarinda,14.68,16.06,22.71,18.48,16.75,16.89,20.06,20.05,21.04,20.07
+6474,Bontang City,64,East Kalimantan,6,Kalimantan,Kota Bontang,Kalimantan Timur,Kalimantan,6474,kotabontang,10.53,14.13,15.94,15.91,14.76,13.06,20.38,12.83,10.77,14.03
+6501,Malinau,65,North Kalimantan,6,Kalimantan,Malinau,Kalimantan Utara,Kalimantan,6501,malinau,5.57,3.56,4.51,4.05,4.78,4.47,5.27,4.62,3.71,4.65
+6502,Bulungan,65,North Kalimantan,6,Kalimantan,Bulungan,Kalimantan Utara,Kalimantan,6502,bulungan,12.09,8.22,11.04,10.5,10.76,11.54,12.37,16.95,12.94,10.65
+6503,Tana Tidung,65,North Kalimantan,6,Kalimantan,Tana Tidung,Kalimantan Utara,Kalimantan,6503,tanatidung,6.89,2.82,4.11,3.0,2.81,1.64,2.57,2.36,2.46,3.46
+6504,Nunukan,65,North Kalimantan,6,Kalimantan,Nunukan,Kalimantan Utara,Kalimantan,6504,nunukan,9.81,5.54,6.66,6.81,8.66,9.57,12.61,8.14,10.88,7.15
+6571,Tarakan City,65,North Kalimantan,6,Kalimantan,Kota Tarakan,Kalimantan Utara,Kalimantan,6571,kotatarakan,11.26,6.13,8.67,8.18,7.95,11.67,14.11,13.03,15.06,15.98
+7101,Bolaang Mongondow,71,North Sulawesi,7,Sulawesi,Bolaang Mongondow,Sulawesi Utara,Sulawesi,7101,bolaangmongondow,5.19,5.11,6.61,4.24,6.0,6.62,5.93,5.58,7.0,6.9
+7102,Minahasa,71,North Sulawesi,7,Sulawesi,Minahasa,Sulawesi Utara,Sulawesi,7102,minahasa,6.48,5.93,8.83,7.46,7.65,7.79,7.53,7.59,8.47,9.64
+7103,Sangihe Islands,71,North Sulawesi,7,Sulawesi,Kepulauan Sangihe,Sulawesi Utara,Sulawesi,7103,kepulauansangihe,6.58,5.95,6.3,6.96,6.63,8.74,8.63,7.21,8.17,8.47
+7104,Talaud Islands,71,North Sulawesi,7,Sulawesi,Kepulauan Talaud,Sulawesi Utara,Sulawesi,7104,kepulauantalaud,3.53,3.71,2.67,2.89,3.52,4.6,4.23,3.85,3.62,4.04
+7105,South Minahasa,71,North Sulawesi,7,Sulawesi,Minahasa Selatan,Sulawesi Utara,Sulawesi,7105,minahasaselatan,3.68,3.28,5.19,3.77,4.42,3.32,3.1,2.89,3.2,4.42
+7106,North Minahasa,71,North Sulawesi,7,Sulawesi,Minahasa Utara,Sulawesi Utara,Sulawesi,7106,minahasautara,6.94,6.2,9.27,10.92,10.31,8.03,10.29,9.87,11.96,11.11
+7107,North Bolaang Mongondow,71,North Sulawesi,7,Sulawesi,Bolaang Mongondow Utara,Sulawesi Utara,Sulawesi,7107,bolaangmongondowutara,2.62,2.78,3.87,2.37,3.6,4.07,2.96,1.85,2.63,3.65
+7108,Siau Tagulandang Biaro Islands,71,North Sulawesi,7,Sulawesi,Siau Tagulandang Biaro,Sulawesi Utara,Sulawesi,7108,siautagulandangbiaro,3.82,2.99,3.85,3.4,3.87,4.15,5.01,4.85,4.04,3.46
+7109,Southeast Minahasa,71,North Sulawesi,7,Sulawesi,Minahasa Tenggara,Sulawesi Utara,Sulawesi,7109,minahasatenggara,2.71,2.46,4.52,2.58,2.95,2.58,2.28,2.03,1.8,3.28
+7110,South Bolaang Mongondow,71,North Sulawesi,7,Sulawesi,Bolaang Mongondow Selatan,Sulawesi Utara,Sulawesi,7110,bolaangmongondowselatan,3.11,2.9,3.96,3.02,3.06,2.52,2.09,3.36,3.82,3.53
+7111,East Bolaang Mongondow,71,North Sulawesi,7,Sulawesi,Bolaang Mongondow Timur,Sulawesi Utara,Sulawesi,7111,bolaangmongondowtimur,2.54,3.45,1.78,2.48,3.24,2.29,2.4,2.42,3.58,2.57
+7171,Manado City,71,North Sulawesi,7,Sulawesi,Kota Manado,Sulawesi Utara,Sulawesi,7171,kotamanado,16.76,20.68,22.72,24.86,24.6,19.37,20.55,23.06,26.24,26.47
+7172,Bitung City,71,North Sulawesi,7,Sulawesi,Kota Bitung,Sulawesi Utara,Sulawesi,7172,kotabitung,14.66,9.75,14.12,11.33,10.02,9.33,7.52,8.15,9.31,8.62
+7173,Tomohon City,71,North Sulawesi,7,Sulawesi,Kota Tomohon,Sulawesi Utara,Sulawesi,7173,kotatomohon,4.45,3.96,5.37,5.37,6.62,5.55,8.91,8.07,7.41,8.08
+7174,Kotamobagu City,71,North Sulawesi,7,Sulawesi,Kota Kotamobagu,Sulawesi Utara,Sulawesi,7174,kotakotamobagu,5.54,6.25,10.13,8.95,9.24,11.45,14.52,15.1,18.44,19.3
+7201,Banggai Islands,72,Central Sulawesi,7,Sulawesi,Banggai Kepulauan,Sulawesi Tengah,Sulawesi,7201,banggaikepulauan,3.43,2.68,5.34,2.92,3.76,4.38,3.92,4.09,4.99,5.05
+7202,Banggai,72,Central Sulawesi,7,Sulawesi,Banggai,Sulawesi Tengah,Sulawesi,7202,banggai,8.14,8.13,10.06,7.31,8.74,8.06,9.0,9.02,9.59,7.59
+7203,Morowali,72,Central Sulawesi,7,Sulawesi,Morowali,Sulawesi Tengah,Sulawesi,7203,morowali,8.91,7.7,16.65,16.55,19.04,23.99,22.33,22.19,30.09,35.39
+7204,Poso,72,Central Sulawesi,7,Sulawesi,Poso,Sulawesi Tengah,Sulawesi,7204,poso,6.1,5.68,8.57,7.2,7.48,7.89,8.47,9.37,9.61,8.83
+7205,Donggala,72,Central Sulawesi,7,Sulawesi,Donggala,Sulawesi Tengah,Sulawesi,7205,donggala,5.52,5.6,10.01,5.16,4.39,8.37,5.04,5.52,7.19,10.47
+7206,Tolitoli,72,Central Sulawesi,7,Sulawesi,Toli-Toli,Sulawesi Tengah,Sulawesi,7206,tolitoli,7.35,6.88,9.08,7.74,8.0,8.76,11.73,9.24,10.09,11.23
+7207,Buol,72,Central Sulawesi,7,Sulawesi,Buol,Sulawesi Tengah,Sulawesi,7207,buol,5.51,5.9,8.12,7.24,6.21,7.02,6.1,6.39,8.73,9.16
+7208,Parigi Moutong,72,Central Sulawesi,7,Sulawesi,Parigi Moutong,Sulawesi Tengah,Sulawesi,7208,parigimoutong,6.66,6.21,10.62,10.98,10.6,8.09,7.93,7.53,7.55,9.06
+7209,Tojo Una-Una,72,Central Sulawesi,7,Sulawesi,Tojo Una-Una,Sulawesi Tengah,Sulawesi,7209,tojounauna,5.47,4.56,5.32,6.06,6.67,6.81,8.45,6.95,8.13,6.88
+7210,Sigi,72,Central Sulawesi,7,Sulawesi,Sigi,Sulawesi Tengah,Sulawesi,7210,sigi,2.73,2.7,6.98,4.45,3.39,5.78,6.49,6.42,6.07,7.12
+7211,Banggai Laut,72,Central Sulawesi,7,Sulawesi,Banggai Laut,Sulawesi Tengah,Sulawesi,7211,banggailaut,2.65,3.6,4.9,3.58,4.0,4.1,3.57,3.9,4.95,5.2
+7212,North Morowali,72,Central Sulawesi,7,Sulawesi,Morowali Utara,Sulawesi Tengah,Sulawesi,7212,morowaliutara,5.4,4.28,6.14,5.67,4.01,5.06,9.57,7.0,10.46,10.97
+7271,Palu City,72,Central Sulawesi,7,Sulawesi,Kota Palu,Sulawesi Tengah,Sulawesi,7271,kotapalu,19.18,20.08,21.21,20.32,10.84,19.95,24.56,20.32,22.69,24.91
+7301,Selayar Islands,73,South Sulawesi,7,Sulawesi,Kepulauan Selayar,Sulawesi Selatan,Sulawesi,7301,kepulauanselayar,5.35,4.93,8.6,6.12,7.31,6.74,5.36,5.33,8.43,8.09
+7302,Bulukumba,73,South Sulawesi,7,Sulawesi,Bulukumba,Sulawesi Selatan,Sulawesi,7302,bulukumba,7.96,9.34,14.04,9.65,11.63,11.39,11.19,11.27,11.34,13.4
+7303,Bantaeng,73,South Sulawesi,7,Sulawesi,Bantaeng,Sulawesi Selatan,Sulawesi,7303,bantaeng,5.46,6.37,7.28,10.15,10.31,11.75,12.48,17.21,19.22,21.46
+7304,Jeneponto,73,South Sulawesi,7,Sulawesi,Jeneponto,Sulawesi Selatan,Sulawesi,7304,jeneponto,5.86,6.15,9.0,7.59,7.46,8.69,8.11,8.67,9.89,10.51
+7305,Takalar,73,South Sulawesi,7,Sulawesi,Takalar,Sulawesi Selatan,Sulawesi,7305,takalar,7.37,8.1,10.51,10.85,9.22,11.96,11.06,8.82,4.36,12.36
+7306,Gowa,73,South Sulawesi,7,Sulawesi,Gowa,Sulawesi Selatan,Sulawesi,7306,gowa,10.67,11.61,14.99,12.19,12.74,12.82,13.9,13.31,14.92,16.37
+7307,Sinjai,73,South Sulawesi,7,Sulawesi,Sinjai,Sulawesi Selatan,Sulawesi,7307,sinjai,7.67,7.08,10.59,8.38,9.0,8.8,7.98,8.79,8.93,11.55
+7308,Maros,73,South Sulawesi,7,Sulawesi,Maros,Sulawesi Selatan,Sulawesi,7308,maros,12.48,12.04,15.0,15.47,17.0,15.87,16.18,19.18,20.69,19.4
+7309,Pangkajene Islands,73,South Sulawesi,7,Sulawesi,Pangkajene dan Kepulauan,Sulawesi Selatan,Sulawesi,7309,pangkajenedankepulauan,11.3,11.15,11.97,12.72,13.17,14.57,12.08,11.85,11.74,16.28
+7310,Barru,73,South Sulawesi,7,Sulawesi,Barru,Sulawesi Selatan,Sulawesi,7310,barru,6.13,8.57,12.86,10.86,11.04,11.08,9.67,10.71,12.23,12.23
+7311,Bone,73,South Sulawesi,7,Sulawesi,Bone,Sulawesi Selatan,Sulawesi,7311,bone,8.55,8.82,12.74,9.52,9.43,11.47,7.7,9.47,10.25,10.61
+7312,Soppeng,73,South Sulawesi,7,Sulawesi,Soppeng,Sulawesi Selatan,Sulawesi,7312,soppeng,6.65,7.43,10.89,11.38,11.39,12.63,12.83,12.12,14.31,14.98
+7313,Wajo,73,South Sulawesi,7,Sulawesi,Wajo,Sulawesi Selatan,Sulawesi,7313,wajo,8.94,8.38,12.09,9.52,9.02,9.99,10.21,9.66,11.08,12.2
+7314,Sidenreng Rappang,73,South Sulawesi,7,Sulawesi,Sidenreng Rappang,Sulawesi Selatan,Sulawesi,7314,sidenrengrappang,7.14,8.3,11.19,9.72,10.17,11.2,11.4,13.24,13.92,15.2
+7315,Pinrang,73,South Sulawesi,7,Sulawesi,Pinrang,Sulawesi Selatan,Sulawesi,7315,pinrang,8.17,8.83,9.73,10.19,10.25,9.99,10.54,11.71,13.21,12.09
+7316,Enrekang,73,South Sulawesi,7,Sulawesi,Enrekang,Sulawesi Selatan,Sulawesi,7316,enrekang,5.35,5.46,9.96,6.51,6.88,7.11,7.17,9.18,7.13,5.81
+7317,Luwu,73,South Sulawesi,7,Sulawesi,Luwu,Sulawesi Selatan,Sulawesi,7317,luwu,6.37,6.84,8.45,8.08,7.72,8.48,9.43,9.78,11.55,12.77
+7318,Tana Toraja,73,South Sulawesi,7,Sulawesi,Tana Toraja,Sulawesi Selatan,Sulawesi,7318,tanatoraja,8.32,10.12,12.82,9.91,10.03,9.79,7.97,13.2,11.08,11.57
+7322,North Luwu,73,South Sulawesi,7,Sulawesi,Luwu Utara,Sulawesi Selatan,Sulawesi,7322,luwuutara,8.06,11.86,9.05,8.83,9.29,7.94,9.31,7.44,8.7,10.17
+7325,East Luwu,73,South Sulawesi,7,Sulawesi,Luwu Timur,Sulawesi Selatan,Sulawesi,7325,luwutimur,14.1,12.84,18.67,18.06,21.21,22.01,19.74,19.37,22.08,21.1
+7326,North Toraja,73,South Sulawesi,7,Sulawesi,Toraja Utara,Sulawesi Selatan,Sulawesi,7326,torajautara,4.27,4.0,4.71,4.98,5.78,5.36,4.49,4.19,4.78,5.59
+7371,Makassar City,73,South Sulawesi,7,Sulawesi,Kota Makassar,Sulawesi Selatan,Sulawesi,7371,kotamakasar,28.07,27.4,39.14,34.58,35.55,32.44,34.7,39.33,38.73,38.17
+7372,Parepare City,73,South Sulawesi,7,Sulawesi,Kota Parepare,Sulawesi Selatan,Sulawesi,7372,kotaparepare,13.79,14.85,15.76,16.31,14.27,19.33,18.93,18.39,20.99,27.24
+7373,Palopo City,73,South Sulawesi,7,Sulawesi,Kota Palopo,Sulawesi Selatan,Sulawesi,7373,kotapalopo,11.25,13.35,17.91,14.44,16.83,18.28,14.96,18.08,20.57,22.64
+7401,Buton,74,Southeast Sulawesi,7,Sulawesi,Buton,Sulawesi Tenggara,Sulawesi,7401,buton,4.1,5.04,6.6,3.5,3.84,4.1,4.45,4.64,5.03,4.38
+7402,Muna,74,Southeast Sulawesi,7,Sulawesi,Muna,Sulawesi Tenggara,Sulawesi,7402,muna,3.35,3.73,7.28,4.17,4.06,5.16,6.04,4.28,5.2,5.27
+7403,Konawe,74,Southeast Sulawesi,7,Sulawesi,Konawe,Sulawesi Tenggara,Sulawesi,7403,konawe,5.21,4.91,7.77,6.19,6.58,10.15,10.15,13.7,10.2,14.75
+7404,Kolaka,74,Southeast Sulawesi,7,Sulawesi,Kolaka,Sulawesi Tenggara,Sulawesi,7404,kolaka,6.31,6.82,11.3,8.76,8.73,9.64,9.35,12.18,9.86,10.61
+7405,South Konawe,74,Southeast Sulawesi,7,Sulawesi,Konawe Selatan,Sulawesi Tenggara,Sulawesi,7405,konaweselatan,4.15,3.92,8.24,4.6,4.67,4.74,5.53,5.61,7.37,8.49
+7406,Bombana,74,Southeast Sulawesi,7,Sulawesi,Bombana,Sulawesi Tenggara,Sulawesi,7406,bombana,4.75,3.68,6.39,7.81,5.06,5.85,5.33,6.64,8.2,6.61
+7407,Wakatobi,74,Southeast Sulawesi,7,Sulawesi,Wakatobi,Sulawesi Tenggara,Sulawesi,7407,wakatobi,3.66,3.36,6.23,4.1,3.96,4.23,4.62,4.2,5.65,6.87
+7408,North Kolaka,74,Southeast Sulawesi,7,Sulawesi,Kolaka Utara,Sulawesi Tenggara,Sulawesi,7408,kolakautara,5.42,4.92,7.28,5.59,5.51,6.02,6.73,5.95,6.11,7.02
+7409,North Buton,74,Southeast Sulawesi,7,Sulawesi,Buton Utara,Sulawesi Tenggara,Sulawesi,7409,butonutara,2.7,2.07,4.19,2.4,3.58,3.24,3.29,2.84,3.2,4.18
+7410,North Konawe,74,Southeast Sulawesi,7,Sulawesi,Konawe Utara,Sulawesi Tenggara,Sulawesi,7410,konaweutara,1.35,1.46,3.35,2.01,2.02,3.39,3.01,2.82,3.1,3.48
+7411,East Kolaka,74,Southeast Sulawesi,7,Sulawesi,Kolaka Timur,Sulawesi Tenggara,Sulawesi,7411,kolakatimur,2.31,2.39,5.22,5.96,3.48,3.49,3.46,2.77,3.11,4.85
+7412,Konawe Islands,74,Southeast Sulawesi,7,Sulawesi,Konawe Kepulauan,Sulawesi Tenggara,Sulawesi,7412,konawekepulauan,1.53,1.9,2.15,2.93,1.89,1.97,2.0,1.85,2.44,2.98
+7413,West Muna,74,Southeast Sulawesi,7,Sulawesi,Muna Barat,Sulawesi Tenggara,Sulawesi,7413,munabarat,1.3,2.7,6.7,5.48,4.89,2.85,2.52,2.79,2.51,4.26
+7414,Central Buton,74,Southeast Sulawesi,7,Sulawesi,Buton Tengah,Sulawesi Tenggara,Sulawesi,7414,butontengah,1.81,0.83,5.2,5.0,2.89,3.11,2.72,2.77,2.65,4.1
+7415,South Buton,74,Southeast Sulawesi,7,Sulawesi,Buton Selatan,Sulawesi Tenggara,Sulawesi,7415,butonselatan,0.97,1.48,1.62,4.49,2.43,3.22,3.36,3.63,3.28,4.11
+7471,Kendari City,74,Southeast Sulawesi,7,Sulawesi,Kota Kendari,Sulawesi Tenggara,Sulawesi,7471,kotakendari,14.76,12.84,19.29,14.29,16.36,17.61,21.43,22.79,24.31,23.66
+7472,Baubau City,74,Southeast Sulawesi,7,Sulawesi,Kota Baubau,Sulawesi Tenggara,Sulawesi,7472,kotabaubau,7.17,8.0,12.85,8.24,9.67,10.3,11.11,11.88,11.14,14.63
+7501,Boalemo,75,Gorontalo,7,Sulawesi,Boalemo,Gorontalo,Sulawesi,7501,boalemo,6.11,6.21,8.49,6.66,8.13,6.08,6.81,5.55,8.86,9.73
+7502,Gorontalo,75,Gorontalo,7,Sulawesi,Gorontalo,Gorontalo,Sulawesi,7502,gorontalo,10.36,10.04,15.12,10.16,10.37,9.1,9.06,10.24,11.2,11.19
+7503,Pohuwato,75,Gorontalo,7,Sulawesi,Pohuwato,Gorontalo,Sulawesi,7503,pohuwato,6.46,7.3,8.44,5.76,6.42,5.33,8.01,7.21,9.6,9.17
+7504,Bone Bolango,75,Gorontalo,7,Sulawesi,Bone Bolango,Gorontalo,Sulawesi,7504,bonebolango,7.8,7.09,9.9,6.67,7.75,7.81,8.95,10.26,13.4,11.25
+7505,North Gorontalo,75,Gorontalo,7,Sulawesi,Gorontalo Utara,Gorontalo,Sulawesi,7505,gorontaloutara,4.62,3.6,6.16,3.87,4.14,3.51,3.81,2.92,4.51,6.12
+7571,Gorontalo City,75,Gorontalo,7,Sulawesi,Kota Gorontalo,Gorontalo,Sulawesi,7571,kotagorontalo,16.0,18.17,21.95,20.59,21.85,25.57,28.71,24.54,31.75,31.02
+7601,Majene,76,West Sulawesi,7,Sulawesi,Majene,Sulawesi Barat,Sulawesi,7601,majene,5.78,6.32,9.06,10.23,6.72,8.41,9.35,7.58,9.9,10.27
+7602,Polewali Mandar,76,West Sulawesi,7,Sulawesi,Polewali Mandar,Sulawesi Barat,Sulawesi,7602,polewalimandar,9.89,9.72,15.27,10.1,10.82,14.03,17.18,12.33,13.21,16.67
+7603,Mamasa,76,West Sulawesi,7,Sulawesi,Mamasa,Sulawesi Barat,Sulawesi,7603,mamasa,2.38,2.81,5.98,3.21,3.17,3.33,1.85,2.24,2.16,1.9
+7604,Mamuju,76,West Sulawesi,7,Sulawesi,Mamuju,Sulawesi Barat,Sulawesi,7604,mamuju,6.43,6.31,6.81,6.92,7.12,7.02,5.65,5.69,7.09,8.98
+7605,Pasangkayu,76,West Sulawesi,7,Sulawesi,Mamuju Utara,Sulawesi Barat,Sulawesi,7605,mamujuutara,3.15,3.46,6.11,3.97,5.06,4.59,5.07,4.99,6.44,7.93
+7606,Central Mamuju,76,West Sulawesi,7,Sulawesi,Mamuju Tengah,Sulawesi Barat,Sulawesi,7606,mamujutengah,2.3,2.72,5.95,7.03,4.55,4.29,5.34,5.02,6.43,8.92
+8101,Tanimbar Islands,81,Maluku,8,Maluku,Maluku Tenggara Barat,Maluku,Maluku,8101,malukutenggarabarat,3.99,3.71,3.02,4.77,3.59,3.18,4.14,3.16,2.86,5.05
+8102,Southeast Maluku,81,Maluku,8,Maluku,Maluku Tenggara,Maluku,Maluku,8102,malukutenggara,5.95,6.66,4.82,6.0,6.02,4.89,4.91,5.48,4.92,5.67
+8103,Central Maluku,81,Maluku,8,Maluku,Maluku Tengah,Maluku,Maluku,8103,malukutengah,4.91,7.52,4.12,3.69,4.16,5.28,5.36,5.26,5.02,4.16
+8104,Buru,81,Maluku,8,Maluku,Buru,Maluku,Maluku,8104,buru,3.14,2.51,5.03,5.21,2.92,3.65,4.11,3.74,3.95,4.45
+8105,Aru Islands,81,Maluku,8,Maluku,Kepulauan Aru,Maluku,Maluku,8105,kepulauanaru,3.02,3.38,4.59,5.93,6.44,6.54,4.79,3.63,3.5,3.26
+8106,West Seram,81,Maluku,8,Maluku,Seram Bagian Barat,Maluku,Maluku,8106,serambagianbarat,2.49,2.93,2.0,2.29,2.68,3.04,3.79,2.34,2.2,3.07
+8107,East Seram,81,Maluku,8,Maluku,Seram Bagian Timur,Maluku,Maluku,8107,serambagiantimur,2.27,2.43,2.01,2.64,2.64,2.7,3.51,1.64,1.72,3.86
+8108,Southwest Maluku,81,Maluku,8,Maluku,Maluku Barat Daya,Maluku,Maluku,8108,malukubaratdaya,2.97,4.74,5.0,5.98,5.65,4.42,4.14,3.73,5.25,3.29
+8109,South Buru,81,Maluku,8,Maluku,Buru Selatan,Maluku,Maluku,8109,buruselatan,2.16,3.66,2.15,2.04,2.26,3.1,2.98,2.42,2.87,2.26
+8171,Ambon City,81,Maluku,8,Maluku,Kota Ambon,Maluku,Maluku,8171,kotaambon,10.56,11.56,12.3,13.64,13.57,11.49,13.43,13.98,21.26,16.31
+8172,Tual City,81,Maluku,8,Maluku,Kota Tual,Maluku,Maluku,8172,kotatual,3.67,3.25,4.56,3.24,3.63,3.46,3.43,3.75,4.82,5.22
+8201,West Halmahera,82,North Maluku,8,Maluku,Halmahera Barat,Maluku Utara,Maluku,8201,halmaherabarat,2.64,2.73,2.79,2.3,3.58,4.25,4.59,2.65,3.96,2.94
+8202,Central Halmahera,82,North Maluku,8,Maluku,Halmahera Tengah,Maluku Utara,Maluku,8202,halmaheratengah,3.78,2.13,2.66,2.19,5.95,7.44,8.66,12.82,11.89,16.07
+8203,Sula Islands,82,North Maluku,8,Maluku,Kepulauan Sula,Maluku Utara,Maluku,8203,kepulauansula,1.73,2.69,2.83,2.97,4.17,3.32,2.35,2.46,2.69,2.44
+8204,South Halmahera,82,North Maluku,8,Maluku,Halmahera Selatan,Maluku Utara,Maluku,8204,halmaheraselatan,2.77,2.15,2.25,2.36,3.88,5.09,5.41,7.08,10.63,11.06
+8205,North Halmahera,82,North Maluku,8,Maluku,Halmahera Utara,Maluku Utara,Maluku,8205,halmaherautara,16.15,8.85,16.54,12.21,10.78,9.52,9.22,7.97,11.03,10.98
+8206,East Halmahera,82,North Maluku,8,Maluku,Halmahera Timur,Maluku Utara,Maluku,8206,halmaheratimur,3.6,3.12,6.19,8.24,6.14,6.15,6.31,5.13,3.63,3.64
+8207,Morotai Island,82,North Maluku,8,Maluku,Pulau Morotai,Maluku Utara,Maluku,8207,pulaumorotai,1.36,1.23,3.27,4.81,4.26,3.39,4.28,2.67,3.48,3.48
+8208,Taliabu Island,82,North Maluku,8,Maluku,Pulau Taliabu,Maluku Utara,Maluku,8208,pulautaliabu,2.31,1.86,6.12,1.59,1.08,4.01,2.65,1.71,2.45,1.11
+8271,Ternate City,82,North Maluku,8,Maluku,Kota Ternate,Maluku Utara,Maluku,8271,kotaternate,7.45,7.86,9.93,10.68,10.8,8.28,9.07,9.43,10.77,9.83
+8272,Tidore Islands City,82,North Maluku,8,Maluku,Kota Tidore Kepulauan,Maluku Utara,Maluku,8272,kotatidorekepulauan,4.75,5.04,6.62,6.72,7.41,9.0,6.8,5.45,5.78,5.02
+9101,Fakfak,91,West Papua,9,Papua,Fakfak,Papua Barat,Papua,9101,fakfak,3.39,4.0,2.98,3.26,3.11,3.63,3.31,2.42,1.58,1.44
+9102,Kaimana,91,West Papua,9,Papua,Kaimana,Papua Barat,Papua,9102,kaimana,2.68,3.95,3.63,4.05,2.64,3.27,3.31,2.37,2.3,3.29
+9103,Teluk Wondama,91,West Papua,9,Papua,Teluk Wondama,Papua Barat,Papua,9103,telukwondama,2.42,2.06,0.93,1.43,2.74,3.66,4.13,2.72,2.58,3.23
+9104,Teluk Bintuni,91,West Papua,9,Papua,Teluk Bintuni,Papua Barat,Papua,9104,telukbintuni,3.08,2.88,2.11,2.19,1.76,3.27,4.63,3.1,3.22,2.71
+9105,Manokwari,91,West Papua,9,Papua,Manokwari,Papua Barat,Papua,9105,manokwari,5.48,4.89,5.59,7.63,7.93,6.4,8.92,6.49,6.12,7.34
+9111,South Manokwari,91,West Papua,9,Papua,Manokwari Selatan,Papua Barat,Papua,9111,manokwariselatan,0.85,2.52,1.28,0.94,2.06,0.9,1.86,1.06,1.17,0.99
+9112,Pegunungan Arfak,91,West Papua,9,Papua,Pegunungan Arfak,Papua Barat,Papua,9112,pegununganarfak,1.05,0.9,0.7,0.84,0.87,0.67,0.65,0.35,0.59,1.09
+9201,Raja Ampat,92,Southwest Papua,9,Papua,Raja Ampat,Papua Barat Daya,Papua,9108,rajaampat,3.45,4.15,3.21,1.75,1.98,1.44,1.61,1.47,2.06,3.19
+9202,Sorong,92,Southwest Papua,9,Papua,Sorong,Papua Barat Daya,Papua,9107,sorong,5.11,5.52,5.75,4.54,4.17,5.66,5.71,5.2,7.47,9.59
+9203,South Sorong,92,Southwest Papua,9,Papua,Sorong Selatan,Papua Barat Daya,Papua,9106,sorongselatan,2.45,3.85,2.21,3.31,2.33,3.14,2.62,2.08,2.06,4.14
+9204,Maybrat,92,Southwest Papua,9,Papua,Maybrat,Papua Barat Daya,Papua,9110,maybrat,2.49,0.85,0.2,0.69,0.67,0.77,0.97,0.45,1.18,1.33
+9205,Tambrauw,92,Southwest Papua,9,Papua,Tambrauw,Papua Barat Daya,Papua,9109,tambrauw,0.74,0.99,0.47,0.48,0.75,0.64,0.72,0.38,0.67,1.15
+9271,Sorong City,92,Southwest Papua,9,Papua,Kota Sorong,Papua Barat Daya,Papua,9171,kotasorong,9.98,9.95,16.86,12.05,16.02,10.89,17.1,8.55,12.84,12.65
+9403,Jayapura,94,Papua,9,Papua,Jayapura,Papua,Papua,9403,jayapura,6.25,6.2,7.9,6.91,7.98,6.67,10.28,11.62,9.23,8.55
+9408,Yapen Islands,94,Papua,9,Papua,Kepulauan Yapen,Papua,Papua,9408,kepulauanyapen,4.29,5.3,3.88,3.67,4.68,4.18,5.06,1.83,1.77,3.69
+9409,Biak Numfor,94,Papua,9,Papua,Biak Numfor,Papua,Papua,9409,biaknumfor,6.14,2.03,1.13,1.3,8.55,8.29,5.47,2.13,1.76,2.11
+9419,Sarmi,94,Papua,9,Papua,Sarmi,Papua,Papua,9419,sarmi,0.6,2.41,0.46,1.24,1.46,1.68,1.46,1.13,1.59,1.92
+9420,Keerom,94,Papua,9,Papua,Keerom,Papua,Papua,9420,keerom,1.4,6.32,1.38,1.86,2.49,2.41,2.52,1.23,1.23,2.56
+9426,Waropen,94,Papua,9,Papua,Waropen,Papua,Papua,9426,waropen,0.84,0.66,0.39,0.38,0.36,1.06,0.72,0.59,0.44,0.78
+9427,Supiori,94,Papua,9,Papua,Supiori,Papua,Papua,9427,supiori,1.18,1.98,1.34,1.6,1.29,1.56,1.74,1.0,1.55,1.93
+9428,Mamberamo Raya,94,Papua,9,Papua,Mamberamo Raya,Papua,Papua,9428,mamberamoraya,1.13,1.59,1.26,0.73,0.65,0.61,0.5,0.5,0.86,0.47
+9471,Jayapura City,94,Papua,9,Papua,Kota Jayapura,Papua,Papua,9471,kotajayapura,12.51,12.89,14.26,19.29,18.16,13.65,19.63,20.76,17.35,17.61
+9501,Merauke,95,South Papua,9,Papua,Merauke,Papua Selatan,Papua,9401,merauke,7.3,8.46,8.47,6.54,8.11,6.77,7.45,8.27,8.64,7.4
+9502,Boven Digoel,95,South Papua,9,Papua,Boven Digoel,Papua Selatan,Papua,9413,bovendigoel,2.09,2.17,2.71,2.55,2.5,2.45,3.13,2.54,2.7,2.12
+9503,Mappi,95,South Papua,9,Papua,Mappi,Papua Selatan,Papua,9414,mappi,1.42,1.72,2.36,2.66,2.21,2.56,1.6,4.9,3.21,3.18
+9504,Asmat,95,South Papua,9,Papua,Asmat,Papua Selatan,Papua,9415,asmat,3.86,4.75,2.58,2.05,2.12,2.25,1.95,4.59,3.54,2.26
+9601,Mimika,96,Central Papua,9,Papua,Mimika,Papua Tengah,Papua,9412,mimika,15.31,11.69,19.5,11.3,10.24,13.05,20.08,20.23,29.35,34.39
+9602,Dogiyai,96,Central Papua,9,Papua,Dogiyai,Papua Tengah,Papua,9434,dogiyai,1.03,1.18,1.07,1.14,0.96,0.85,1.05,5.07,1.83,2.07
+9603,Deiyai,96,Central Papua,9,Papua,Deiyai,Papua Tengah,Papua,9436,deiyai,1.05,0.92,0.25,0.14,0.31,0.33,0.6,5.26,9.17,14.03
+9604,Nabire,96,Central Papua,9,Papua,Nabire,Papua Tengah,Papua,9404,nabire,1.65,4.05,3.84,3.33,4.53,6.03,7.03,5.27,7.61,9.42
+9605,Paniai,96,Central Papua,9,Papua,Paniai,Papua Tengah,Papua,9410,paniai,2.12,1.68,2.28,1.93,2.06,2.15,1.62,1.53,1.8,2.12
+9606,Intan Jaya,96,Central Papua,9,Papua,Intan Jaya,Papua Tengah,Papua,9435,intanjaya,0.69,1.63,0.47,0.79,1.14,1.74,2.39,2.02,1.59,1.77
+9607,Puncak,96,Central Papua,9,Papua,Puncak,Papua Tengah,Papua,9433,puncak,2.42,0.78,7.79,0.39,0.82,1.52,0.55,0.37,1.07,0.64
+9608,Puncak Jaya,96,Central Papua,9,Papua,Puncak Jaya,Papua Tengah,Papua,9411,puncakjaya,1.17,1.74,0.86,1.07,0.77,1.22,1.46,1.08,0.96,0.77
+9701,Nduga,97,Papua Pegunungan,9,Papua,Nduga,Papua Pegunungan,Papua,9429,nduga,0.36,1.04,1.93,0.75,0.86,0.63,0.63,0.28,0.64,0.3
+9702,Jayawijaya,97,Papua Pegunungan,9,Papua,Jayawijaya,Papua Pegunungan,Papua,9402,jayawijaya,5.59,4.77,5.07,5.88,4.04,4.61,2.96,4.35,4.94,5.78
+9703,Lanny Jaya,97,Papua Pegunungan,9,Papua,Lanny Jaya,Papua Pegunungan,Papua,9430,lannyjaya,1.39,0.78,4.3,1.49,1.94,1.18,0.75,0.46,0.55,0.7
+9704,Tolikara,97,Papua Pegunungan,9,Papua,Tolikara,Papua Pegunungan,Papua,9418,tolikara,1.31,1.74,0.62,1.11,0.63,1.14,0.97,1.37,0.96,1.78
+9705,Central Mamberamo,97,Papua Pegunungan,9,Papua,Mamberamo Tengah,Papua Pegunungan,Papua,9431,mamberamotengah,1.48,1.24,0.97,0.67,2.11,1.11,1.07,0.67,0.71,0.71
+9706,Yalimo,97,Papua Pegunungan,9,Papua,Yalimo,Papua Pegunungan,Papua,9432,yalimo,1.54,1.53,2.02,1.87,1.78,0.78,1.07,0.77,1.06,1.06
+9707,Yahukimo,97,Papua Pegunungan,9,Papua,Yahukimo,Papua Pegunungan,Papua,9416,yahukimo,1.96,1.68,1.43,1.11,2.01,1.47,1.26,0.89,0.79,0.83
+9708,Pegunungan Bintang,97,Papua Pegunungan,9,Papua,Pegunungan Bintang,Papua Pegunungan,Papua,9417,pegununganbintang,1.5,1.34,0.85,0.76,1.33,1.86,0.78,3.63,2.31,0.77
