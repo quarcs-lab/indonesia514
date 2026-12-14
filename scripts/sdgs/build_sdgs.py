@@ -9,8 +9,8 @@ Run from the repository root:
         --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE --health-file RAW_HEALTH_FILE \
         --podes-file RAW_PODES_FILE --forest-dir RAW_FOREST_DIR \
         --finance-file RAW_FINANCE_FILE --spending-file RAW_SPENDING_FILE \
-        --stunting-file RAW_STUNTING_FILE
-        --mangrove-file RAW_MANGROVE_FILE
+        --stunting-file RAW_STUNTING_FILE \
+        --mangrove-file RAW_MANGROVE_FILE --pm25-popw-file RAW_PM25_POPW_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
 
@@ -111,6 +111,11 @@ RAW_MANGROVE_FILE (Goal 14): mangrove_kabkota_gmw4112.csv, written by
 scripts/satellite/gmw_mangrove.py from the Global Mangrove Watch v4.1.12 tiles: km2 of
 mangrove per district, part (inside the district boundary, or outside every boundary in the
 district's Thiessen cell and inside Indonesia) and year 1985-2025. See mangrove_extent().
+
+RAW_PM25_POPW_FILE (Goal 11): ghsl_kabkota_pm25_popw.csv, written by
+scripts/satellite/ghsl_district.py: annual mean PM2.5 (ACAG SatPM V6.GL.03, global 0.01-degree
+files) weighted by the GHSL R2023A population grid (GHS-POP), per district and year 1998-2024,
+with the share of the population in cells that have a PM2.5 value. See pm25_popw().
 
 Goal 11 comes from a file already in this repository: pm25/pm25_annual.csv.gz (PM2.5).
 
@@ -1029,6 +1034,31 @@ def gini_ratio(path):
     return long_by_id(wide.reindex(index=ids["districtID"], columns=GINI_YEARS), "gini_ratio", GINI_SOURCE)
 
 
+PM25_POPW_YEARS = list(range(1998, 2025))
+PM25_POPW_SOURCE = "ACAG SatPM V6.GL.03 weighted by GHSL GHS-POP R2023A, Indonesia514 district sums"
+
+
+def pm25_popw(path):
+    """Annual mean PM2.5 weighted by population (micrograms per m3), SDG 11.6.2, 1998-2024.
+
+    Each 0.01-degree PM2.5 cell counts with the GHS-POP population of the district that lives in
+    it; see scripts/satellite/ghsl_district.py. The script stops unless every district has a value
+    in every year and at least 99% of its population lies in cells with a PM2.5 value.
+    """
+    raw = pd.read_csv(path)
+    if list(raw.columns) != ["districtID", "year", "pm25_popw", "pop_share_with_pm"]:
+        sys.exit(f"{path}: expected the columns districtID, year, pm25_popw, pop_share_with_pm")
+    if raw.duplicated(["districtID", "year"]).any() or sorted(raw["year"].unique()) != PM25_POPW_YEARS:
+        sys.exit(f"{path}: expected one row per district and year {PM25_POPW_YEARS[0]}-{PM25_POPW_YEARS[-1]}")
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
+    if set(raw["districtID"]) != set(ids) or len(raw) != len(ids) * len(PM25_POPW_YEARS):
+        sys.exit(f"{path}: does not have the {N_DISTRICTS} districts in every year")
+    if raw["pm25_popw"].isna().any() or (raw["pm25_popw"] <= 0).any() or (raw["pop_share_with_pm"] < 0.99).any():
+        sys.exit(f"{path}: missing or non-positive values, or less than 99% of the population covered")
+    wide = raw.pivot(index="districtID", columns="year", values="pm25_popw").reindex(ids)
+    return long_by_id(wide.round(3), "air_pm25_popw", PM25_POPW_SOURCE)
+
+
 def pm25():
     """Annual mean PM2.5 (micrograms per m3), area mean over each district, from pm25/pm25_annual.csv.gz."""
     raw = pd.read_csv("pm25/pm25_annual.csv.gz", usecols=["districtID", "year", "pm25_mean", "complete_year"])
@@ -1075,6 +1105,9 @@ def main():
     parser.add_argument("--stunting-file", required=True,
                         help="stunting prevalence by district, Kemenkes SSGI 2021, 2022, 2024 and SKI 2023 "
                              "(stunting_kabkota.csv)")
+    parser.add_argument("--pm25-popw-file", required=True,
+                        help="population-weighted PM2.5 by district and year, written by "
+                             "scripts/satellite/ghsl_district.py (ghsl_kabkota_pm25_popw.csv)")
     parser.add_argument("--mangrove-file", required=True,
                         help="mangrove area by district, part and year from Global Mangrove Watch v4.1.12, "
                              "written by scripts/satellite/gmw_mangrove.py (mangrove_kabkota_gmw4112.csv)")
@@ -1101,7 +1134,7 @@ def main():
              rural_access(args.rai_file), pm25(), podes_villages(args.podes_file),
              forest_cover(args.forest_dir), local_revenue(args.finance_file),
              essential_spending(args.spending_file), stunting(args.stunting_file),
-             mangrove_extent(args.mangrove_file)]
+             mangrove_extent(args.mangrove_file), pm25_popw(args.pm25_popw_file)]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
     unknown_ids = set(df["districtID"]) - set(ids["districtID"])
