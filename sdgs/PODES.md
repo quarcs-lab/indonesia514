@@ -1,6 +1,6 @@
 # Podes indicators: villages by district, 2024 and 2025
 
-Seven SDG indicators in [`sdgs.csv.gz`](sdgs.csv.gz) come from the village potential census (*Potensi Desa*, Podes) of BPS Statistics Indonesia: Podes 2024 and its 2025 update (*Pemutakhiran Podes 2025*). Each one is a **percent of villages** (*desa* and *kelurahan*, including the few UPT/SPT settlement units) in the district, not a percent of people or households.
+Thirteen SDG indicators in [`sdgs.csv.gz`](sdgs.csv.gz) come from the village potential census (*Potensi Desa*, Podes) of BPS Statistics Indonesia: Podes 2024 and its 2025 update (*Pemutakhiran Podes 2025*). Each one is a **percent of villages** (*desa* and *kelurahan*, including the few UPT/SPT settlement units) in the district, not a percent of people or households.
 
 | Code | Goal | Target | Indicator | Direction |
 | --- | --- | --- | --- | --- |
@@ -11,14 +11,20 @@ Seven SDG indicators in [`sdgs.csv.gz`](sdgs.csv.gz) come from the village poten
 | `village_pollution` | 11 | 11.6 (supporting) | Villages with any environmental pollution (water, soil or air): 100 minus the villages without pollution | lower is better |
 | `village_natural_disaster` | 13 | 13.1 (supporting) | Villages hit by at least one natural disaster: 100 minus the villages without a disaster | lower is better |
 | `village_early_warning` | 13 | 13.1 (supporting) | Villages with a natural disaster early warning system | higher is better |
+| `village_waste_collected` | 11 | 11.6 (proxy for 11.6.1) | Villages where most families have their waste collected (2024 only) | higher is better |
+| `village_waste_recycling` | 12 | 12.5 (proxy for 12.5.1) | Villages with waste processing or recycling | higher is better |
+| `village_waste_to_water` | 14 | 14.1 (supporting) | Villages where most families dump their waste into a river, canal, lake, the sea or a drainage ditch (2024 only) | lower is better |
+| `village_crime` | 16 | 16.1 (supporting) | Villages with at least one crime in the last year: 100 minus the villages without crime (2024 only) | lower is better |
+| `village_murder` | 16 | 16.1 (proxy for 16.1.1) | Villages with a murder in the last year (2024 only) | lower is better |
+| `village_mass_fight` | 16 | 16.1 (supporting) | Villages with a mass fight (*perkelahian massal*) in the last year | lower is better |
 
-The year is the edition: **2024** = Podes 2024 (a full census of all villages), **2025** = Pemutakhiran Podes 2025.
+The year is the edition: **2024** = Podes 2024 (a full census of all villages), **2025** = Pemutakhiran Podes 2025. Waste disposal, crime and murder are only in the 2024 publications.
 
 ## Source
 
 * **BPS provincial offices**, *Statistik Potensi Desa Provinsi …* (DKI Jakarta: *Statistik Potensi Kelurahan Provinsi DKI Jakarta*), editions 2024 and 2025, one publication per province and edition (76 PDFs). The national publication *Statistik Potensi Desa Indonesia* gives provinces only; the provincial publications give the same tables by district.
 * Downloaded as PDF through the BPS Web API (https://webapi.bps.go.id/) by the maintainers on 13 December 2026. The publication ids are listed at the end of this page.
-* Tables used (numbers vary a little by province): type of cooking fuel used by most families (2024: 3.2; 2025: 2.3), mobile internet signal (7.3; 4.7), environmental pollution (14.2; 2.5), natural disaster mitigation (15.1; 8.1) and natural disasters (15.2; 8.2).
+* Tables used (numbers vary a little by province): type of cooking fuel used by most families (2024: 3.2; 2025: 2.3), mobile internet signal (7.3; 4.7), environmental pollution (14.2; 2.5), natural disaster mitigation (15.1; 8.1), natural disasters (15.2; 8.2), environmental conservation and waste processing (3.6; 2.7) and mass fights (18.2; 8.5); 2024 only: place of waste disposal of most families (3.5) and crime by type (18.4).
 * **Licence:** BPS terms of use. Cite BPS (*Statistik Potensi Desa Provinsi …*, the edition year) when you use these data.
 
 ## Processing
@@ -27,7 +33,7 @@ The PDFs, the scripts that read them and the intermediate tables are kept by the
 
 1. **Reading the tables.** Values are read from the word positions on each PDF page and placed in their column by the printed column numbers "(1) (2) …". The publications of DKI Jakarta 2024, West Papua 2024 and Southeast Sulawesi 2025, and some pages of Bengkulu 2024, are scanned images without text; they were read by optical character recognition (the macOS Vision text recogniser and RapidOCR, several passes per page, with the reading of each word chosen by vote).
 2. **Checks.** For every table and province: one row per district plus the province total; the rows of each column add up to the printed province total; categories that exclude each other add up to the printed "Jumlah"; and the number of villages of a district is the same in every table. A column that fails a check is not corrected by guessing: it is dropped, and the indicator has no value for that province and year (see *Gaps*).
-3. **Corrections proven by other numbers.** A few misprints are replaced only where other figures in the same publication prove the right value, for example a printed total of 1,476 for 3,476 in a Central Java 2024 table (the rows add up to 3,476, and 5,087 + 3,476 = 8,563 villages). Where the text of a printed total cannot be read (Bengkulu 2024, pollution) it is computed from the rows; for that table all values and totals were compared with the page image. Riau 2025 prints only the cooking fuel columns that are used (LPG 12 kg, LPG 3 kg, city gas); they add up to the printed total, so the other fuels are 0.
+3. **Corrections proven by other numbers.** A few misprints are replaced only where other figures in the same publication prove the right value, for example a printed total of 1,476 for 3,476 in a Central Java 2024 table (the rows add up to 3,476, and 5,087 + 3,476 = 8,563 villages). Where the text of a printed total cannot be read (Bengkulu 2024, pollution) it is computed from the rows; for that table all values and totals were compared with the page image. The same rule fixed four cells of the newer tables: in the mass fight tables of 2024, Cilacap (printed "–", 4; the rows then add up to the printed total, and table 18.1 of the same publication counts the same villages) and Lebak (printed "–", 6); in the environmental management table of Highland Papua 2025, Tolikara (printed "–", 2: "Ada" plus "Tidak ada" must equal the villages). The crime and mass fight tables of Bengkulu 2024 have totals that cannot be read; they are computed from the rows. The mass fight table of West Papua 2024 is a scanned page that the OCR could not read reliably; its 24 numbers were typed from the page image and pass the same checks. Riau 2025 prints only the cooking fuel columns that are used (LPG 12 kg, LPG 3 kg, city gas); they add up to the printed total, so the other fuels are 0.
 4. **Districts.** Rows are matched to `districtID` by their order in the table, which follows the BPS district code in every province (checked for all 514 districts; the names that differ are official renamings: Mamuju Utara → Pasangkayu, Maluku Tenggara Barat → Kepulauan Tanimbar, Toba Samosir → Toba).
 5. **Percent.** Each count is divided by the number of villages of the district: in 2024 villages with plus villages without a base transceiver station (BTS); in 2025 the "Jumlah" of the signal table. Both equal the "Jumlah" of the cooking fuel table in every district that has one. Values are rounded to 2 decimals. Indonesia: 84,276 villages in 2024 and 84,139 in 2025.
 
@@ -48,6 +54,9 @@ Missing values carry the flag `not_in_source` in `sdgs.csv.gz`.
 * **Natural disasters** cover different periods: 2023 to April 2024 (Podes 2024) and January 2024 to May 2025 (2025 update). The periods overlap and differ in length, so the two years are not comparable. The indicator includes geophysical hazards (earthquakes, volcanic eruptions, tsunami) as well as climate-related ones.
 * **Papua 2025.** In nine districts of Papua, Central Papua and Highland Papua (Mamberamo Raya, Dogiyai, Nabire, Paniai, Nduga, Jayawijaya, Mamberamo Tengah, Yalimo, Pegunungan Bintang) some villages could not be surveyed in 2025 for security and other reasons; the percent is of the villages surveyed.
 * **Villages, not people.** A village counts once whatever its population, so the percent of villages is not the percent of the population of the district.
+* **Waste dumped into water.** `village_waste_to_water` adds two answers of the waste disposal table: river, irrigation canal, lake or sea, and drainage ditch. Central Sulawesi 2024 prints the two as one column, so its value is that column.
+* **Waste processing or recycling.** Neither table states a reference period; the 2025 column is "sampah/limbah", the 2024 column "sampah".
+* **Crime is reported by the village head**, not taken from police records. Crime that is not reported to the village office is not counted, which probably explains the low values in the remote highlands of Papua. In cities with few kelurahan one murder or mass fight moves the percent a lot (Cimahi City: 4 of 15 kelurahan with a murder in 2024).
 * **Mobile signal 2024.** In 2024 the internet signal was asked only in villages with a mobile phone signal; villages without one are counted as without a 4G/5G signal, as in 2025.
 
 ## Publications

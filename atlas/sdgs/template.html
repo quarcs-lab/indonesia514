@@ -406,12 +406,12 @@ const TOPO = /*__TOPO__*/;</script>
 const T = {
   id:{eyebrow:"Indonesia514 · Atlas TPB/SDGs",title:"Atlas TPB/SDGs Kabupaten/Kota",
     dek:"Indikator Tujuan Pembangunan Berkelanjutan untuk 514 kabupaten/kota di Indonesia: peta, skor 0–100, profil wilayah, dan peringkat. Data dari repositori Indonesia514; goal lain ditambahkan begitu datanya tersedia.",
-    goalnote:(a,n)=>`${a} dari 17 goal sudah ada datanya. Pilih ubin goal untuk melihat indikatornya; ubin pucat belum tersedia.`,
+    goalnote:(a,n)=>a===17?`Ke-17 goal sudah ada datanya. Pilih ubin goal untuk melihat indikatornya.`:`${a} dari 17 goal sudah ada datanya. Pilih ubin goal untuk melihat indikatornya; ubin pucat belum tersedia.`,
     indexTile:"Indeks TPB",soon:"Belum tersedia",
     indicator:"Indikator",show:"Tampilkan",mValue:"Nilai",mScore:"Skor 0–100",year:"Tahun",province:"Provinsi",find:"Cari kab/kota",reset:"Atur ulang",
     allProv:"Semua provinsi",maphint:"Gulir/cubit untuk zoom · klik untuk detail",
     kMedian:"Median nasional",kN:"Kab/kota berdata",kMean:"Rata-rata",kBest:"Terbaik",kWorst:"Terburuk",vs:"vs",
-    kab:"Kabupaten",kota:"Kota",noData:"Tidak ada data",notApp:"Tidak berlaku",notAppTip:"Tidak berlaku: kota tanpa penduduk perdesaan",
+    kab:"Kabupaten",kota:"Kota",noData:"Tidak ada data",notApp:"Tidak berlaku",notAppTip:"Tidak berlaku",
     mapSub:"Klik wilayah atau pilih dari tabel. Batas wilayah: 514 kab/kota (Indonesia514, disederhanakan).",
     quantile:"Kuantil (5 kelas)",scoreLeg:"Skor",higherWorse:"Nilai lebih tinggi = lebih buruk",parityBetter:"Mendekati 1 (paritas) = lebih baik",higherBetter:"Nilai lebih tinggi = lebih baik",scoreDir:"0 = terburuk, 100 = terbaik",
     detailTitle:"Profil wilayah",detailEmpty:"Pilih satu kabupaten/kota untuk melihat profilnya.",
@@ -450,12 +450,12 @@ const T = {
     addCmp:"+ Bandingkan",provMed:p=>`Median ${p}`,nDist:"514 kab/kota"},
   en:{eyebrow:"Indonesia514 · SDG Atlas",title:"SDGs Atlas of Indonesia's 514 Districts",
     dek:"Sustainable Development Goals indicators for Indonesia's 514 districts and cities: maps, 0–100 scores, district profiles and rankings. Data from the Indonesia514 repository; more goals are added as their data becomes available.",
-    goalnote:(a,n)=>`${a} of 17 goals have data so far. Pick a goal tile to see its indicators; pale tiles are not available yet.`,
+    goalnote:(a,n)=>a===17?`All 17 goals have data. Pick a goal tile to see its indicators.`:`${a} of 17 goals have data so far. Pick a goal tile to see its indicators; pale tiles are not available yet.`,
     indexTile:"SDG index",soon:"Not available yet",
     indicator:"Indicator",show:"Show",mValue:"Value",mScore:"Score 0–100",year:"Year",province:"Province",find:"Find a district",reset:"Reset",
     allProv:"All provinces",maphint:"Scroll/pinch to zoom · click for detail",
     kMedian:"National median",kN:"Districts with data",kMean:"Mean",kBest:"Best",kWorst:"Worst",vs:"vs",
-    kab:"Regency",kota:"City",noData:"No data",notApp:"Not applicable",notAppTip:"Not applicable: city without rural population",
+    kab:"Regency",kota:"City",noData:"No data",notApp:"Not applicable",notAppTip:"Not applicable",
     mapSub:"Click a district or pick one from the table. Boundaries: 514 districts (Indonesia514, simplified).",
     quantile:"Quantiles (5 classes)",scoreLeg:"Score",higherWorse:"Higher value = worse",higherBetter:"Higher value = better",parityBetter:"Closer to 1 (parity) = better",scoreDir:"0 = worst, 100 = best",
     detailTitle:"District profile",detailEmpty:"Select a district to see its profile.",
@@ -582,6 +582,7 @@ const val = (i,y=st.year,m=M) => { const v=m.get(i,y); return v==null?null:v; };
 // Districts for which the shown indicator is not defined (flag not_applicable in sdgs.csv.gz).
 const NA = new Map(IND.map(i=>[i.key,new Set(i.na||[])]));
 const isNA = (i,m=M) => m.kind==="ind" && NA.get(m.key).has(i);
+const naTip = (m=M) => m.ind&&m.ind.naTip ? `${t("notAppTip")}: ${L(m.ind.naTip)}` : t("notAppTip");
 const prevYear = (y,m=M) => { const k=m.years.indexOf(y); return k>0?m.years[k-1]:null; };
 const better = d => d==null||d===0 ? "" : ((d>0)===M.hib ? "good":"bad");
 // Best first. An indicator with a fixed best value (target, e.g. parity 1) ranks by distance to it.
@@ -655,7 +656,7 @@ function showTip(e,i){
   const v=val(i), c=scale.color(i);
   tip.innerHTML=`<b>${dName(i)}</b><br><span class="m">${pName(dProv(i))} · ${typeLabel(i)}</span><br>`+
     `${c?`<span class="sw" style="background:${c}"></span>`:""}${L(M.short)} ${st.year}: <b>${fmt(v,M.dec)}</b>${v!=null?uSfx():""}`+
-    (v==null?`<br><span class="m">${isNA(i)?t("notAppTip"):t("noData")}</span>`:"");
+    (v==null?`<br><span class="m">${isNA(i)?naTip():t("noData")}</span>`:"");
   const r=mapbox.getBoundingClientRect(); let x=e.clientX-r.left+14, y=e.clientY-r.top+14;
   tip.style.opacity=1; const tw=tip.offsetWidth, th=tip.offsetHeight;
   if(x+tw>r.width-6) x=e.clientX-r.left-tw-14; if(y+th>r.height-6) y=e.clientY-r.top-th-14;
@@ -678,7 +679,7 @@ function drawLegend(){
   const dir=scale.type==="score"?t("scoreDir"):(M.target!=null?t("parityBetter"):M.hib?t("higherBetter"):t("higherWorse"));
   el.innerHTML=`<span class="ttl">${ttl}</span>`+scale.bins.map(b=>`<button type="button" class="li" data-k="${b.key}" aria-pressed="${st.cls===b.key}"><span class="sw" style="background:${b.color}"></span>${b.label}<span class="n">${counts.get(b.key)||0}</span></button>`).join("")
     +((counts.get(null)||0)?`<span class="li" style="cursor:default"><span class="sw" style="background:var(--nodata)"></span>${t("noData")}<span class="n">${counts.get(null)}</span></span>`:"")
-    +(nNA?`<span class="li" style="cursor:default" title="${t("notAppTip")}"><span class="sw na"></span>${t("notApp")}<span class="n">${nNA}</span></span>`:"")
+    +(nNA?`<span class="li" style="cursor:default" title="${naTip()}"><span class="sw na"></span>${t("notApp")}<span class="n">${nNA}</span></span>`:"")
     +`<span class="dir">${dir}</span>`;
   el.querySelectorAll("button.li").forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; st.cls=(st.cls===k)?null:k; renderAll(false); });
 }

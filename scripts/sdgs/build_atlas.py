@@ -97,6 +97,14 @@ SHORT = {
     "village_early_warning": ("Villages with disaster early warning", "Desa dengan peringatan dini bencana"),
     "forest_primary": ("Primary forest (% of land)", "Hutan primer (% daratan)"),
     "tree_cover": ("Tree cover (% of land)", "Tutupan pohon (% daratan)"),
+    "village_waste_collected": ("Villages with waste collection", "Desa dengan sampah diangkut"),
+    "village_waste_recycling": ("Villages recycling waste", "Desa dengan daur ulang sampah"),
+    "village_waste_to_water": ("Villages dumping waste into water", "Desa membuang sampah ke perairan"),
+    "village_crime": ("Villages with crime", "Desa dengan kejahatan"),
+    "village_murder": ("Villages with a murder", "Desa dengan pembunuhan"),
+    "village_mass_fight": ("Villages with a mass fight", "Desa dengan perkelahian massal"),
+    "pad_share": ("Own-source revenue (PAD) share", "Porsi PAD"),
+    "local_tax_share": ("Regional tax share of revenue", "Porsi pajak daerah"),
 }
 # Indicators shown in the atlas but left out of goal scores and the SDG index, because
 # their years or districts are too sparse: counted, they would shift the goal score in
@@ -137,7 +145,16 @@ NOT_IN_INDEX = {
 # Podes (village potential census) 2024 and its 2025 update: two years only.
 NOT_IN_INDEX.update({k: ("only 2024 and 2025 (Podes)", "hanya 2024 dan 2025 (Podes)") for k in [
     "village_water_pollution", "village_clean_cooking", "village_4g_signal", "village_air_pollution",
-    "village_pollution", "village_natural_disaster", "village_early_warning"]})
+    "village_pollution", "village_natural_disaster", "village_early_warning", "village_waste_recycling",
+    "village_mass_fight"]})
+NOT_IN_INDEX.update({k: ("one year only (Podes 2024)", "hanya satu tahun (Podes 2024)") for k in [
+    "village_waste_collected", "village_waste_to_water", "village_crime", "village_murder"]})
+# Goal 17: the six areas of DKI Jakarta have no budget of their own.
+NOT_IN_INDEX.update({k: ("no value for the six areas of DKI Jakarta (no budget of their own): counted, "
+                         "they would have no index",
+                         "tidak ada untuk enam wilayah DKI Jakarta (tanpa APBD sendiri): di indeks, "
+                         "wilayah itu tidak punya indeks")
+                     for k in ["pad_share", "local_tax_share"]})
 # Goal 15: forest depends on geography first (cities and most of Java have almost none),
 # and more forest goes with more poverty (rank correlation with P0 in 2023: +0.30 for
 # primary forest, +0.37 for tree cover).
@@ -146,6 +163,13 @@ NOT_IN_INDEX.update({k: ("larger in remote, poorer districts (rank correlation w
                          "lebih besar di kab/kota terpencil dan miskin (korelasi peringkat dengan P0 +0,30 "
                          "sampai +0,37) dan hampir nol di kota: di indeks, kab/kota miskin terangkat")
                      for k in ["forest_primary", "tree_cover"]})
+# Why an indicator does not apply to some districts (flag not_applicable), shown in the map
+# tooltip and legend. Indicators not listed show only "Not applicable".
+NA_REASON = {
+    "rural_access": ("city without rural population", "kota tanpa penduduk perdesaan"),
+    "pad_share": ("DKI Jakarta area without a budget of its own", "wilayah DKI Jakarta tanpa APBD sendiri"),
+    "local_tax_share": ("DKI Jakarta area without a budget of its own", "wilayah DKI Jakarta tanpa APBD sendiri"),
+}
 # Indicators whose best value is fixed rather than the upper percentile: for the ratio of
 # female to male schooling, parity (1) is the best; a ratio above 1 also scores 100.
 BEST_FIXED = {"gender_schooling_ratio": 1.0, "lfpr_ratio": 1.0}
@@ -193,6 +217,8 @@ def main():
             "sdg": "" if pd.isna(m["sdg_indicator"]) else str(m["sdg_indicator"]),
             "label": {"en": m["name_en"], "id": m["name_id"]},
             "short": {"en": SHORT[m["indicator"]][0], "id": SHORT[m["indicator"]][1]},
+            "naTip": ({"en": NA_REASON[m["indicator"]][0], "id": NA_REASON[m["indicator"]][1]}
+                      if m["indicator"] in NA_REASON else None),
             "unit": {"en": UNIT[m["unit"]][0], "id": UNIT[m["unit"]][1]},
             "higherIsBetter": m["direction"] == "higher_better",
             "decimals": decimals,

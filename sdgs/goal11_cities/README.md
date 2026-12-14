@@ -1,6 +1,6 @@
 # Goal 11: Sustainable cities and communities
 
-District indicators for Goal 11 (*make cities and human settlements inclusive, safe, resilient and sustainable*): adequate housing (target 11.1) and air quality (target 11.6). The format, flags and the long file shared by all goals are described in [`sdgs/README.md`](../README.md).
+District indicators for Goal 11 (*make cities and human settlements inclusive, safe, resilient and sustainable*): adequate housing (target 11.1), air quality and waste collection (target 11.6). The format, flags and the long file shared by all goals are described in [`sdgs/README.md`](../README.md).
 
 ## Files in this folder
 
@@ -10,8 +10,9 @@ District indicators for Goal 11 (*make cities and human settlements inclusive, s
 | `air_pm25.csv` | Annual mean PM2.5: `pm25_1998` … `pm25_2024` |
 | `village_air_pollution.csv` | Villages with air pollution (Podes): `cemarudara_2024`, `cemarudara_2025` |
 | `village_pollution.csv` | Villages with any environmental pollution (Podes): `cemar_2024`, `cemar_2025` |
+| `village_waste_collected.csv` | Villages where most families have their waste collected (Podes): `sampahangkut_2024` |
 
-The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicators `adequate_housing`, `air_pm25`, `village_air_pollution` and `village_pollution`).
+The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.csv.gz) (indicators `adequate_housing`, `air_pm25`, `village_air_pollution`, `village_pollution` and `village_waste_collected`).
 
 ## Indicators
 
@@ -21,6 +22,7 @@ The same values, with flags, are in the long file [`sdgs/sdgs.csv.gz`](../sdgs.c
 | `air_pm25` | Annual mean concentration of fine particulate matter (PM2.5), area mean over the district. *Rata-rata tahunan konsentrasi PM2.5, rata-rata wilayah kabupaten/kota* | µg/m³ (`ug/m3`) | 11.6.2 (proxy) | 1998–2024 |
 | `village_air_pollution` | Villages (desa/kelurahan) with air pollution. *Persentase desa/kelurahan yang mengalami pencemaran udara* | percent of villages | 11.6 (supporting) | 2024, 2025 |
 | `village_pollution` | Villages with any environmental pollution: water, soil or air. *Persentase desa/kelurahan yang mengalami pencemaran lingkungan* | percent of villages | 11.6 (supporting) | 2024, 2025 |
+| `village_waste_collected` | Villages where most families have their waste collected. *Persentase desa/kelurahan yang sebagian besar keluarganya membuang sampah dengan diangkut* | percent of villages | 11.6.1 (proxy) | 2024 |
 
 **Adequate housing.** BPS counts a home as adequate (*layak*) when it meets four conditions: at least 7.2 m² of floor area per person, a durable roof, walls and floor, improved drinking water, and improved sanitation (the last two as in [Goal 6](../goal06_water_sanitation/README.md)). SDG 11.1.1 counts the urban population living in slums or inadequate housing; the national indicator 11.1.1.(a) is the share of households in adequate housing, urban and rural together. Higher is better.
 
@@ -61,6 +63,16 @@ Percent of villages whose head reports air pollution (`village_air_pollution`), 
 
 * **Source:** BPS provincial publications *Statistik Potensi Desa Provinsi …*, editions 2024 (Podes 2024) and 2025 (Pemutakhiran Podes 2025), district tables read from the PDFs and checked against the printed totals. Sources, processing, gaps and comparability are described in [`sdgs/PODES.md`](../PODES.md). **Licence:** BPS terms of use; cite BPS.
 * **In the atlas:** shown, but not part of a goal score or the SDG index (only 2024 and 2025).
+
+## Villages with waste collection (Podes)
+
+Percent of villages where most families put their waste in a bin from which it is collected (*tempat sampah, kemudian diangkut*), from the Podes 2024 table of the place where most families dispose of their waste (*Banyaknya desa/kelurahan menurut jenis tempat pembuangan sampah sebagian besar keluarga …*, table 3.5 in most provinces). The other answers are a pit or burning, a river, canal, lake or the sea, a drainage ditch, and other; the answers add up to the number of villages in every district. Higher is better.
+
+* **Proxy for 11.6.1**, the share of municipal solid waste collected and managed in controlled facilities. This indicator counts villages, not tonnes of waste, and says nothing about where the collected waste goes.
+* **2024 only:** the 2025 update has no waste disposal table.
+* **Values:** all 514 districts. The median district has collection in 14.7% of its villages (mean 31.3%); 49 districts, mostly cities, have it in every village, and 18 in none. It is higher where poverty is lower (rank correlation with the poverty rate P0 of 2024: −0.57). The answers "river, canal, lake or sea" and "drainage ditch" are in [Goal 14](../goal14_life_below_water/README.md) (`village_waste_to_water`).
+* **Source:** BPS provincial publications *Statistik Potensi Desa Provinsi …*, 2024 edition, read from the PDFs and checked against the printed totals ([`sdgs/PODES.md`](../PODES.md)). **Licence:** BPS terms of use; cite BPS.
+* **In the atlas:** shown, but not part of a goal score or the SDG index (one year only).
 
 ## How to use
 
