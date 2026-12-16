@@ -108,6 +108,7 @@ SHORT = {
     "village_mass_fight": ("Villages with a mass fight", "Desa dengan perkelahian massal"),
     "pad_share": ("Own-source revenue (PAD) share", "Porsi PAD"),
     "local_tax_share": ("Regional tax share of revenue", "Porsi pajak daerah"),
+    "internet_use": ("Population using the internet", "Penduduk yang menggunakan internet"),
     "essential_spending_share": ("Spending on education, health and social protection",
                                  "Belanja pendidikan, kesehatan dan perlindungan sosial"),
     "mangrove_area": ("Mangrove area", "Luas mangrove"),
@@ -134,6 +135,10 @@ NOT_IN_INDEX = {
                       "counted, they would have no index",
                       "tidak ada nilai untuk 407 kab/kota-tahun (mis. Jawa Barat 2017-2020, tidak ada di publikasi): "
                       "di indeks, mereka tidak punya indeks"),
+    "internet_use": ("no value for 137 district-years (e.g. Central Java 2017-2018, not in the publication): "
+                     "counted, they would have no index",
+                     "tidak ada nilai untuk 137 kab/kota-tahun (mis. Jawa Tengah 2017-2018, tidak ada di publikasi): "
+                     "di indeks, mereka tidak punya indeks"),
     "unemployment": ("lower in poorer, agrarian districts where most work is informal (rank correlation "
                      "with poverty P0 -0.34): counted, it would lift poor districts in the index",
                      "lebih rendah di kab/kota miskin dan agraris yang kerjanya banyak informal (korelasi "

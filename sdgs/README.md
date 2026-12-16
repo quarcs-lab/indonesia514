@@ -35,7 +35,7 @@ sdgs/
 | 14 Life below water | [`goal14_life_below_water/`](goal14_life_below_water/README.md) | Villages where most families dump waste into water, Podes (supporting, target 14.1); mangrove area and its change since 2000, Global Mangrove Watch (target 14.2; part of SDG 6.6.1) | 2024; 1985–2025 and 2000–2025 |
 | 15 Life on land | [`goal15_life_on_land/`](goal15_life_on_land/README.md) | Primary forest as a percent of land area, satellite (proxy for SDG 15.1.1; below the official KLHK figure); tree cover as a percent of land area (supporting; tree cover is not forest) | 2001–2025; 2000–2025 |
 | 16 Peace, justice and strong institutions | [`goal16_institutions/`](goal16_institutions/README.md) | Villages with crime and with a murder (proxy for SDG 16.1.1), Podes; villages with a mass fight, Podes (supporting, target 16.1) | 2024; 2024–2025 |
-| 17 Partnerships for the goals | [`goal17_partnerships/`](goal17_partnerships/README.md) | Own-source revenue (PAD) and regional tax as a percent of district government revenue, DJPK and BPS (proxies for target 17.1 and SDG 17.1.2; not for the six areas of DKI Jakarta) | 2015–2024 |
+| 17 Partnerships for the goals | [`goal17_partnerships/`](goal17_partnerships/README.md) | Own-source revenue (PAD) and regional tax as a percent of district government revenue, DJPK and BPS (proxies for target 17.1 and SDG 17.1.2; not for the six areas of DKI Jakarta); population aged 5+ using the internet, BPS provincial Kesra publications (proxy for SDG 17.8.1; no values for Central Java 2017–2018 and some other province-years) | 2015–2024; 2017–2024 |
 
 ## Files
 
