@@ -72,6 +72,7 @@ SHORT = {
     "under5_mortality": ("Under-five mortality (SUPAS)", "Kematian balita (SUPAS)"),
     "infant_mortality": ("Infant mortality (SUPAS)", "Kematian bayi (SUPAS)"),
     "smoking": ("Tobacco use, age 15+", "Merokok, umur 15+"),
+    "health_insurance": ("Population with health insurance", "Penduduk yang memiliki jaminan kesehatan"),
     "mean_schooling": ("Mean years of schooling", "Rata-rata lama sekolah"),
     "expected_schooling": ("Expected years of schooling", "Harapan lama sekolah"),
     "gender_schooling_ratio": ("Schooling ratio female/male", "Rasio lama sekolah P/L"),
@@ -139,6 +140,10 @@ NOT_IN_INDEX = {
                      "counted, they would have no index",
                      "tidak ada nilai untuk 137 kab/kota-tahun (mis. Jawa Tengah 2017-2018, tidak ada di publikasi): "
                      "di indeks, mereka tidak punya indeks"),
+    "health_insurance": ("no value for 1,079 district-years (e.g. Aceh 2017-2020, no district table of ownership "
+                         "in the publication): counted, they would have no index",
+                         "tidak ada nilai untuk 1.079 kab/kota-tahun (mis. Aceh 2017-2020, tidak ada tabel kepemilikan "
+                         "per kab/kota di publikasi): di indeks, mereka tidak punya indeks"),
     "unemployment": ("lower in poorer, agrarian districts where most work is informal (rank correlation "
                      "with poverty P0 -0.34): counted, it would lift poor districts in the index",
                      "lebih rendah di kab/kota miskin dan agraris yang kerjanya banyak informal (korelasi "
