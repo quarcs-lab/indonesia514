@@ -92,6 +92,7 @@ SHORT = {
     "air_pm25_popw": ("PM2.5, population-weighted", "PM2.5, tertimbang penduduk"),
     "village_water_pollution": ("Villages with water pollution", "Desa dengan pencemaran air"),
     "village_clean_cooking": ("Villages cooking with clean fuel", "Desa memasak dengan bahan bakar bersih"),
+    "clean_cooking": ("Households cooking with clean fuel", "Rumah tangga memasak dengan bahan bakar bersih"),
     "village_4g_signal": ("Villages with 4G/5G signal", "Desa dengan sinyal 4G/5G"),
     "village_air_pollution": ("Villages with air pollution", "Desa dengan pencemaran udara"),
     "village_pollution": ("Villages with any pollution", "Desa dengan pencemaran"),
@@ -129,6 +130,10 @@ NOT_IN_INDEX = {
                    "hanya 2020-2025: di indeks, indeks tinggal 2020-2024"),
     "electricity": ("only 2021-2025: in the index it would cut the index to 2021-2024",
                     "hanya 2021-2025: di indeks, indeks tinggal 2021-2024"),
+    "clean_cooking": ("no value for 407 district-years (e.g. West Java 2017-2020, not in the publication): "
+                      "counted, they would have no index",
+                      "tidak ada nilai untuk 407 kab/kota-tahun (mis. Jawa Barat 2017-2020, tidak ada di publikasi): "
+                      "di indeks, mereka tidak punya indeks"),
     "unemployment": ("lower in poorer, agrarian districts where most work is informal (rank correlation "
                      "with poverty P0 -0.34): counted, it would lift poor districts in the index",
                      "lebih rendah di kab/kota miskin dan agraris yang kerjanya banyak informal (korelasi "
