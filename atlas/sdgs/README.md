@@ -30,6 +30,8 @@ An interactive atlas of the SDGs indicators in [`sdgs/`](../../sdgs/README.md) f
 
 Each indicator is rescaled to 0–100, where 0 is the worst and 100 the best district performance. The bounds are the 2.5th and 97.5th percentiles of all district-years of that indicator, so scores are comparable over time; values beyond the bounds are capped at 0 or 100. One exception, set in `BEST_FIXED` in `build_atlas.py`: for the ratios of female to male schooling and labour force participation (Goal 5) the best value is parity (1), so a ratio of 1 or above scores 100. This follows the SDSN SDG Index and the [Atlas de los ODS en Bolivia](https://atlasods.sdsnbolivia.org/), with one difference: 100 is the best observed district performance, not the 2030 target. The bounds are listed in the atlas notes.
 
+The full method, a worked example, the bounds of each indicator and a comparison with the Bolivia atlas (with the reasons for the differences) are in [`sdgs/METHODOLOGY.md`](../../sdgs/METHODOLOGY.md) (Bahasa Indonesia: [`sdgs/METODOLOGI.md`](../../sdgs/METODOLOGI.md)).
+
 Because most districts are close to the best values, the score distributions are skewed towards 100: differences among the lowest-scoring districts, mostly in Papua, stand out more than those at the top.
 
 ## Files
