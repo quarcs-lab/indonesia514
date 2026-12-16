@@ -10,7 +10,7 @@ Run from the repository root:
         --podes-file RAW_PODES_FILE --forest-dir RAW_FOREST_DIR \
         --finance-file RAW_FINANCE_FILE --spending-file RAW_SPENDING_FILE \
         --stunting-file RAW_STUNTING_FILE --clean-cooking-file RAW_CLEAN_COOKING_FILE \
-        --internet-file RAW_INTERNET_FILE \
+        --internet-file RAW_INTERNET_FILE --health-insurance-file RAW_HEALTH_INSURANCE_FILE \
         --mangrove-file RAW_MANGROVE_FILE --pm25-popw-file RAW_PM25_POPW_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
@@ -118,6 +118,11 @@ RAW_INTERNET_FILE (Goal 17): kesra_internet_kabkota.csv, the population aged 5 a
 used the internet in the last 3 months, one row per district and year 2017-2024, read from the
 district tables of the same provincial publications by build_kesra_internet_kabkota.py. The
 column `check` marks missing and removed values. See internet_use().
+
+RAW_HEALTH_INSURANCE_FILE (Goal 3): kesra_jaminan_kesehatan_kabkota.csv, the population with
+at least one health insurance, one row per district and year 2017-2024, read from the district
+tables of the same provincial publications by build_kesra_jaminan_kesehatan_kabkota.py. The
+column `check` marks missing and removed values. See health_insurance().
 
 RAW_MANGROVE_FILE (Goal 14): mangrove_kabkota_gmw4112.csv, written by
 scripts/satellite/gmw_mangrove.py from the Global Mangrove Watch v4.1.12 tiles: km2 of
@@ -874,10 +879,45 @@ def clean_cooking(path):
     return df
 
 
-INTERNET_YEARS = list(range(2017, 2025))
-# check values of the internet file: no value in the source / value removed
-INTERNET_MISSING = {"not_in_source", "hidden", "not_read"}
-INTERNET_REMOVED = {"source_error", "unverified"}
+KESRA_YEARS = list(range(2017, 2025))
+# check values of the Kesra files without estimates: no value in the source / value removed
+KESRA_MISSING = {"not_in_source", "hidden", "not_read"}
+KESRA_REMOVED = {"source_error", "unverified"}
+
+
+def kesra_table(path, column):
+    """One indicator read from the district tables of the provincial BPS publications Statistik
+    Kesejahteraan Rakyat (Susenas March), 2017-2024: one row per district and year, the value in
+    `column` and `check` empty, or no value and `check` saying why. `check` "not_in_source",
+    "hidden" (printed as NA) or "not_read": FLAG_MISSING; "source_error" or "unverified":
+    FLAG_REMOVED."""
+    raw = pd.read_csv(path, keep_default_na=False, na_values=[""])
+    if raw.duplicated(["districtID", "year"]).any():
+        sys.exit(f"{path}: duplicate (districtID, year) rows")
+    if sorted(raw["year"].unique()) != KESRA_YEARS:
+        sys.exit(f"{path}: expected the years {KESRA_YEARS}")
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
+    for year, part in raw.groupby("year"):
+        if set(part["districtID"]) != set(ids):
+            sys.exit(f"{path}: {year} does not have the {N_DISTRICTS} districts")
+    checks = set(raw["check"].dropna())
+    if checks - KESRA_MISSING - KESRA_REMOVED:
+        sys.exit(f"{path}: unknown values in column check: {sorted(checks - KESRA_MISSING - KESRA_REMOVED)}")
+    if (raw["check"].notna() & raw[column].notna()).any() or \
+            (raw["check"].isna() & raw[column].isna()).any():
+        sys.exit(f"{path}: a row has both a value and a check, or neither")
+    if ((raw[column] < 0) | (raw[column] > 100)).any():
+        sys.exit(f"{path}: {column} outside 0-100")
+    wide = raw.pivot(index="districtID", columns="year", values=column).reindex(ids)
+    df = long_by_id(wide, column, "")
+    df["source"] = [f"BPS, Statistik Kesejahteraan Rakyat Provinsi, edition {y} (Susenas March {y})" for y in df["year"]]
+    check = raw.set_index(["districtID", "year"])["check"]
+    check = [check.get(pair) for pair in zip(df["districtID"], df["year"])]
+    df.loc[[c in KESRA_MISSING for c in check], "flag"] = FLAG_MISSING
+    df.loc[[c in KESRA_REMOVED for c in check], "flag"] = FLAG_REMOVED
+    if (df["value"].isna() != df["flag"].isin([FLAG_MISSING, FLAG_REMOVED])).any():
+        sys.exit(f"{path}: a missing value without a flag")
+    return df
 
 
 def internet_use(path):
@@ -892,33 +932,23 @@ def internet_use(path):
       column repeats the female column) or "unverified" (a value did not pass the check of the
       reading): FLAG_REMOVED.
     """
-    raw = pd.read_csv(path, keep_default_na=False, na_values=[""])
-    if raw.duplicated(["districtID", "year"]).any():
-        sys.exit(f"{path}: duplicate (districtID, year) rows")
-    if sorted(raw["year"].unique()) != INTERNET_YEARS:
-        sys.exit(f"{path}: expected the years {INTERNET_YEARS}")
-    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
-    for year, part in raw.groupby("year"):
-        if set(part["districtID"]) != set(ids):
-            sys.exit(f"{path}: {year} does not have the {N_DISTRICTS} districts")
-    checks = set(raw["check"].dropna())
-    if checks - INTERNET_MISSING - INTERNET_REMOVED:
-        sys.exit(f"{path}: unknown values in column check: {sorted(checks - INTERNET_MISSING - INTERNET_REMOVED)}")
-    if (raw["check"].notna() & raw["internet_use"].notna()).any() or \
-            (raw["check"].isna() & raw["internet_use"].isna()).any():
-        sys.exit(f"{path}: a row has both a value and a check, or neither")
-    if ((raw["internet_use"] < 0) | (raw["internet_use"] > 100)).any():
-        sys.exit(f"{path}: internet_use outside 0-100")
-    wide = raw.pivot(index="districtID", columns="year", values="internet_use").reindex(ids)
-    df = long_by_id(wide, "internet_use", "")
-    df["source"] = [f"BPS, Statistik Kesejahteraan Rakyat Provinsi, edition {y} (Susenas March {y})" for y in df["year"]]
-    check = raw.set_index(["districtID", "year"])["check"]
-    check = [check.get(pair) for pair in zip(df["districtID"], df["year"])]
-    df.loc[[c in INTERNET_MISSING for c in check], "flag"] = FLAG_MISSING
-    df.loc[[c in INTERNET_REMOVED for c in check], "flag"] = FLAG_REMOVED
-    if (df["value"].isna() != df["flag"].isin([FLAG_MISSING, FLAG_REMOVED])).any():
-        sys.exit(f"{path}: a missing value without a flag")
-    return df
+    return kesra_table(path, "internet_use")
+
+
+def health_insurance(path):
+    """Population with at least one health insurance (BPJS Kesehatan PBI or non-PBI, Jamkesda,
+    private, employer), percent of all ages (Goal 3, proxy for SDG 3.8), 2017-2024: 100 minus
+    the column "none" of the district tables of the provincial BPS publications Statistik
+    Kesejahteraan Rakyat (Susenas March).
+
+    The file has one row per district and year. `check`:
+    * "not_in_source" (the edition has no district table of health insurance ownership, many
+      before the 2021 edition), "hidden" (the cell is printed as NA) or "not_read": FLAG_MISSING.
+    * "source_error" (the table is printed wrongly, e.g. West Nusa Tenggara 2020, whose column
+      "none" is shifted by one row) or "unverified" (an ownership table was read but its values
+      do not agree with the check of the reading): FLAG_REMOVED.
+    """
+    return kesra_table(path, "health_insurance")
 
 
 MANGROVE_YEARS = list(range(1985, 2026))   # Global Mangrove Watch v4.1.12
@@ -1225,6 +1255,9 @@ def main():
     parser.add_argument("--internet-file", required=True,
                         help="population aged 5+ using the internet by district, BPS Statistik Kesejahteraan "
                              "Rakyat provincial publications 2017-2024 (kesra_internet_kabkota.csv)")
+    parser.add_argument("--health-insurance-file", required=True,
+                        help="population with health insurance by district, BPS Statistik Kesejahteraan "
+                             "Rakyat provincial publications 2017-2024 (kesra_jaminan_kesehatan_kabkota.csv)")
     parser.add_argument("--pm25-popw-file", required=True,
                         help="population-weighted PM2.5 by district and year, written by "
                              "scripts/satellite/ghsl_district.py (ghsl_kabkota_pm25_popw.csv)")
@@ -1255,6 +1288,7 @@ def main():
              forest_cover(args.forest_dir), local_revenue(args.finance_file),
              essential_spending(args.spending_file), stunting(args.stunting_file),
              clean_cooking(args.clean_cooking_file), internet_use(args.internet_file),
+             health_insurance(args.health_insurance_file),
              mangrove_extent(args.mangrove_file), pm25_popw(args.pm25_popw_file)]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
