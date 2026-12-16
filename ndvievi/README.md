@@ -51,8 +51,3 @@ print(len(df_2022))  # 514
 
 **Indonesia514 Repository:** Mendez, C., Abdulah, R., Arvianto, B., & Leiva, F. (2026). *Indonesia514: A Data Science Repository to Study Regional Development in Indonesia*. GitHub. https://github.com/quarcs-lab/indonesia514
 
-## Public GitHub Core Panel vs. Complete Research Dataset (`DATA_POLICY.md` 25 MB Rule)
-
-To comply with `quarcs-lab/indonesia514` `DATA_POLICY.md` (maximum 25 MB per file on GitHub), the public GitHub file `ndvievi_monthly_core.csv.gz` (11.287 MB, 21 columns) retains the canonical identifiers, `month_year`, primary indicators, dispersion, and spatial coverage diagnostics. The following **22 secondary distribution/area columns** are excluded from the GitHub core monthly file and remain preserved in the complete research dataset (`ndvievi_monthly.parquet` and `ndvievi_monthly.csv.gz`, 33.958 MB, slated for Zenodo archival):
-
-- Excluded from `ndvievi_monthly_core.csv.gz`: `ndvi_min, ndvi_max, ndvi_p10, ndvi_p25, ndvi_p75, ndvi_p90, ndvi_iqr, ndvi_valid_pixel_count, ndvi_valid_area_m2, ndvi_valid_obs_mean, evi_min, evi_max, evi_p10, evi_p25, evi_p75, evi_p90, evi_iqr, evi_valid_pixel_count, evi_valid_area_m2, evi_valid_obs_mean, district_area_m2, grid_area_m2`
