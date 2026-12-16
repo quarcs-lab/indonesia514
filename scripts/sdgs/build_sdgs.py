@@ -9,7 +9,7 @@ Run from the repository root:
         --work-gender-housing-file RAW_WORK_GENDER_HOUSING_FILE --health-file RAW_HEALTH_FILE \
         --podes-file RAW_PODES_FILE --forest-dir RAW_FOREST_DIR \
         --finance-file RAW_FINANCE_FILE --spending-file RAW_SPENDING_FILE \
-        --stunting-file RAW_STUNTING_FILE \
+        --stunting-file RAW_STUNTING_FILE --clean-cooking-file RAW_CLEAN_COOKING_FILE \
         --mangrove-file RAW_MANGROVE_FILE --pm25-popw-file RAW_PM25_POPW_FILE
 
 Both folders hold the BPS tables exactly as downloaded. RAW_POVERTY_DIR (Goal 1):
@@ -106,6 +106,12 @@ five, one row per district and year 2021-2024, read from the Ministry of Health 
 survey books: SSGI 2021 and 2022 pocket books (bar charts), SKI 2023 and SSGI 2024 (tables
 with 95% confidence intervals). The columns `check` and `estimate` mark missing, removed and
 model-based values. See stunting().
+
+RAW_CLEAN_COOKING_FILE (Goal 7): kesra_masak_kabkota.csv, households whose main cooking fuel is
+clean (electricity, LPG, city gas or biogas), one row per district and year 2017-2024, read
+from the district tables of the provincial BPS publications "Statistik Kesejahteraan Rakyat
+Provinsi ..." (Susenas March) by build_kesra_masak_kabkota.py. The columns `check` and
+`estimate` mark missing, removed and estimated values. See clean_cooking().
 
 RAW_MANGROVE_FILE (Goal 14): mangrove_kabkota_gmw4112.csv, written by
 scripts/satellite/gmw_mangrove.py from the Global Mangrove Watch v4.1.12 tiles: km2 of
@@ -807,6 +813,61 @@ def stunting(path):
     return df
 
 
+CLEAN_COOKING_YEARS = list(range(2017, 2025))
+# check values of the clean cooking file: no value in the source / value removed
+CLEAN_COOKING_MISSING = {"not_in_source", "not_read"}
+CLEAN_COOKING_REMOVED = {"unverified"}
+
+
+def clean_cooking(path):
+    """Households whose main cooking fuel is electricity, LPG, city gas or biogas, percent of
+    all households (Goal 7, proxy for SDG 7.1.2), 2017-2024, from the district tables of the
+    provincial BPS publications Statistik Kesejahteraan Rakyat (Susenas March).
+
+    The file has one row per district and year. `check`:
+    * "not_in_source" (the edition has no district table that separates the clean fuels, e.g.
+      West Java 2017-2020) or "not_read" (the table could not be read): FLAG_MISSING.
+    * "unverified" (a value was read but did not pass the check of the reading, e.g. two
+      row labels swapped in the publication): FLAG_REMOVED.
+    `estimate` = 1: the 2024 tables hide unreliable cells as NA; where both a clean and an
+    other cell of the row are hidden, the value is the midpoint of its bounds (clean_low,
+    clean_high), kept with FLAG_ESTIMATE.
+    """
+    raw = pd.read_csv(path, keep_default_na=False, na_values=[""])
+    if raw.duplicated(["districtID", "year"]).any():
+        sys.exit(f"{path}: duplicate (districtID, year) rows")
+    if sorted(raw["year"].unique()) != CLEAN_COOKING_YEARS:
+        sys.exit(f"{path}: expected the years {CLEAN_COOKING_YEARS}")
+    ids = pd.read_csv("gdp/gdp.csv", usecols=["districtID"])["districtID"]
+    for year, part in raw.groupby("year"):
+        if set(part["districtID"]) != set(ids):
+            sys.exit(f"{path}: {year} does not have the {N_DISTRICTS} districts")
+    checks = set(raw["check"].dropna())
+    if checks - CLEAN_COOKING_MISSING - CLEAN_COOKING_REMOVED:
+        sys.exit(f"{path}: unknown values in column check: "
+                 f"{sorted(checks - CLEAN_COOKING_MISSING - CLEAN_COOKING_REMOVED)}")
+    if (raw["check"].notna() & raw["clean_cooking"].notna()).any() or \
+            (raw["check"].isna() & raw["clean_cooking"].isna()).any():
+        sys.exit(f"{path}: a row has both a value and a check, or neither")
+    if ((raw["clean_cooking"] < 0) | (raw["clean_cooking"] > 100)).any():
+        sys.exit(f"{path}: clean_cooking outside 0-100")
+    est = raw[raw["estimate"] == 1]
+    if not (est["clean_low"].le(est["clean_cooking"] + 1e-9) & est["clean_cooking"].le(est["clean_high"] + 1e-9)).all():
+        sys.exit(f"{path}: an estimate lies outside its bounds")
+    wide = raw.pivot(index="districtID", columns="year", values="clean_cooking").reindex(ids)
+    df = long_by_id(wide, "clean_cooking", "")
+    df["source"] = [f"BPS, Statistik Kesejahteraan Rakyat Provinsi, edition {y} (Susenas March {y})" for y in df["year"]]
+    meta = raw.set_index(["districtID", "year"])
+    pairs = list(zip(df["districtID"], df["year"]))
+    check = [meta["check"].get(pair) for pair in pairs]
+    df.loc[[c in CLEAN_COOKING_MISSING for c in check], "flag"] = FLAG_MISSING
+    df.loc[[c in CLEAN_COOKING_REMOVED for c in check], "flag"] = FLAG_REMOVED
+    df.loc[[meta["estimate"].get(pair, 0) == 1 for pair in pairs], "flag"] = FLAG_ESTIMATE
+    if (df["value"].isna() != df["flag"].isin([FLAG_MISSING, FLAG_REMOVED])).any():
+        sys.exit(f"{path}: estimate set on a row without a value")
+    return df
+
+
 MANGROVE_YEARS = list(range(1985, 2026))   # Global Mangrove Watch v4.1.12
 MANGROVE_BASE = 2000      # change is measured from 2000: GMW warns that imagery before 1999/2000 is sparse
 MANGROVE_MIN_KM2 = 1.0    # change only where the 2000 extent is at least this
@@ -1105,6 +1166,9 @@ def main():
     parser.add_argument("--stunting-file", required=True,
                         help="stunting prevalence by district, Kemenkes SSGI 2021, 2022, 2024 and SKI 2023 "
                              "(stunting_kabkota.csv)")
+    parser.add_argument("--clean-cooking-file", required=True,
+                        help="households cooking with clean fuel by district, BPS Statistik Kesejahteraan Rakyat "
+                             "provincial publications 2017-2024 (kesra_masak_kabkota.csv)")
     parser.add_argument("--pm25-popw-file", required=True,
                         help="population-weighted PM2.5 by district and year, written by "
                              "scripts/satellite/ghsl_district.py (ghsl_kabkota_pm25_popw.csv)")
@@ -1134,6 +1198,7 @@ def main():
              rural_access(args.rai_file), pm25(), podes_villages(args.podes_file),
              forest_cover(args.forest_dir), local_revenue(args.finance_file),
              essential_spending(args.spending_file), stunting(args.stunting_file),
+             clean_cooking(args.clean_cooking_file),
              mangrove_extent(args.mangrove_file), pm25_popw(args.pm25_popw_file)]
     df = pd.concat([named.drop(columns="name")] + coded, ignore_index=True)
 
