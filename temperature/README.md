@@ -52,12 +52,3 @@ print(len(df_2022))  # 514
 
 **Indonesia514 Repository:** Mendez, C., Abdulah, R., Arvianto, B., & Leiva, F. (2026). *Indonesia514: A Data Science Repository to Study Regional Development in Indonesia*. GitHub. https://github.com/quarcs-lab/indonesia514
 
-## Absence of January 1950 (`1950-01`)
-
-The monthly temperature panel begins in **February 1950 (`1950-02`)** rather than January 1950 (`1950-01`). This reflects an upstream source boundary of the **Google Earth Engine `ECMWF/ERA5_LAND/MONTHLY_AGGR`** collection: ERA5-Land hourly reanalysis begins at `1950-01-01T01:00:00Z` (omitting `00:00 UTC` on 1 January 1950 due to model initialization/spin-up), so GEE's monthly aggregated collection starts with the first complete calendar month (`1950-02`, verified in `Scripts/temperature_tasks.jsonl` task `GNZBLLN4KBC7I7BZVMJFFWOF`: `months: [2..12]`, `expected_rows: 5654`). Accordingly, year `1950` has 11 observed months and is explicitly flagged with `complete_year = False` in `temperature_annual.csv.gz`. No synthetic or interpolated `1950-01` values were created.
-
-## Public GitHub Core Panel vs. Complete Research Dataset (`DATA_POLICY.md` 25 MB Rule)
-
-To comply with `quarcs-lab/indonesia514` `DATA_POLICY.md` (maximum 25 MB per file on GitHub), the public GitHub file `temperature_monthly_core.csv.gz` (21.78 MB, 19 columns) retains the canonical identifiers, `month_year`, primary indicators, dispersion, and spatial coverage diagnostics. The following **8 secondary distribution/area columns** are excluded from the GitHub core monthly file and remain preserved in the complete research dataset (`temperature_monthly.parquet` and `temperature_monthly.csv.gz`, 38.835 MB, slated for Zenodo archival):
-
-- Excluded from `temperature_monthly_core.csv.gz`: `temperature_p10, temperature_p25, temperature_p75, temperature_p90, temperature_iqr, temperature_valid_area_m2, grid_area_m2, district_area_m2`

@@ -8,7 +8,7 @@ scientific products under Outputs/<product>/data/, strictly preserving:
   - MODIS MCD64A1 V2 only (valid zeros vs missing preserved)
   - EDGAR v8.1 AP year 2000 recovery (70 series recovered; NOX__AGRICULTURE = NaN)
   - EDGAR CO2BIO__IND_PROCESSES (2000-2007 = NaN; 2008-2025 observed)
-  - Zero imputation of missing values; zero replacement of missing with zero.
+  - No imputation of missing values; no replacement of missing values with zero.
 """
 
 import calendar
