@@ -1,6 +1,6 @@
 # Sustainable Development Goals (SDGs) indicators
 
-District-level indicators for the 17 Sustainable Development Goals (*Tujuan Pembangunan Berkelanjutan*, TPB) for the 514 districts. Goals are added as their district data is collected (see [`ROADMAP.md`](../ROADMAP.md), section 5). Thirteen indicators, marked *Podes*, are percents of villages from the village potential census; they are described in [`PODES.md`](PODES.md). The two Goal 15 indicators are computed from satellite forest maps in Google Earth Engine; see [`goal15_life_on_land/`](goal15_life_on_land/README.md). All 17 goals now have at least one indicator.
+District-level indicators for the 17 Sustainable Development Goals (*Tujuan Pembangunan Berkelanjutan*, TPB) for the 514 districts. Goals are added as their district data is collected (see [`ROADMAP.md`](../ROADMAP.md), section 5). Thirteen indicators, marked *Podes*, are percents of villages from the village potential census; they are described in [`PODES.md`](PODES.md). The two Goal 15 indicators are computed from satellite forest maps in Google Earth Engine; see [`goal15_life_on_land/`](goal15_life_on_land/README.md). All 17 goals now have at least one indicator. How the atlas turns them into 0–100 scores, goal scores and an SDG index is explained in [`METHODOLOGY.md`](METHODOLOGY.md) (Bahasa Indonesia: [`METODOLOGI.md`](METODOLOGI.md)).
 
 ## Folder layout
 
@@ -10,6 +10,7 @@ sdgs/
   indicators.csv        one row per indicator, all goals
   README.md             this file: format, flags, how to use
   PODES.md              source and processing of the thirteen indicators from the village potential census (Podes)
+  METHODOLOGY.md        how the 0-100 scores, goal scores and SDG index of the atlas are calculated (METODOLOGI.md: Bahasa Indonesia)
   reports/              progress briefs for the team, in English (_en) and Bahasa Indonesia (_id), Markdown and PDF
   goal01_no_poverty/    one folder per goal: wide files and a README with sources and known issues
   ...
